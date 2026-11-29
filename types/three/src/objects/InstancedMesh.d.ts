@@ -9,12 +9,14 @@ import { Color } from "../math/Color.js";
 import { Matrix4 } from "../math/Matrix4.js";
 import { Sphere } from "../math/Sphere.js";
 import { DataTexture } from "../textures/DataTexture.js";
+import { TextureJSON } from "../textures/Texture.js";
 import { Mesh, MeshJSON, MeshJSONObject } from "./Mesh.js";
 
 export interface InstancedMeshJSONObject extends MeshJSONObject {
     count: number;
     instanceMatrix: BufferAttributeJSON;
     instanceColor?: BufferAttributeJSON;
+    morphTexture?: TextureJSON;
 }
 
 export interface InstancedMeshJSON extends MeshJSON {
