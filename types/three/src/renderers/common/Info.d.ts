@@ -131,7 +131,18 @@ declare class Info {
         type: string;
         name: string;
         size: number;
-        creator: Array<Object> | null;
+        creator:
+            | Array<
+                | {
+                    scene: Object3D;
+                    camera: Camera;
+                    renderTarget: RenderTarget | null;
+                    activeCubeFace: number;
+                    activeMipmapLevel: number;
+                }
+                | { computeNode: Node | Array<Node> }
+            >
+            | null;
     }>;
     /**
      * Called when a render call begins.
