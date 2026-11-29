@@ -29967,7 +29967,7 @@ index 74cc2bf4e..ce4c22173 100644
       * Starts timing the passes the renderer issues.
       */
 diff --git a/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts b/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
-index 8e3681a24..0447f58a7 100644
+index 8e3681a24..3f5977dde 100644
 --- a/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
 +++ b/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
 @@ -1,4 +1,11 @@
@@ -30040,9 +30040,21 @@ index 8e3681a24..0447f58a7 100644
      /**
       * The tracked GPU resources. `creator` is the stack of the render and compute calls
       * the resource was created in, see {@link Info#beginRender} and {@link Info#beginCompute},
-@@ -96,20 +133,6 @@ declare class Info {
+@@ -94,22 +131,17 @@ declare class Info {
+         type: string;
+         name: string;
          size: number;
-         creator: Array<Object> | null;
+-        creator: Array<Object> | null;
++        creator: Array<
++            | {
++                scene: Object3D;
++                camera: Camera;
++                renderTarget: RenderTarget | null;
++                activeCubeFace: number;
++                activeMipmapLevel: number;
++            }
++            | { computeNode: Node | Array<Node> }
++        > | null;
      }>;
 -    /**
 -     * Map for storing the data of tracked objects.
@@ -30061,7 +30073,7 @@ index 8e3681a24..0447f58a7 100644
      /**
       * Called when a render call begins.
       *
-@@ -156,28 +179,20 @@ declare class Info {
+@@ -156,28 +188,20 @@ declare class Info {
       * @param {Texture} texture
       * @param {Object} options - The texture's size and level information.
       */
@@ -30092,7 +30104,7 @@ index 8e3681a24..0447f58a7 100644
      /**
       * Tracks a regular attribute memory explicitly.
       *
-@@ -220,61 +235,6 @@ declare class Info {
+@@ -220,61 +244,6 @@ declare class Info {
       * @param {ReadbackBuffer} readbackBuffer - The readback buffer to track.
       */
      destroyReadbackBuffer(readbackBuffer: ReadbackBuffer): void;
