@@ -18,3 +18,4 @@ declare class VelocityNode extends Node<"vec2"> {
 export default VelocityNode;
 
 export const velocity: VelocityNode;
+export const velocityViewZ: Node<"float">;
