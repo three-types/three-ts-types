@@ -24,4 +24,7 @@ type UniformArrayNode<TNodeType> = UniformArrayNodeInterface<TNodeType> & Buffer
 
 export default UniformArrayNode;
 
-export const uniformArray: <TNodeType>(values: unknown[] | null, nodeType?: TNodeType | null) => UniformArrayNode<TNodeType>;
+export const uniformArray: <TNodeType>(
+    values: unknown[] | null,
+    nodeType?: TNodeType | null,
+) => UniformArrayNode<TNodeType>;
