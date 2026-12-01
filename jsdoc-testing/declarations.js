@@ -38,6 +38,7 @@ const files = [
     'examples/jsm/tsl/display/ImportanceSampledEnvironment',
     'examples/jsm/tsl/display/lensDirt',
     'examples/jsm/tsl/display/OITPassNode',
+    'examples/jsm/tsl/display/ReprojectedBeautyNode',
     'examples/jsm/tsl/display/SSAONode',
     'examples/jsm/tsl/display/SSRNode',
     'examples/jsm/tsl/lighting/ClusteredLightsNode',
