@@ -48,6 +48,7 @@ const files = [
     'examples/jsm/tsl/utils/RNoise',
     'examples/jsm/tsl/utils/SoftParticles',
     'examples/jsm/tsl/utils/SpecularHelpers',
+    'examples/jsm/tsl/utils/traceLinear',
     'examples/jsm/utils/GutterFillGenerator',
     'examples/jsm/utils/MeshletGeometryUtils',
     'examples/jsm/utils/SeamStitchGenerator',
