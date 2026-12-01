@@ -3633,6 +3633,97 @@ index d15fa4427..cfa2eb3b1 100644
 +export default OITPassNode;
 +
 +export function oitPass(scene: Scene, camera: Camera, options?: PassNodeOptions): OITPassNode;
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/ReprojectedBeautyNode.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/ReprojectedBeautyNode.d.ts
+index 7c0dc4d8e..77a0ac270 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/ReprojectedBeautyNode.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/ReprojectedBeautyNode.d.ts
+@@ -1,3 +1,5 @@
++import { PassNode, SampleNode } from "three/webgpu";
++
+ export default ReprojectedBeautyNode;
+ export function reprojectedBeauty(beautyPass: PassNode, prePass: PassNode): ReprojectedBeautyNode;
+ /**
+@@ -26,7 +28,7 @@ export function reprojectedBeauty(beautyPass: PassNode, prePass: PassNode): Repr
+  * @augments SampleNode
+  * @three_import import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
+  */
+-declare class ReprojectedBeautyNode extends SampleNode {
++declare class ReprojectedBeautyNode extends SampleNode<"vec4"> {
+     /**
+      * Constructs a new reprojected beauty node.
+      *
+@@ -54,71 +56,4 @@ declare class ReprojectedBeautyNode extends SampleNode {
+      * @type {PassNode}
+      */
+     prePass: PassNode;
+-    /**
+-     * The size of the pre-pass in the previous frame.
+-     *
+-     * @private
+-     * @type {Vector2}
+-     */
+-    private _previousSize;
+-    /**
+-     * The x and y offsets of the camera's projection matrix in the previous frame.
+-     *
+-     * @private
+-     * @type {Vector2}
+-     */
+-    private _previousProjectionOffset;
+-    /**
+-     * The camera's near and far planes.
+-     *
+-     * @private
+-     * @type {UniformNode<vec2>}
+-     */
+-    private _cameraNearFar;
+-    /**
+-     * The camera's near and far planes in the previous frame.
+-     *
+-     * @private
+-     * @type {UniformNode<vec2>}
+-     */
+-    private _previousCameraNearFar;
+-    /**
+-     * The inverse projection matrix of the camera.
+-     *
+-     * @private
+-     * @type {UniformNode<mat4>}
+-     */
+-    private _cameraProjectionMatrixInverse;
+-    /**
+-     * The jitter of the previous frame relative to the current one in uv space,
+-     * e.g. from TRAA. Velocity does not contain the jitter.
+-     *
+-     * @private
+-     * @type {UniformNode<vec2>}
+-     */
+-    private _jitterDelta;
+-    /**
+-     * Whether the previous frame can be reprojected into the current one.
+-     * Its update advances the history once per frame.
+-     *
+-     * @private
+-     * @type {UniformNode<bool>}
+-     */
+-    private _historyValid;
+-    /**
+-     * Advances the history by one frame.
+-     *
+-     * @private
+-     * @return {boolean} Whether the previous frame can be reprojected into the current one.
+-     */
+-    private _updateHistory;
+-    /**
+-     * Reprojects the beauty of the previous frame at the given uv.
+-     *
+-     * @private
+-     * @param {Node<vec2>} uvNode - The uv in the current frame.
+-     * @return {Node<vec4>} The color in RGB and the history support in alpha.
+-     */
+-    private _reproject;
+ }
+-import { SampleNode } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSAONode.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSAONode.d.ts
 index 0f8db6fc4..8e1da0128 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSAONode.d.ts
