@@ -145,6 +145,23 @@ declare class Info {
             | null;
     }>;
     /**
+     * The render or compute call in progress, `null` outside of them.
+     * The calls are the entries of the `creator` of {@link Info#resources}.
+     *
+     * @type {?Object}
+     * @readonly
+     */
+    get currentCall():
+        | {
+            scene: Object3D;
+            camera: Camera;
+            renderTarget: RenderTarget | null;
+            activeCubeFace: number;
+            activeMipmapLevel: number;
+        }
+        | { computeNode: Node | Array<Node> }
+        | null;
+    /**
      * Called when a render call begins.
      *
      * @param {Object3D} scene - The scene or 3D object to render.
