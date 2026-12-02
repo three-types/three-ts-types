@@ -21,7 +21,9 @@ export interface VisibilityBufferDrawingPipelineParameters {
  *
  * The visibility buffer stores the triangle in 16 bits, so only the levels of detail whose triangles fit
  * into this range are used. Geometries whose most detailed level doesn't fit are drawn by the hardware
- * pipeline of {@link MeshletDrawingPipeline}. The resolve only writes the color, so render calls with MRT, like the
+ * pipeline of {@link MeshletDrawingPipeline}. The instance is stored in 17 bits: the batches of a render list
+ * beyond 131072 instances are drawn by the hardware pipeline, like alpha-tested materials ( the software rasterizer
+ * doesn't evaluate the material ) and double sided materials. The resolve only writes the color, so render calls with MRT, like the
  * velocity of TRAA, draw all clusters with the hardware pipeline. The position node of the material is evaluated
  * per corner of the triangles by the software rasterizer and by the resolve.
  *

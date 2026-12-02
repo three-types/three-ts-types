@@ -21,8 +21,8 @@ export interface MeshletDrawingPipelineParameters {
  *
  * The node graph of the material is evaluated on the pulled vertices (position, normal, model matrices and
  * the attributes of the geometry), so custom nodes, lights, shadows and the environment work as usual.
- * Supported are opaque and alpha-tested meshes using front side rendering whose material nodes don't change the geometry,
- * the coverage or the output of the draw. All other objects, and all objects in render calls using a custom
+ * Supported are opaque and alpha-tested meshes using front or double side rendering whose material nodes don't change the geometry,
+ * the coverage or the output of the draw. Double sided materials are not cone culled. All other objects, and all objects in render calls using a custom
  * render object function like shadow passes, are drawn by the regular pipeline. Objects are drawn by the
  * regular pipeline until their geometry is processed.
  * Objects affected by clipping planes use the regular pipeline, including their depth-only passes.
