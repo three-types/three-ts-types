@@ -16081,12 +16081,12 @@ index 4afa5d2d0..715c323a2 100644
  
              render();
 diff --git a/examples-testing/examples/webgpu_gaussian_splat.ts b/examples-testing/examples/webgpu_gaussian_splat.ts
-index 9299b7c5b..42be8a58d 100644
+index c52367a58..997c9b065 100644
 --- a/examples-testing/examples/webgpu_gaussian_splat.ts
 +++ b/examples-testing/examples/webgpu_gaussian_splat.ts
-@@ -6,7 +6,13 @@ import { SPZLoader } from 'three/addons/loaders/SPZLoader.js';
- import { GaussianSplat } from 'three/addons/objects/GaussianSplat.js';
+@@ -7,7 +7,13 @@ import { GaussianSplat } from 'three/addons/objects/GaussianSplat.js';
  import { Inspector } from 'three/addons/inspector/Inspector.js';
+ import { LoadingScreen } from 'three/addons/misc/LoadingScreen.js';
  
 -let camera, scene, renderer, controls, splats, splatRoot, hitMarker;
 +let camera: THREE.PerspectiveCamera,
@@ -16099,7 +16099,7 @@ index 9299b7c5b..42be8a58d 100644
  THREE.ColorManagement.workingColorSpace = THREE.SRGBColorSpace;
  
  const zeroVector = new THREE.Vector3();
-@@ -19,7 +25,25 @@ const HIT_MARKER_SIZE_RATIO = 1 / 50;
+@@ -20,7 +26,25 @@ const HIT_MARKER_SIZE_RATIO = 1 / 50;
  let pointerDownX = 0;
  let pointerDownY = 0;
  
@@ -16126,7 +16126,7 @@ index 9299b7c5b..42be8a58d 100644
      splatLab: {
          name: 'Splat Lab (SPZ v4)',
          url: './models/spz/splat_lab.v4.spz',
-@@ -106,7 +130,7 @@ async function init() {
+@@ -111,7 +135,7 @@ async function init() {
      controls.target.set(0, 0, 0);
      controls.update();
  
@@ -16135,7 +16135,7 @@ index 9299b7c5b..42be8a58d 100644
      gui.add(params, 'source', sourceNames)
          .name('Splat')
          .onChange(async value => {
-@@ -127,12 +151,12 @@ async function init() {
+@@ -132,12 +156,12 @@ async function init() {
      renderer.domElement.addEventListener('click', onClick);
  }
  
@@ -16150,7 +16150,7 @@ index 9299b7c5b..42be8a58d 100644
      // check drag distance
      const dx = event.clientX - pointerDownX;
      const dy = event.clientY - pointerDownY;
-@@ -145,7 +169,7 @@ function onClick(event) {
+@@ -150,7 +174,7 @@ function onClick(event) {
  
      raycaster.setFromCamera(pointer, camera);
  
@@ -16159,7 +16159,7 @@ index 9299b7c5b..42be8a58d 100644
      if (hit) {
          hitMarker.position.copy(hit.point);
          hitMarker.visible = true;
-@@ -154,7 +178,7 @@ function onClick(event) {
+@@ -159,7 +183,7 @@ function onClick(event) {
      }
  }
  
@@ -16168,7 +16168,7 @@ index 9299b7c5b..42be8a58d 100644
      const source = sources[sourceKey];
      const splatData = await new source.loader().loadAsync(source.url);
  
-@@ -173,19 +197,19 @@ async function loadSplatSource(sourceKey) {
+@@ -178,19 +202,19 @@ async function loadSplatSource(sourceKey) {
      updateLicenseInfo(source);
  }
  
@@ -16193,7 +16193,7 @@ index 9299b7c5b..42be8a58d 100644
      const credit = source.credit;
  
      if (credit === undefined) {
-@@ -209,20 +233,20 @@ function updateLicenseInfo(source) {
+@@ -214,20 +238,20 @@ function updateLicenseInfo(source) {
          '</a>.';
  }
  
@@ -16687,11 +16687,11 @@ index ab4e49677..d5662716d 100644
          light.color.setHSL(h, s, l);
          light.position.set(x, y, z);
 diff --git a/examples-testing/examples/webgpu_lightmap_baking.ts b/examples-testing/examples/webgpu_lightmap_baking.ts
-index a79da1af5..7b00ed49b 100644
+index d8372c8a8..9ed45df66 100644
 --- a/examples-testing/examples/webgpu_lightmap_baking.ts
 +++ b/examples-testing/examples/webgpu_lightmap_baking.ts
-@@ -5,9 +5,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
- import { Inspector } from 'three/addons/inspector/Inspector.js';
+@@ -6,9 +6,9 @@ import { Inspector } from 'three/addons/inspector/Inspector.js';
+ import { LoadingScreen } from 'three/addons/misc/LoadingScreen.js';
  import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
  import { LightMapper } from 'three/addons/lighting/LightMapper.js';
 -import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
@@ -16702,7 +16702,7 @@ index a79da1af5..7b00ed49b 100644
  import { SeamStitchGenerator } from 'three/addons/utils/SeamStitchGenerator.js';
  import { GutterFillGenerator } from 'three/addons/utils/GutterFillGenerator.js';
  
-@@ -19,16 +19,32 @@ if (WebGPU.isAvailable() === false) {
+@@ -20,16 +20,32 @@ if (WebGPU.isAvailable() === false) {
      throw new Error('No WebGPU support');
  }
  
@@ -16745,7 +16745,7 @@ index a79da1af5..7b00ed49b 100644
  let needsBake = false,
      denoised = false,
      finished = false;
-@@ -41,8 +57,11 @@ const params = {
+@@ -42,8 +58,11 @@ const params = {
      fillGutters: true,
  };
  
@@ -16759,7 +16759,7 @@ index a79da1af5..7b00ed49b 100644
  
  // phones have less GPU memory, 4096² takes over 1 GB with the denoiser
  
-@@ -52,7 +71,7 @@ const phone = window.matchMedia('(pointer: coarse)').matches;
+@@ -53,7 +72,7 @@ const phone = window.matchMedia('(pointer: coarse)').matches;
  // many per frame as keep the frame rate of the display
  
  const rays = 512;
@@ -16768,7 +16768,7 @@ index a79da1af5..7b00ed49b 100644
  
  let bakedRays = 0,
      raysPerFrame = 8,
-@@ -81,11 +100,11 @@ async function init() {
+@@ -86,11 +105,11 @@ async function init() {
  
      controls = new OrbitControls(camera, renderer.domElement);
  
@@ -16782,7 +16782,7 @@ index a79da1af5..7b00ed49b 100644
      gui.add(params, 'scene', Object.keys(scenes)).name('Scene').onChange(setScene);
      gui.add(params, 'resolution', phone ? [256, 1024, 2048] : [256, 1024, 2048, 4096])
          .name('Light Map Resolution')
-@@ -136,7 +155,11 @@ async function setScene() {
+@@ -141,7 +160,11 @@ async function setScene() {
      controls.update();
  
      meshes = [];
@@ -16795,7 +16795,7 @@ index a79da1af5..7b00ed49b 100644
      materials = new Set(meshes.map(mesh => mesh.material));
  
      requestBake();
-@@ -240,7 +263,14 @@ async function loadCourtyard() {
+@@ -245,7 +268,14 @@ async function loadCourtyard() {
          color => new THREE.MeshStandardNodeMaterial({ color }),
      );
  
@@ -16811,7 +16811,7 @@ index a79da1af5..7b00ed49b 100644
          const mesh = new THREE.Mesh(geometry, material);
          mesh.position.set(x, y, z);
          parent.add(mesh);
-@@ -295,7 +325,7 @@ async function loadCourtyard() {
+@@ -300,7 +330,7 @@ async function loadCourtyard() {
  
      // fountain
  
@@ -16820,7 +16820,7 @@ index a79da1af5..7b00ed49b 100644
          Array.from({ length: 8 }, (v, i) =>
              new THREE.Vector2(radius, 0).rotateAround(new THREE.Vector2(), ((i + 0.5) * Math.PI) / 4),
          );
-@@ -345,16 +375,16 @@ function bake() {
+@@ -350,16 +380,16 @@ function bake() {
  
      // each mesh gets a new geometry with light map UVs, also for another resolution
  
@@ -16840,7 +16840,7 @@ index a79da1af5..7b00ed49b 100644
      radiosity.update(renderer, scene);
  
      // the light map accumulates one sample per frame in animate()
-@@ -362,7 +392,7 @@ function bake() {
+@@ -367,7 +397,7 @@ function bake() {
      // to denoise, the light mapper also bakes the inputs of the denoiser: the variance of each texel
      // and the surfaces of the texels as guides, which take more memory
  
@@ -16849,7 +16849,7 @@ index a79da1af5..7b00ed49b 100644
          variance: params.denoise,
          guides: params.denoise,
      });
-@@ -396,14 +426,14 @@ function finishLightMap() {
+@@ -401,14 +431,14 @@ function finishLightMap() {
  
      // the light map has its coverage in alpha, the stitched light map also the stitched texels
  
@@ -16868,7 +16868,7 @@ index a79da1af5..7b00ed49b 100644
          }
  
          map = seamStitch.generate(map, stitchedTarget).texture;
-@@ -411,14 +441,14 @@ function finishLightMap() {
+@@ -416,14 +446,14 @@ function finishLightMap() {
  
      if (params.fillGutters) map = gutterFill.generate(map, filledTarget).texture;
  
@@ -16885,7 +16885,7 @@ index a79da1af5..7b00ed49b 100644
      for (const material of materials) {
          material.lightMapNode = lightMapNode;
          material.needsUpdate = true;
-@@ -466,9 +496,9 @@ function animate() {
+@@ -471,9 +501,9 @@ function animate() {
          const budget = Math.min(raysPerFrame, rays - bakedRays);
          const samples = Math.ceil(budget / 8);
  
@@ -16971,10 +16971,10 @@ index a28217fd4..d6283b82a 100644
          .name('GI')
          .onChange(value => {
 diff --git a/examples-testing/examples/webgpu_lightprobes_sponza.ts b/examples-testing/examples/webgpu_lightprobes_sponza.ts
-index 055569b14..67f960615 100644
+index 1171197ea..8ab04209d 100644
 --- a/examples-testing/examples/webgpu_lightprobes_sponza.ts
 +++ b/examples-testing/examples/webgpu_lightprobes_sponza.ts
-@@ -14,16 +14,20 @@ const MODEL_INDEX_URL =
+@@ -15,16 +15,20 @@ const MODEL_INDEX_URL =
      'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json';
  const SAMPLE_ASSETS_BASE_URL = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/';
  
@@ -17003,16 +17003,7 @@ index 055569b14..67f960615 100644
  
  const _box = new THREE.Box3();
  const _size = new THREE.Vector3();
-@@ -91,7 +95,7 @@ async function init() {
-     controls.movementSpeed = 2.0;
-     controls.lookSpeed = 0.2;
- 
--    const progressBar = document.getElementById('progressBar');
-+    const progressBar = document.getElementById('progressBar') as HTMLProgressElement;
- 
-     const manager = new THREE.LoadingManager();
-     manager.onProgress = function (url, loaded, total) {
-@@ -106,14 +110,14 @@ async function init() {
+@@ -100,14 +104,14 @@ async function init() {
      const modelURL = await getSponzaModelURL();
      const gltf = await loader.loadAsync(modelURL);
      const model = gltf.scene;
@@ -17033,7 +17024,7 @@ index 055569b14..67f960615 100644
          }
      });
  
-@@ -137,13 +141,13 @@ async function init() {
+@@ -131,13 +135,13 @@ async function init() {
          const elevation = THREE.MathUtils.degToRad(params.lightElevation);
          const azimuth = THREE.MathUtils.degToRad(params.lightAzimuth);
  
@@ -17050,7 +17041,7 @@ index 055569b14..67f960615 100644
      gui.add(params, 'pipeline', Object.keys(pipelines))
          .name('Pipeline')
          .onChange(value => {
-@@ -170,7 +174,7 @@ async function init() {
+@@ -164,7 +168,7 @@ async function init() {
      gui.add(params, 'lightIntensity', 0, 100, 0.1)
          .name('Light Intensity')
          .onChange(value => {
@@ -17059,7 +17050,7 @@ index 055569b14..67f960615 100644
              resetProbeBake();
          });
      gui.add(params, 'shadows')
-@@ -196,7 +200,7 @@ async function init() {
+@@ -190,7 +194,7 @@ async function init() {
              if (probesHelper) {
                  scene.remove(probesHelper);
                  probesHelper.dispose();
@@ -17068,7 +17059,7 @@ index 055569b14..67f960615 100644
                  probesHelper.visible = params.showProbes;
                  scene.add(probesHelper);
              }
-@@ -291,9 +295,17 @@ function updateProbes() {
+@@ -285,9 +289,17 @@ function updateProbes() {
      }
  }
  
@@ -17087,7 +17078,7 @@ index 055569b14..67f960615 100644
      const sponzaInfo = models.find(model => model.name === 'Sponza');
  
      if (!sponzaInfo) {
-@@ -312,7 +324,7 @@ async function getSponzaModelURL() {
+@@ -306,7 +318,7 @@ async function getSponzaModelURL() {
      return `${SAMPLE_ASSETS_BASE_URL}${sponzaInfo.name}/${variantFolder}/${variantName}`;
  }
  
@@ -17096,7 +17087,7 @@ index 055569b14..67f960615 100644
      if (!renderer || !sunLight) return;
  
      renderer.shadowMap.enabled = enabled;
-@@ -326,7 +338,7 @@ function onWindowResize() {
+@@ -320,7 +332,7 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
@@ -18215,7 +18206,7 @@ index e3511c90c..69d729ca7 100644
      label.className = 'lbl';
      label.textContent = text;
 diff --git a/examples-testing/examples/webgpu_loader_materialx.ts b/examples-testing/examples/webgpu_loader_materialx.ts
-index 37a338ab8..429c3f4cd 100644
+index 05c871820..08ef2b860 100644
 --- a/examples-testing/examples/webgpu_loader_materialx.ts
 +++ b/examples-testing/examples/webgpu_loader_materialx.ts
 @@ -13,6 +13,7 @@ import * as MikkTSpace from 'three/addons/libs/mikktspace.module.js';
@@ -18226,7 +18217,7 @@ index 37a338ab8..429c3f4cd 100644
  import { createStrictInterfaceValidator } from 'three/addons/loaders/materialx/MaterialXInterfaceValidation.js';
  
  import { Inspector } from 'three/addons/inspector/Inspector.js';
-@@ -75,9 +76,9 @@ const localSamples = [
+@@ -76,9 +77,9 @@ const localSamples = [
      'displacement.mtlx',
  ];
  
@@ -18239,7 +18230,7 @@ index 37a338ab8..429c3f4cd 100644
  const strictInterfaceValidator = createStrictInterfaceValidator();
  
  // Let MaterialX <image> nodes load .exr, .tif and .hdr files through their loaders.
-@@ -110,26 +111,32 @@ function init() {
+@@ -115,26 +116,32 @@ function init() {
  
      const material = new THREE.MeshBasicNodeMaterial();
  
@@ -18291,7 +18282,7 @@ index 37a338ab8..429c3f4cd 100644
          return smoothstep(radius, radius.sub(falloff), length(positionWorld));
      });
  
-@@ -178,9 +185,9 @@ function init() {
+@@ -183,9 +190,9 @@ function init() {
  
  function computePrefabTangents() {
      prefab.traverse(function (node) {
@@ -18303,7 +18294,7 @@ index 37a338ab8..429c3f4cd 100644
  
          if (geometry === undefined) return;
  
-@@ -210,7 +217,7 @@ function updateModelsAlign() {
+@@ -215,7 +222,7 @@ function updateModelsAlign() {
      }
  }
  
@@ -18312,7 +18303,7 @@ index 37a338ab8..429c3f4cd 100644
      if (log.length === 0) return;
  
      const label = materialName ? `"${materialName}"` : `"${sample}"`;
-@@ -232,7 +239,7 @@ function reportMaterialXLog(sample, materialName, log) {
+@@ -237,7 +244,7 @@ function reportMaterialXLog(sample, materialName, log) {
      console.groupEnd();
  }
  
@@ -18321,7 +18312,7 @@ index 37a338ab8..429c3f4cd 100644
      const model = prefab.clone();
  
      // Single-sided plane facing up with UVs running (0,0) at the front-left to (1,1) at the back-right.
-@@ -254,13 +261,13 @@ async function addSample(sample, path) {
+@@ -259,13 +266,13 @@ async function addSample(sample, path) {
          interfaceValidator: strictInterfaceValidator,
          throwOnErrors: false,
      });
@@ -18338,7 +18329,7 @@ index 37a338ab8..429c3f4cd 100644
      previewMesh.material = material;
  
      uvPlane.material = material;
-@@ -275,7 +282,7 @@ async function addSample(sample, path) {
+@@ -280,7 +287,7 @@ async function addSample(sample, path) {
  }
  
  function addGUI() {
@@ -18347,7 +18338,7 @@ index 37a338ab8..429c3f4cd 100644
  
      const API = {
          geometry: 'Shader Ball',
-@@ -296,9 +303,9 @@ function addGUI() {
+@@ -301,9 +308,9 @@ function addGUI() {
      gui.add(API, 'showPreviewMesh').name('Preview Mesh').onChange(updateVisibility);
  }
  
@@ -19652,10 +19643,10 @@ index 6a6656e21..1ba69daf7 100644
          list[i].z *= factor;
      }
 diff --git a/examples-testing/examples/webgpu_meshlets.ts b/examples-testing/examples/webgpu_meshlets.ts
-index 410cc335a..03ec1eb07 100644
+index f27712342..bf2dc6c98 100644
 --- a/examples-testing/examples/webgpu_meshlets.ts
 +++ b/examples-testing/examples/webgpu_meshlets.ts
-@@ -16,8 +16,14 @@ if (WebGPU.isAvailable() === false) {
+@@ -17,8 +17,14 @@ if (WebGPU.isAvailable() === false) {
      throw new Error('No WebGPU support');
  }
  
@@ -19672,7 +19663,7 @@ index 410cc335a..03ec1eb07 100644
  
  // the visibility buffer addresses up to 131072 objects per render list
  
-@@ -111,14 +117,14 @@ async function init() {
+@@ -116,14 +122,14 @@ async function init() {
  
      scene.add(teapots);
  
@@ -19691,7 +19682,7 @@ index 410cc335a..03ec1eb07 100644
              for (const pipeline of Object.values(pipelines)) pipeline.debug = value === 'Meshlet Debug';
          });
  
-@@ -127,14 +133,14 @@ async function init() {
+@@ -132,14 +138,14 @@ async function init() {
          .onChange(updateRasterizer);
  
      const maxRasterSize = parameterGroup
@@ -19710,10 +19701,10 @@ index 410cc335a..03ec1eb07 100644
      });
  
 diff --git a/examples-testing/examples/webgpu_meshlets_city.ts b/examples-testing/examples/webgpu_meshlets_city.ts
-index c223c4e4d..e47205cdc 100644
+index b1f9d77d0..186c883d0 100644
 --- a/examples-testing/examples/webgpu_meshlets_city.ts
 +++ b/examples-testing/examples/webgpu_meshlets_city.ts
-@@ -33,15 +33,34 @@ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three
+@@ -34,15 +34,34 @@ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three
  import { MeshletDrawingPipeline } from 'three/addons/pipelines/MeshletDrawingPipeline.js';
  import { VisibilityBufferDrawingPipeline } from 'three/addons/pipelines/VisibilityBufferDrawingPipeline.js';
  
@@ -19757,7 +19748,7 @@ index c223c4e4d..e47205cdc 100644
  
  const EYE_HEIGHT = 1.7;
  const WALK_SPEED = 6;
-@@ -118,7 +137,7 @@ async function init() {
+@@ -123,7 +142,7 @@ async function init() {
          default: renderer.drawingPipeline,
      };
  
@@ -19766,7 +19757,7 @@ index c223c4e4d..e47205cdc 100644
  
      await renderer.init();
  
-@@ -147,7 +166,7 @@ async function init() {
+@@ -152,7 +171,7 @@ async function init() {
      setCameraMode(parameters.camera);
  
      renderer.domElement.addEventListener('click', () => {
@@ -19775,7 +19766,7 @@ index c223c4e4d..e47205cdc 100644
      });
  
      window.addEventListener('keydown', event => (keys[event.code] = true));
-@@ -228,7 +247,7 @@ async function init() {
+@@ -233,7 +252,7 @@ async function init() {
      // distance d rises by the curvature times d², the rise inside of the sphere of radius r varies by at most
      // the curvature times 2dr + r²
  
@@ -19784,7 +19775,7 @@ index c223c4e4d..e47205cdc 100644
          const d = sphere.xz.sub(viewPosition.xz).length();
          const r = sphere.w;
  
-@@ -247,7 +266,7 @@ async function init() {
+@@ -252,7 +271,7 @@ async function init() {
              [
                  modelViewProjection,
                  builder =>
@@ -19793,7 +19784,7 @@ index c223c4e4d..e47205cdc 100644
                          ? curvedProjection().toVar()
                          : modelViewProjection,
              ],
-@@ -261,13 +280,13 @@ async function init() {
+@@ -266,13 +285,13 @@ async function init() {
  
      // parameters
  
@@ -19810,7 +19801,7 @@ index c223c4e4d..e47205cdc 100644
          sunLight.castShadow = value;
          sunLight.shadow.needsUpdate = true;
      });
-@@ -282,8 +301,8 @@ async function init() {
+@@ -287,8 +306,8 @@ async function init() {
          if (curved !== curvatureNode.value > 0) setupPostProcessing();
      });
      gui.add(parameters, 'camera', ['walk', 'fly']).onChange(setCameraMode);
@@ -19821,7 +19812,7 @@ index c223c4e4d..e47205cdc 100644
          sunLight.shadow.needsUpdate = true;
  
          // the static bundle group is only used by the meshlet drawing pipelines
-@@ -293,20 +312,20 @@ async function init() {
+@@ -298,20 +317,20 @@ async function init() {
      gui.add(parameters, 'static').name('static bundle').onChange(generateCity);
      gui.add(parameters, 'occlusion')
          .name('occlusion culling')
@@ -19845,7 +19836,7 @@ index c223c4e4d..e47205cdc 100644
              pipelines['meshlet'].shadowLodThreshold = value;
              pipelines['visibility-buffer'].shadowLodThreshold = value;
              sunLight.shadow.needsUpdate = true;
-@@ -326,7 +345,7 @@ async function init() {
+@@ -331,7 +350,7 @@ async function init() {
      gui.add(parameters, 'furniture').name('street furniture').onChange(updateProps);
      gui.add(parameters, 'meshlets')
          .name('show meshlets')
@@ -19854,7 +19845,7 @@ index c223c4e4d..e47205cdc 100644
              pipelines['meshlet'].debug = value;
              pipelines['visibility-buffer'].debug = value;
              renderer.toneMapping = value ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-@@ -336,7 +355,7 @@ async function init() {
+@@ -341,7 +360,7 @@ async function init() {
  
      // the geometry of the meshlet drawing pipelines is processed and the pipelines are compiled before the first frame
  
@@ -19863,7 +19854,7 @@ index c223c4e4d..e47205cdc 100644
  
      renderer.setAnimationLoop(animate);
  }
-@@ -350,7 +369,7 @@ function getCurvature() {
+@@ -355,7 +374,7 @@ function getCurvature() {
  function setupPostProcessing() {
      for (const node of postProcessing) node.dispose();
  
@@ -19872,7 +19863,7 @@ index c223c4e4d..e47205cdc 100644
  
      if (parameters.antialiasing === 'traa') {
          // the thin windows of distant towers are resolved over several frames, the velocity
-@@ -383,7 +402,10 @@ function setupPostProcessing() {
+@@ -388,7 +407,10 @@ function setupPostProcessing() {
      renderPipeline.outputNode = colorNode.add(bloomPass);
      renderPipeline.needsUpdate = true;
  
@@ -19884,7 +19875,7 @@ index c223c4e4d..e47205cdc 100644
  }
  
  function updateSun() {
-@@ -457,36 +479,37 @@ function updateBuildingMaterial() {
+@@ -462,36 +484,37 @@ function updateBuildingMaterial() {
      materials.building = createBuildingMaterial(city.layout, city.seedNode, getBuildingOptions());
  
      tilesGroup.traverse(object => {
@@ -19929,7 +19920,7 @@ index c223c4e4d..e47205cdc 100644
  
      sunLight.shadow.needsUpdate = true;
  }
-@@ -504,10 +527,10 @@ function generateCity() {
+@@ -509,10 +532,10 @@ function generateCity() {
      // each tower is the first level of a LOD object, the same geometry with the cheaper material is the second
  
      if (parameters.farMaterial) {
@@ -19942,7 +19933,7 @@ index c223c4e4d..e47205cdc 100644
          });
  
          for (const tower of skyscrapers) {
-@@ -515,7 +538,7 @@ function generateCity() {
+@@ -520,7 +543,7 @@ function generateCity() {
              lod.position.copy(tower.position);
              lod.quaternion.copy(tower.quaternion);
              lod.scale.copy(tower.scale);
@@ -19951,7 +19942,7 @@ index c223c4e4d..e47205cdc 100644
  
              tower.position.set(0, 0, 0);
              tower.quaternion.identity();
-@@ -592,19 +615,19 @@ function generateCity() {
+@@ -597,19 +620,19 @@ function generateCity() {
  
      cityGroup.traverse(child => {
          if (child.name === 'Skyscraper') {
@@ -19974,7 +19965,7 @@ index c223c4e4d..e47205cdc 100644
      if (controls) controls.dispose();
  
      if (mode === 'walk') {
-@@ -639,14 +662,14 @@ function animate() {
+@@ -644,14 +667,14 @@ function animate() {
      if (parameters.camera === 'walk') {
          const distance = (keys.ShiftLeft || keys.ShiftRight ? RUN_SPEED : WALK_SPEED) * delta;
  
@@ -19995,10 +19986,10 @@ index c223c4e4d..e47205cdc 100644
  
      renderPipeline.render();
 diff --git a/examples-testing/examples/webgpu_meshlets_ibl.ts b/examples-testing/examples/webgpu_meshlets_ibl.ts
-index 055518c21..c30a22903 100644
+index 017fab1d5..b5ece6345 100644
 --- a/examples-testing/examples/webgpu_meshlets_ibl.ts
 +++ b/examples-testing/examples/webgpu_meshlets_ibl.ts
-@@ -34,8 +34,17 @@ if (WebGPU.isAvailable() === false) {
+@@ -35,8 +35,17 @@ if (WebGPU.isAvailable() === false) {
      throw new Error('No WebGPU support');
  }
  
@@ -20018,7 +20009,7 @@ index 055518c21..c30a22903 100644
  
  const instanceCount = 15625; // 125x125 plane or 25x25x25 volume
  
-@@ -97,9 +106,10 @@ async function init() {
+@@ -102,9 +111,10 @@ async function init() {
  
      envTexture.mapping = THREE.EquirectangularReflectionMapping;
  
@@ -20031,7 +20022,7 @@ index 055518c21..c30a22903 100644
      });
  
      // Bake the glTF node transform into the geometry (the helmet is authored z-up)
-@@ -134,7 +144,7 @@ async function init() {
+@@ -139,7 +149,7 @@ async function init() {
  
      // Vis material: unlit visualization of one channel. The pipeline feeds the surface of each pixel into the
      // node graph, like for the shaded material
@@ -20040,7 +20031,7 @@ index 055518c21..c30a22903 100644
      const metalRough = sampleMap(shadedMaterial.roughnessMap); // glTF packs roughness (g) and metalness (b) in one texture
      const mappedNormal = normalMap(
          sampleMap(shadedMaterial.normalMap),
-@@ -165,10 +175,10 @@ async function init() {
+@@ -170,10 +180,10 @@ async function init() {
  
      updateGrid();
  
@@ -20054,7 +20045,7 @@ index 055518c21..c30a22903 100644
  
      parameterGroup
          .add(options, 'Output', {
-@@ -189,16 +199,16 @@ async function init() {
+@@ -194,16 +204,16 @@ async function init() {
          .onChange(updateRasterizer);
  
      const maxRasterSize = parameterGroup
@@ -20074,7 +20065,7 @@ index 055518c21..c30a22903 100644
          for (const pipeline of Object.values(pipelines)) pipeline.occlusionCulling = value;
      });
  
-@@ -245,7 +255,8 @@ function updateMode() {
+@@ -250,7 +260,8 @@ function updateMode() {
  function updateGrid() {
      let index = 0;
  
@@ -20085,10 +20076,10 @@ index 055518c21..c30a22903 100644
      if (options.Grid === 'XZ') {
          for (let x = 0; x < 125; x++) {
 diff --git a/examples-testing/examples/webgpu_meshlets_instanced.ts b/examples-testing/examples/webgpu_meshlets_instanced.ts
-index bc93e9948..41f4ffcc7 100644
+index e7d985fa6..3691ffed5 100644
 --- a/examples-testing/examples/webgpu_meshlets_instanced.ts
 +++ b/examples-testing/examples/webgpu_meshlets_instanced.ts
-@@ -25,14 +25,23 @@ const parameters = {
+@@ -26,14 +26,23 @@ const parameters = {
      rotate: true,
  };
  
@@ -20118,7 +20109,7 @@ index bc93e9948..41f4ffcc7 100644
  
  init().catch(error => {
      status.textContent = error.message;
-@@ -113,7 +122,7 @@ async function init() {
+@@ -118,7 +127,7 @@ async function init() {
      // stand the statue on the ground with a height of 4 units
  
      geometry.computeBoundingBox();
@@ -20127,7 +20118,7 @@ index bc93e9948..41f4ffcc7 100644
      const size = box.getSize(new THREE.Vector3());
      geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
      geometry.scale(4 / size.y, 4 / size.y, 4 / size.y);
-@@ -190,7 +199,7 @@ async function prepare() {
+@@ -195,7 +204,7 @@ async function prepare() {
          await renderer.compileAsync(scene, camera);
          status.textContent = '';
      } catch (error) {
@@ -20136,7 +20127,7 @@ index bc93e9948..41f4ffcc7 100644
          console.error(error);
      } finally {
          renderer.setAnimationLoop(animate);
-@@ -202,7 +211,7 @@ function createGUI() {
+@@ -207,7 +216,7 @@ function createGUI() {
  
      const meshletPipelines = [pipelines['Meshlet'], pipelines['Visibility Buffer']];
  
@@ -20145,7 +20136,7 @@ index bc93e9948..41f4ffcc7 100644
      gui.add(parameters, 'pipeline', Object.keys(pipelines))
          .name('Pipeline')
          .onChange(() => {
-@@ -276,22 +285,22 @@ function onWindowResize() {
+@@ -281,22 +290,22 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
@@ -20173,10 +20164,10 @@ index bc93e9948..41f4ffcc7 100644
          if (info.transitionClusters > 0) text += ` (${formatCount(info.transitionClusters)} in transitions)`;
      }
 diff --git a/examples-testing/examples/webgpu_meshlets_materials.ts b/examples-testing/examples/webgpu_meshlets_materials.ts
-index 2b0425ca1..86c60652f 100644
+index 11ae0e53d..8884bf186 100644
 --- a/examples-testing/examples/webgpu_meshlets_materials.ts
 +++ b/examples-testing/examples/webgpu_meshlets_materials.ts
-@@ -41,12 +41,16 @@ const parameters = {
+@@ -42,12 +42,16 @@ const parameters = {
      rotate: true,
  };
  
@@ -20197,7 +20188,7 @@ index 2b0425ca1..86c60652f 100644
      statueCount = 0;
  
  init().catch(error => {
-@@ -115,7 +119,7 @@ async function init() {
+@@ -120,7 +124,7 @@ async function init() {
      // stand the statue on the ground with a height of 4 units
  
      geometry.computeBoundingBox();
@@ -20206,7 +20197,7 @@ index 2b0425ca1..86c60652f 100644
      const size = box.getSize(new THREE.Vector3());
      geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
      geometry.scale(4 / size.y, 4 / size.y, 4 / size.y);
-@@ -183,7 +187,7 @@ function createMaterials() {
+@@ -188,7 +192,7 @@ function createMaterials() {
      return materials;
  }
  
@@ -20215,7 +20206,7 @@ index 2b0425ca1..86c60652f 100644
      // a ring of sectors around the center, the statues of a sector are instances of one instanced mesh
  
      const sector = (Math.PI * 2) / materials.length;
-@@ -233,7 +237,7 @@ async function prepare() {
+@@ -238,7 +242,7 @@ async function prepare() {
          await renderer.compileAsync(scene, camera);
          status.textContent = '';
      } catch (error) {
@@ -20224,7 +20215,7 @@ index 2b0425ca1..86c60652f 100644
          console.error(error);
      } finally {
          renderer.setAnimationLoop(animate);
-@@ -241,24 +245,24 @@ async function prepare() {
+@@ -246,24 +250,24 @@ async function prepare() {
  }
  
  function createGUI() {
@@ -20253,7 +20244,7 @@ index 2b0425ca1..86c60652f 100644
  }
  
  function onWindowResize() {
-@@ -267,19 +271,19 @@ function onWindowResize() {
+@@ -272,19 +276,19 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
@@ -20277,10 +20268,10 @@ index 2b0425ca1..86c60652f 100644
      if (renderer.drawingPipeline === pipelines['Meshlet']) {
          const info = pipelines['Meshlet'].info;
 diff --git a/examples-testing/examples/webgpu_meshlets_meshes.ts b/examples-testing/examples/webgpu_meshlets_meshes.ts
-index 5d995548d..0daaef39d 100644
+index 747f95740..e6c4a4110 100644
 --- a/examples-testing/examples/webgpu_meshlets_meshes.ts
 +++ b/examples-testing/examples/webgpu_meshlets_meshes.ts
-@@ -23,14 +23,19 @@ const parameters = {
+@@ -24,14 +24,19 @@ const parameters = {
      mode: 'Static',
  };
  
@@ -20306,7 +20297,7 @@ index 5d995548d..0daaef39d 100644
  
  init().catch(error => {
      status.textContent = error.message;
-@@ -102,7 +107,7 @@ async function init() {
+@@ -107,7 +112,7 @@ async function init() {
      // stand the statue on the ground with a height of 4 units
  
      geometry.computeBoundingBox();
@@ -20315,7 +20306,7 @@ index 5d995548d..0daaef39d 100644
      const size = box.getSize(new THREE.Vector3());
      geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
      geometry.scale(4 / size.y, 4 / size.y, 4 / size.y);
-@@ -184,7 +189,7 @@ function createGroup() {
+@@ -189,7 +194,7 @@ function createGroup() {
      return group;
  }
  
@@ -20324,7 +20315,7 @@ index 5d995548d..0daaef39d 100644
      if (statues !== null) {
          scene.remove(statues);
          group.add(...statues.children);
-@@ -204,7 +209,7 @@ async function prepare() {
+@@ -209,7 +214,7 @@ async function prepare() {
          await renderer.compileAsync(scene, camera);
          status.textContent = '';
      } catch (error) {
@@ -20333,7 +20324,7 @@ index 5d995548d..0daaef39d 100644
          console.error(error);
      } finally {
          renderer.setAnimationLoop(animate);
-@@ -214,7 +219,7 @@ async function prepare() {
+@@ -219,7 +224,7 @@ async function prepare() {
  function createGUI() {
      const pipeline = pipelines['Meshlet'];
  
@@ -20342,7 +20333,7 @@ index 5d995548d..0daaef39d 100644
      gui.add(parameters, 'pipeline', Object.keys(pipelines)).name('Pipeline').onChange(prepare);
      gui.add(parameters, 'statues', { '1,000': 1000, '4,000': 4000, '10,000': 10000 })
          .name('Statues')
-@@ -224,35 +229,35 @@ function createGUI() {
+@@ -229,35 +234,35 @@ function createGUI() {
          });
      gui.add(parameters, 'lod', 1, 8, 0.5)
          .name('LOD error (px)')
@@ -20384,7 +20375,7 @@ index 5d995548d..0daaef39d 100644
  
              setGroup(createGroup());
              prepare();
-@@ -265,14 +270,14 @@ function onWindowResize() {
+@@ -270,14 +275,14 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
@@ -20401,7 +20392,7 @@ index 5d995548d..0daaef39d 100644
      timer.update(time);
      const delta = timer.getDelta();
  
-@@ -283,7 +288,7 @@ function animate(time) {
+@@ -288,7 +293,7 @@ function animate(time) {
  
          const elapsed = timer.getElapsed();
  
@@ -20410,7 +20401,7 @@ index 5d995548d..0daaef39d 100644
              statue.rotation.y += statue.userData.spin * delta;
              statue.position.y = Math.max(0, Math.sin(elapsed * 3 - statue.userData.distance * 0.15)) * 1.5;
          }
-@@ -291,7 +296,7 @@ function animate(time) {
+@@ -296,7 +301,7 @@ function animate(time) {
  
      renderer.render(scene, camera);
  
@@ -21040,10 +21031,10 @@ index 5aada557b..42b06f003 100644
      gui.add(softDistance, 'value', 0.1, 2, 0.01).name('soft distance');
      gui.add(softContrast, 'value', 1, 6, 0.01).name('soft contrast');
 diff --git a/examples-testing/examples/webgpu_performance.ts b/examples-testing/examples/webgpu_performance.ts
-index 595965a6c..645d0036b 100644
+index 3ae307bc3..9bbafa9bd 100644
 --- a/examples-testing/examples/webgpu_performance.ts
 +++ b/examples-testing/examples/webgpu_performance.ts
-@@ -8,17 +8,17 @@ import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader
+@@ -9,17 +9,17 @@ import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader
  
  import { UltraHDRLoader } from 'three/addons/loaders/UltraHDRLoader.js';
  
@@ -21066,7 +21057,7 @@ index 595965a6c..645d0036b 100644
          }
      });
  }
-@@ -79,7 +79,7 @@ function init() {
+@@ -84,7 +84,7 @@ function init() {
  
      // gui
  
@@ -25851,10 +25842,10 @@ index e7e3af114..443ad2928 100644
      createLabel('custom', font, text_mat, getGridPosition(Math.round(WoodGenuses.length / 2 - 1), 5));
  
 diff --git a/examples-testing/examples/webgpu_unwrap.ts b/examples-testing/examples/webgpu_unwrap.ts
-index f5698187f..ea3ad7581 100644
+index 608046587..07826931c 100644
 --- a/examples-testing/examples/webgpu_unwrap.ts
 +++ b/examples-testing/examples/webgpu_unwrap.ts
-@@ -5,19 +5,28 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+@@ -6,19 +6,28 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
  import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -25893,7 +25884,7 @@ index f5698187f..ea3ad7581 100644
      model: 'DamagedHelmet/glTF/DamagedHelmet.gltf',
      mode: 'lightmap',
      resolution: 2048,
-@@ -29,8 +38,8 @@ const params = {
+@@ -30,8 +39,8 @@ const params = {
  init().catch(reportError);
  
  async function init() {
@@ -25904,7 +25895,7 @@ index f5698187f..ea3ad7581 100644
  
      // scene
  
-@@ -115,13 +124,13 @@ async function init() {
+@@ -120,13 +129,13 @@ async function init() {
      // parameters
  
      const query = new URLSearchParams(location.search);
@@ -25921,7 +25912,7 @@ index f5698187f..ea3ad7581 100644
      gui.add(params, 'model', {
          'Damaged Helmet': 'DamagedHelmet/glTF/DamagedHelmet.gltf',
          Soldier: 'Soldier.glb',
-@@ -151,7 +160,7 @@ async function init() {
+@@ -156,7 +165,7 @@ async function init() {
      })
          .name('Model')
          .listen()
@@ -25930,7 +25921,7 @@ index f5698187f..ea3ad7581 100644
      gui.add(params, 'view', {
          'UV grid': 'checker',
          'UV islands': 'islands',
-@@ -239,7 +248,7 @@ async function unwrap() {
+@@ -244,7 +253,7 @@ async function unwrap() {
      let summary = '';
      try {
          const start = performance.now();
@@ -25939,7 +25930,7 @@ index f5698187f..ea3ad7581 100644
              mode: params.mode,
              useInputUVs: params.useInputUVs,
              resolution: Number(params.resolution),
-@@ -266,28 +275,28 @@ async function unwrap() {
+@@ -271,28 +280,28 @@ async function unwrap() {
          updateMaterials();
      } catch (error) {
          result = null;
@@ -25976,7 +25967,7 @@ index f5698187f..ea3ad7581 100644
          const geometry = record.mesh.geometry,
              uv = geometry.attributes.uv1,
              index = geometry.index;
-@@ -296,7 +305,7 @@ function drawAtlas() {
+@@ -301,7 +310,7 @@ function drawAtlas() {
              if (chart < 0) continue;
              const path = paths[chart];
              for (let j = 0; j < 3; j++) {
@@ -25985,7 +25976,7 @@ index f5698187f..ea3ad7581 100644
                      x = uv.getX(v) * atlasCanvas.width,
                      y = (1 - uv.getY(v)) * atlasCanvas.height;
                  if (j === 0) path.moveTo(x, y);
-@@ -308,7 +317,7 @@ function drawAtlas() {
+@@ -313,7 +322,7 @@ function drawAtlas() {
      }
  
      // Fill the chart gutters too, so filtering at island edges does not sample black.
@@ -25994,7 +25985,7 @@ index f5698187f..ea3ad7581 100644
      context.lineJoin = 'round';
      for (let chart = 0; chart < paths.length; chart++) {
          context.fillStyle = context.strokeStyle = `hsl(${(chart * 137.508) % 360},65%,60%)`;
-@@ -319,12 +328,12 @@ function drawAtlas() {
+@@ -324,12 +333,12 @@ function drawAtlas() {
      islandTexture.needsUpdate = true;
  }
  
@@ -26009,7 +26000,7 @@ index f5698187f..ea3ad7581 100644
      if (name === 'torus-knot' || name === 'tube') {
          const curve = new THREE.CatmullRomCurve3([
              new THREE.Vector3(-2, 0, 0),
-@@ -365,7 +374,12 @@ async function loadModel(name) {
+@@ -370,7 +379,12 @@ async function loadModel(name) {
      root = loaded;
      originals = [];
      root.traverse(mesh => {
@@ -26023,7 +26014,7 @@ index f5698187f..ea3ad7581 100644
      });
      scene.add(root);
      const box = new THREE.Box3().setFromObject(root),
-@@ -381,18 +395,20 @@ async function loadModel(name) {
+@@ -386,18 +400,20 @@ async function loadModel(name) {
      return result;
  }
  
@@ -26565,10 +26556,10 @@ index 9c19b50f1..4766aca42 100644
      gui.add(params, 'debug', debugTypes).name('voxel view').onChange(updatePostprocessing);
      gui.add(giPass.debugLevel, 'value', 0, 4, 1).name('voxel view level');
 diff --git a/examples-testing/examples/webgpu_vxgi_sponza.ts b/examples-testing/examples/webgpu_vxgi_sponza.ts
-index 83c26425a..7f0846d76 100644
+index 072f751e9..d308b789b 100644
 --- a/examples-testing/examples/webgpu_vxgi_sponza.ts
 +++ b/examples-testing/examples/webgpu_vxgi_sponza.ts
-@@ -25,9 +25,14 @@ const MODEL_INDEX_URL =
+@@ -26,9 +26,14 @@ const MODEL_INDEX_URL =
      'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json';
  const SAMPLE_ASSETS_BASE_URL = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/';
  
@@ -26586,16 +26577,7 @@ index 83c26425a..7f0846d76 100644
  
  const sun = new THREE.Vector3();
  
-@@ -75,7 +80,7 @@ async function init() {
-     controls.movementSpeed = 2.0;
-     controls.lookSpeed = 0.2;
- 
--    const progressBar = document.getElementById('progressBar');
-+    const progressBar = document.getElementById('progressBar') as HTMLProgressElement;
- 
-     const manager = new THREE.LoadingManager();
-     manager.onProgress = function (url, loaded, total) {
-@@ -90,14 +95,14 @@ async function init() {
+@@ -84,14 +89,14 @@ async function init() {
      const modelURL = await getSponzaModelURL();
      const gltf = await loader.loadAsync(modelURL);
      const model = gltf.scene;
@@ -26616,7 +26598,7 @@ index 83c26425a..7f0846d76 100644
          }
      });
  
-@@ -196,11 +201,11 @@ async function init() {
+@@ -190,11 +195,11 @@ async function init() {
          const azimuth = THREE.MathUtils.degToRad(params.lightAzimuth);
  
          sun.setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
@@ -26632,7 +26614,7 @@ index 83c26425a..7f0846d76 100644
      }
  
      updateLightPosition();
-@@ -208,7 +213,7 @@ async function init() {
+@@ -202,7 +207,7 @@ async function init() {
      const types = { Combined: 0, Direct: 3, AO: 1, GI: 2 };
      const debugTypes = { Off: 0, Radiance: 1, Opacity: 2 };
  
@@ -26641,7 +26623,7 @@ index 83c26425a..7f0846d76 100644
  
      const effectFolder = gui.addFolder('Effect Settings');
      effectFolder.add(params, 'output', types).onChange(updatePostprocessing);
-@@ -233,8 +238,8 @@ async function init() {
+@@ -227,8 +232,8 @@ async function init() {
      lightingFolder
          .add(params, 'lightIntensity', 0, 100, 0.1)
          .name('Light Intensity')
@@ -26652,7 +26634,7 @@ index 83c26425a..7f0846d76 100644
          });
      lightingFolder.add(ambientLight, 'intensity', 0, 1, 0.01).name('Ambient Intensity');
  
-@@ -264,9 +269,17 @@ async function init() {
+@@ -258,9 +263,17 @@ async function init() {
      window.addEventListener('resize', onWindowResize);
  }
  
@@ -26671,7 +26653,7 @@ index 83c26425a..7f0846d76 100644
      const sponzaInfo = models.find(model => model.name === 'Sponza');
  
      if (!sponzaInfo) {
-@@ -292,7 +305,7 @@ function onWindowResize() {
+@@ -286,7 +299,7 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
