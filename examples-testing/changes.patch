@@ -22817,7 +22817,7 @@ index f930f57cc..8a139c828 100644
          }
      }
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts b/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
-index c25766760..e8ea3522e 100644
+index 209afdcc4..23bfbe108 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
 @@ -42,10 +42,16 @@ const params = {
@@ -22850,22 +22850,22 @@ index c25766760..e8ea3522e 100644
      const sceneNormal = sample(uv => normalDecode(scenePassNormal.sample(uv)));
      const sceneRoughness = sample(uv => scenePassVelocity.sample(uv).z);
  
-@@ -267,7 +273,7 @@ async function init() {
+@@ -273,7 +279,7 @@ async function init() {
                  break;
          }
  
 -        renderPipeline.outputNode = outputNode;
 +        renderPipeline.outputNode = outputNode!;
-         renderPipeline.outputColorTransform = true;
+         renderPipeline.outputColorTransform = params.output !== 'Coverage';
          renderPipeline.needsUpdate = true;
      }
-@@ -283,24 +289,24 @@ async function init() {
+@@ -289,24 +295,24 @@ async function init() {
  
      // GUI
  
 -    const displayGui = renderer.inspector.createParameters('Display');
 +    const displayGui = (renderer.inspector as Inspector).createParameters('Display');
-     displayGui.add(params, 'output', ['Beauty', 'SSR', 'SSR DN']).name('Output').onChange(updateOutput);
+     displayGui.add(params, 'output', ['Beauty', 'SSR', 'SSR DN', 'Coverage']).name('Output').onChange(updateOutput);
      displayGui.add(params, 'traa').name('TRAA').onChange(updateOutput);
  
 -    const ssrGui = renderer.inspector.createParameters('SSR');
@@ -22889,7 +22889,7 @@ index c25766760..e8ea3522e 100644
          .add(params, 'roughness', 0, 1)
          .name('Roughness')
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
-index 97cf9dc6b..dfa4a0fce 100644
+index 22fbacee9..214527e13 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
 @@ -45,8 +45,12 @@ const params = {
@@ -22948,14 +22948,14 @@ index 97cf9dc6b..dfa4a0fce 100644
  
          switch (params.output) {
              case 'Beauty':
-@@ -207,14 +211,14 @@ async function init() {
+@@ -210,14 +214,14 @@ async function init() {
  
      // GUI
  
 -    const displayGui = renderer.inspector.createParameters('Display');
 +    const displayGui = (renderer.inspector as Inspector).createParameters('Display');
      displayGui
-         .add(params, 'output', ['Beauty', 'SSR', 'SSR DN'])
+         .add(params, 'output', ['Beauty', 'SSR', 'SSR DN', 'Coverage'])
          .name('Output')
          .info('DN means denoise; this mirror example uses spatial blur rather than stochastic denoising.')
          .onChange(updateOutput);
@@ -22965,7 +22965,7 @@ index 97cf9dc6b..dfa4a0fce 100644
      ssrGui.add(params, 'enabled').name('Enabled').onChange(updateOutput);
      ssrGui.add(params, 'intensity', 0, 1).name('Intensity').onChange(updateParameters);
      ssrGui.add(params, 'quality', 0, 1, 0.01).name('Quality').onChange(updateParameters);
-@@ -222,20 +226,21 @@ async function init() {
+@@ -225,20 +229,21 @@ async function init() {
      ssrGui.add(params, 'maxDistance', 0, 1).name('Max distance').onChange(updateParameters);
      ssrGui.add(params, 'thickness', 0, 0.05).name('Thickness').onChange(updateParameters);
  
@@ -22991,7 +22991,7 @@ index 97cf9dc6b..dfa4a0fce 100644
          });
  
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts b/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
-index 5789c3230..8f8a098e6 100644
+index e778e39c8..abc155dbc 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
 @@ -24,9 +24,9 @@ import {
@@ -23088,7 +23088,7 @@ index 5789c3230..8f8a098e6 100644
      const sceneNormal = sample(uv => normalDecode(scenePassNormal.sample(uv)));
  
      // metalness in diffuseColor.a, roughness in velocity.z (no separate metalrough MRT)
-@@ -303,18 +315,18 @@ async function init() {
+@@ -307,18 +319,18 @@ async function init() {
          'Accumulation Speed (Alpha)': 6,
      };
  
@@ -23110,7 +23110,7 @@ index 5789c3230..8f8a098e6 100644
      denoiseGui.add(params.denoise, 'enabled').name('Enabled').onChange(applyParams);
      denoiseGui.add(params.denoise, 'lumaPhi', 0, 3).name('Luma phi').onChange(applyParams);
      denoiseGui.add(params.denoise, 'depthPhi', 0, 50).name('Depth phi').onChange(applyParams);
-@@ -324,7 +336,7 @@ async function init() {
+@@ -328,7 +340,7 @@ async function init() {
      denoiseGui.add(params.denoise, 'strength', 0.5, 0.95).name('Strength').onChange(applyParams);
      denoiseGui.add(params.denoise, 'adapt', 0, 1).name('Adapt').onChange(applyParams);
  
@@ -23119,7 +23119,7 @@ index 5789c3230..8f8a098e6 100644
      temporalReprojectGui
          .add(params.temporalReproject, 'maxFrames', 1, 128, 1)
          .name('History frames')
-@@ -342,24 +354,25 @@ async function init() {
+@@ -346,24 +358,25 @@ async function init() {
          .name('Hit point reprojection')
          .onChange(applyParams);
  
@@ -23150,7 +23150,7 @@ index 5789c3230..8f8a098e6 100644
          lightGui
              .add(directionalLight.position, axis, -30, 30)
              .name(axis.toUpperCase())
-@@ -411,7 +424,7 @@ function applyParams() {
+@@ -415,7 +428,7 @@ function applyParams() {
      }
  }
  
@@ -23159,7 +23159,7 @@ index 5789c3230..8f8a098e6 100644
      let rgb = source.rgb;
  
      rgb = renderOutput(vec4(rgb, 1), THREE.AgXToneMapping, THREE.SRGBColorSpace).rgb;
-@@ -422,7 +435,7 @@ function applyGrading(source) {
+@@ -426,7 +439,7 @@ function applyGrading(source) {
      return vec4(rgb, 1);
  }
  
@@ -23168,7 +23168,7 @@ index 5789c3230..8f8a098e6 100644
      if (!params.post.traa) return applyGrading(source);
      let temporal = temporalOutputs.get(source);
      if (temporal === undefined) {
-@@ -446,7 +459,7 @@ function applyPost() {
+@@ -450,7 +463,7 @@ function applyPost() {
  function updateOutputNode() {
      if (!renderPipeline) return;
  
@@ -23177,7 +23177,16 @@ index 5789c3230..8f8a098e6 100644
  
      switch (params.output) {
          case 0:
-@@ -476,7 +489,7 @@ function updateOutputNode() {
+@@ -466,7 +479,7 @@ function updateOutputNode() {
+             node = vec4(denoiseNode.aaa, 1);
+             break; // Accumulation Speed (Alpha)
+         case 7:
+-            node = vec4(ssrNode.getHitDistanceNode().rrr, 1);
++            node = vec4(ssrNode.getHitDistanceNode()!.rrr, 1);
+             break; // Ray Length
+         case 5:
+             node = vec4(ssrNode.aaa, 1);
+@@ -483,7 +496,7 @@ function updateOutputNode() {
      releaseCompareControls();
  
      renderPipeline.outputColorTransform = params.output === 6 || params.output === 7;
@@ -23186,7 +23195,7 @@ index 5789c3230..8f8a098e6 100644
      renderPipeline.needsUpdate = true;
  }
  
-@@ -492,7 +505,7 @@ function releaseCompareControls() {
+@@ -499,7 +512,7 @@ function releaseCompareControls() {
      controls.enabled = true;
  }
  
