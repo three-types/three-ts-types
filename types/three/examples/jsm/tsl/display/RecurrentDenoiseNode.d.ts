@@ -2,7 +2,7 @@ import { Camera, Node, RenderTarget, TextureNode, UniformNode } from "three/webg
 
 export type DenoiseMode = "diffuse" | "specular";
 
-export type DenoiseAlphaSource = "raylength" | "ao" | "none";
+export type DenoiseAlphaSource = "ao" | "none";
 
 export interface RecurrentDenoiseNodeOptions {
     depth?: Node<"float"> | Node<"vec4"> | null | undefined;
@@ -10,6 +10,7 @@ export interface RecurrentDenoiseNodeOptions {
     metalRoughness?: Node<"vec2"> | null | undefined;
     diffuse?: Node<"vec4"> | null | undefined;
     raw?: Node<"vec4"> | null | undefined;
+    hitDistance?: TextureNode | null | undefined;
     mode?: DenoiseMode | undefined;
     accumulate?: boolean | undefined;
 }
@@ -47,6 +48,7 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
     depthNode: Node<"float"> | Node<"vec4"> | null;
     normalNode: Node<"vec3"> | Node<"vec4"> | null;
     rawNode: TextureNode | null;
+    hitDistanceNode: TextureNode | null;
     roughnessMetalnessNode: Node<"vec2"> | null;
     diffuseNode: Node<"vec4"> | null;
 
@@ -63,12 +65,11 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
     maxFrames: UniformNode<"float">;
 
     /**
-     * Which channel of the raw texture drives alpha-based edge stopping.
-     * `'raylength'` — alpha encodes SSR ray length; `'ao'` — alpha encodes AO factor;
-     * `'none'` — skip alpha-based edge stopping.
+     * What the alpha of the raw texture holds for alpha-based edge stopping.
+     * `'ao'` — alpha encodes AO factor; `'none'` — skip alpha-based edge stopping.
      *
      * @type {DenoiseAlphaSource}
-     * @default 'raylength'
+     * @default 'none'
      */
     alphaSource: DenoiseAlphaSource;
 

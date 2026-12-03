@@ -50,6 +50,8 @@ export interface SSRNodeOptions {
 /**
  * Post processing node for computing screen space reflections (SSR).
  *
+ * The output is the reflection premultiplied by its coverage, with the coverage in alpha.
+ *
  * Reference: {@link https://lettier.github.io/3d-game-shaders-for-beginners/screen-space-reflection.html}
  *
  * @augments Node
@@ -289,6 +291,13 @@ declare class SSRNode extends Node<"vec4"> {
      * @return {PassTextureNode} A texture node that represents the result of the effect.
      */
     getTextureNode(): TextureNode;
+    /**
+     * Returns the world-space hit distance of the reflection, `ENV_RAY_LENGTH` for an environment sample and 0 without a reflection.
+     * Only available when `stochastic` is `true`.
+     *
+     * @return {?PassTextureNode} A texture node that represents the hit distance.
+     */
+    getHitDistanceNode(): TextureNode | null;
     /**
      * Sets the size of the effect.
      *
