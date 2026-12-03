@@ -7,6 +7,7 @@ export interface TemporalReprojectNodeOptions {
     hitPointReprojection?: boolean | undefined;
     accumulate?: boolean | undefined;
     normalDecode?: ((value: Node<"vec4">) => Node<"vec3">) | undefined;
+    hitDistance?: TextureNode | null | undefined;
 }
 
 declare class TemporalReprojectNode extends Node<"vec4"> {
@@ -17,6 +18,7 @@ declare class TemporalReprojectNode extends Node<"vec4"> {
     normalNode: TextureNode;
     normalDecode: (value: Node<"vec4">) => Node<"vec3">;
     velocityNode: TextureNode;
+    hitDistanceNode: TextureNode | null;
     camera: Camera;
 
     mode: TemporalReprojectMode;
