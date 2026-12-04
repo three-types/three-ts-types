@@ -2576,12 +2576,64 @@ index 3a794d7df..40bd78652 100644
      /**
       * Called by the tiles renderer when the plugin is unregistered or the
       * tiles renderer is disposed.
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/objects/Impostor.d.ts b/jsdoc-testing/jsdoc/examples/jsm/objects/Impostor.d.ts
+index c413470a4..db6b3cdf2 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/objects/Impostor.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/objects/Impostor.d.ts
+@@ -1,3 +1,6 @@
++import { BufferGeometry, Material, Mesh } from "three/webgpu";
++import { ImpostorAtlas } from "../utils/ImpostorAtlas.js";
++
+ /**
+  * A card drawing the views of an {@link ImpostorAtlas}: it turns about its y axis toward the camera and tilts with the
+  * elevation of the view, in any pipeline of the renderer, alone or as a level of a {@link LOD}. The atlas is baked
+@@ -20,7 +23,7 @@
+  * @augments Mesh
+  * @three_import import { Impostor } from 'three/addons/objects/Impostor.js';
+  */
+-export class Impostor extends Mesh {
++export class Impostor extends Mesh<BufferGeometry, Material> {
+     /**
+      * Constructs a new impostor.
+      *
+@@ -34,29 +37,11 @@ export class Impostor extends Mesh {
+      * @readonly
+      * @default true
+      */
+-    readonly isImpostor: boolean;
++    readonly isImpostor: true;
+     /**
+      * The atlas drawn by the impostor.
+      *
+      * @type {ImpostorAtlas}
+      */
+     atlas: ImpostorAtlas;
+-    set material(value: Material);
+-    /**
+-     * The material of the impostor, the material of its atlas. A custom material is set to the atlas, see
+-     * {@link ImpostorAtlas#material}.
+-     *
+-     * @type {Material}
+-     */
+-    get material(): Material;
+-    /**
+-     * Bakes the atlas before the impostor is drawn, when it needs an update: the first time and after a change of the
+-     * object, see {@link ImpostorAtlas#needsUpdate}.
+-     *
+-     * @param {Renderer} renderer - The renderer.
+-     */
+-    onBeforeRender(renderer: Renderer): void;
+-    copy(source: any, recursive: any): this;
+-    clone(recursive: any): any;
+ }
+-import { Mesh } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-index c26078f38..d0490df16 100644
+index a3f3d49ef..d2fe7b255 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-@@ -1,3 +1,17 @@
-+import { Camera, Object3D, StandardDrawingPipeline } from "three/webgpu";
+@@ -1,3 +1,19 @@
++import { Camera, Mesh, Object3D, StandardDrawingPipeline } from "three/webgpu";
++import { ImpostorAtlas } from "../utils/ImpostorAtlas.js";
 +
 +export interface MeshletDrawingPipelineParameters {
 +    lodThreshold?: number | undefined;
@@ -2593,12 +2645,13 @@ index c26078f38..d0490df16 100644
 +    debug?: boolean | undefined;
 +    occlusionCulling?: boolean | undefined;
 +    depthPrepass?: boolean | undefined;
++    impostorTransition?: number | undefined;
 +}
 +
  /**
   * A GPU-driven drawing pipeline that renders compatible meshes as meshlets. Geometries are processed once into
   * clusters (meshlets) of 64 triangles with a chain of simplified levels of detail. Every frame, compute
-@@ -61,27 +75,8 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -66,29 +82,8 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * Constructs a new meshlet drawing pipeline.
       *
       * @param {Object} [parameters] - The configuration parameter.
@@ -2611,8 +2664,9 @@ index c26078f38..d0490df16 100644
 -     * @param {boolean} [parameters.debug=false] - Whether the clusters should be shown with a flat color each instead of the material.
 -     * @param {boolean} [parameters.occlusionCulling=true] - Whether the clusters hidden by other clusters should be culled.
 -     * @param {boolean} [parameters.depthPrepass=false] - Whether the depth of the clusters should be drawn before their material.
+-     * @param {number} [parameters.impostorTransition=0.25] - The fraction of the screen radius of impostors above it over which objects crossfade with their impostor.
       */
--    constructor({ lodThreshold, lodTransition, transitionScreenRadius, shadowLodThreshold, minScreenRadius, coarseScreenRadius, debug, occlusionCulling, depthPrepass }?: {
+-    constructor({ lodThreshold, lodTransition, transitionScreenRadius, shadowLodThreshold, minScreenRadius, coarseScreenRadius, debug, occlusionCulling, depthPrepass, impostorTransition }?: {
 -        lodThreshold?: number | undefined;
 -        lodTransition?: number | undefined;
 -        transitionScreenRadius?: number | undefined;
@@ -2622,12 +2676,13 @@ index c26078f38..d0490df16 100644
 -        debug?: boolean | undefined;
 -        occlusionCulling?: boolean | undefined;
 -        depthPrepass?: boolean | undefined;
+-        impostorTransition?: number | undefined;
 -    });
 +    constructor(parameters?: MeshletDrawingPipelineParameters);
      /**
       * This flag can be used for type testing.
       *
-@@ -89,7 +84,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -96,7 +91,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @readonly
       * @default true
       */
@@ -2636,7 +2691,7 @@ index c26078f38..d0490df16 100644
      /**
       * The projected error in pixels below which a simpler level of detail is selected.
       *
-@@ -181,43 +176,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -199,47 +194,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @default false
       */
      depthPrepass: boolean;
@@ -2654,6 +2709,10 @@ index c26078f38..d0490df16 100644
 -    _records: Set<any>;
 -    _onGeometryDispose: (event: any) => void;
 -    _groupClusters: WeakMap<object, any>;
+-    _impostors: WeakMap<object, any>;
+-    _pendingImpostors: Set<any>;
+-    _impostorClusters: WeakMap<object, any>;
+-    _impostorProjections: WeakMap<object, any>;
 -    _materials: WeakMap<object, any>;
 -    _pendingGeometry: number | null;
 -    _waitingGeometry: number | null;
@@ -2680,11 +2739,50 @@ index c26078f38..d0490df16 100644
      /**
       * The maximum number of objects drawn by the GPU-driven pipeline per render list. The instances of instanced
       * meshes count as objects, once per geometry group. Limited by the maximum size of a storage buffer binding:
-@@ -226,14 +184,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -248,7 +202,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @type {number}
       * @readonly
       */
 -    readonly get maxInstances(): number;
++    get maxInstances(): number;
+     /**
+      * Sets the impostor of a mesh: the mesh, or each instance of an instanced mesh, drawn by the GPU-driven pipeline is
+      * replaced by the camera-facing quads of the impostor once its bounding sphere is smaller on the screen than the screen radius of
+@@ -273,13 +227,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+      * @param {?ImpostorAtlas} atlas - The impostor atlas, `null` removes the impostor of the mesh.
+      */
+     setImpostor(mesh: Mesh, atlas: ImpostorAtlas | null): void;
+-    /**
+-     * Bakes the views of the impostors drawn by the pipeline which need an update. Baking renders, it waits for an
+-     * initialized renderer and for a render call which is not nested in another one.
+-     *
+-     * @private
+-     */
+-    private _bakeImpostors;
+     /**
+      * Returns the impostor of the given mesh.
+      *
+@@ -287,30 +234,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+      * @return {?ImpostorAtlas} The impostor atlas, `null` if the mesh has none.
+      */
+     getImpostor(mesh: Mesh): ImpostorAtlas | null;
+-    /**
+-     * Returns the cluster data drawing the given impostor, created once per impostor.
+-     *
+-     * @private
+-     * @param {ImpostorAtlas} impostor - The impostor.
+-     * @return {Object} The cluster data.
+-     */
+-    private _getImpostorClusters;
+-    /**
+-     * Returns the impostor of an object drawn by the GPU-driven pipeline. An impostor which needs an update is baked
+-     * before the next render, see _bakeImpostors().
+-     *
+-     * @private
+-     * @param {Mesh} object - The object.
+-     * @return {?ImpostorAtlas} The impostor, `null` if none or not baked yet.
+-     */
+-    private _getObjectImpostor;
 -    /**
 -     * Returns the maximum size in bytes of a storage buffer binding of the device.
 -     *
@@ -2692,11 +2790,10 @@ index c26078f38..d0490df16 100644
 -     * @return {number} The maximum size in bytes.
 -     */
 -    private _getMaxBindingSize;
-+    get maxInstances(): number;
      /**
       * Prepares the meshlets and geometry LODs before `Renderer.compileAsync()` projects
       * the scene. Shared geometries are processed once, including meshes outside the frustum.
-@@ -244,861 +195,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -321,916 +244,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @param {Camera} camera - The camera.
       * @return {Promise} Resolves when the meshlets are ready.
       */
@@ -2741,6 +2838,20 @@ index c26078f38..d0490df16 100644
 -    private _isLevelSelected;
 -    isCulled(object: any, camera: any): boolean;
 -    pushRenderItem(renderList: any, object: any, geometry: any, material: any, groupOrder: any, z: any, group: any, clippingContext: any): void;
+-    /**
+-     * Adds an object to an entry of the current projection.
+-     *
+-     * @private
+-     * @param {Object} entry - The entry.
+-     * @param {Object3D} object - The 3D object.
+-     * @param {Object} clusters - The cluster data of the object.
+-     * @param {?Object} group - The geometry group.
+-     * @param {number} groupOrder - The group order.
+-     * @param {number} z - The depth of the object.
+-     * @param {ClippingContext} clippingContext - The clipping context.
+-     * @return {number} The number of instances of the object.
+-     */
+-    private _addEntryObject;
 -    /**
 -     * Draws a static bundle group. When the render bundle of the group is recorded, the supported meshes are
 -     * captured into the GPU-driven pipeline: they get fixed slots in its buffers and their transforms are
@@ -2799,6 +2910,7 @@ index c26078f38..d0490df16 100644
 -     * @param {boolean} instanced - Whether the objects are instanced meshes.
 -     * @param {boolean} instanceColor - Whether the instanced meshes have instance colors.
 -     * @param {?Material} farMaterial - The material beyond the switch distance of merged levels.
+-     * @param {?ImpostorAtlas} [impostor=null] - The impostor replacing the objects.
 -     * @return {Object} The entry.
 -     */
 -    private _getStaticEntry;
@@ -2854,6 +2966,15 @@ index c26078f38..d0490df16 100644
 -     * @return {MeshletBatch} The batch.
 -     */
 -    createBatch(entry: Object, capacity: number, view: Object | null, culling: MeshletCulling): MeshletBatch;
+-    /**
+-     * Returns `true` if the batch of the given entry crossfades the levels of detail of its objects, or the objects
+-     * with their impostor, in a dither queue.
+-     *
+-     * @private
+-     * @param {Object} entry - The entry.
+-     * @return {boolean} Whether the batch uses a dither queue.
+-     */
+-    private _usesDither;
 -    /**
 -     * Returns `true` if the batches of the current render call draw the depth of the clusters before their material.
 -     *
@@ -2949,6 +3070,7 @@ index c26078f38..d0490df16 100644
 -     * @param {boolean} instanced - Whether the objects are instanced meshes.
 -     * @param {boolean} instanceColor - Whether the instanced meshes have instance colors.
 -     * @param {?Material} farMaterial - The material beyond the switch distance of merged levels.
+-     * @param {?ImpostorAtlas} [impostor=null] - The impostor replacing the objects.
 -     * @return {Object} The entry.
 -     */
 -    private _getEntry;
@@ -3046,8 +3168,10 @@ index c26078f38..d0490df16 100644
 -     * @param {number} [parameters.maxChunks=clusters.maxChunks] - The maximum clusters of a single level of detail.
 -     * @param {number} [parameters.maxPairChunks=maxChunks] - The maximum clusters of an adjacent crossfaded pair of levels.
 -     * @param {?Object} [parameters.pool=null] - The geometry pool.
+-     * @param {?ImpostorAtlas} [parameters.impostor=null] - The impostor replacing the objects when they are small on the screen,
+-     * drawn by the {@link MeshletImpostorBatch} of the objects.
 -     */
--    constructor(clusters: Object, material: Material, receiveShadow: boolean, capacity: number, renderer: Renderer, culling: MeshletCulling, { debug, dither, lodCount, view, depthPrepass, instanced, instanceColor, farMaterial, source, queueBudget, maxChunks, maxPairChunks, pool }?: {
+-    constructor(clusters: Object, material: Material, receiveShadow: boolean, capacity: number, renderer: Renderer, culling: MeshletCulling, { debug, dither, lodCount, view, depthPrepass, instanced, instanceColor, farMaterial, source, queueBudget, maxChunks, maxPairChunks, pool, impostor }?: {
 -        debug?: boolean | undefined;
 -        dither?: boolean | undefined;
 -        lodCount?: number | undefined;
@@ -3061,6 +3185,7 @@ index c26078f38..d0490df16 100644
 -        maxChunks?: number | undefined;
 -        maxPairChunks?: number | undefined;
 -        pool?: Object | null | undefined;
+-        impostor?: ImpostorAtlas | null;
 -    });
 -    source: any;
 -    clusters: Object;
@@ -3086,6 +3211,10 @@ index c26078f38..d0490df16 100644
 -    pool: Object | null;
 -    count: number;
 -    view: Object | null;
+-    impostorDraw: boolean;
+-    impostor: any;
+-    impostorSphere: import("three/webgpu").UniformNode;
+-    impostorRadius: import("three/webgpu").UniformNode;
 -    cone: boolean;
 -    attributes: any[];
 -    ownedGeometries: any[];
@@ -3106,6 +3235,7 @@ index c26078f38..d0490df16 100644
 -        queueOffset: import("three/webgpu").UniformNode;
 -        counterOffset: import("three/webgpu").UniformNode;
 -        maxWorkItems: import("three/webgpu").UniformNode;
+-        objectOffset: import("three/webgpu").UniformNode;
 -    } | undefined;
 -    instanceDataStride: any;
 -    objectWorldArray: Float32Array<ArrayBuffer> | undefined;
@@ -3292,6 +3422,18 @@ index c26078f38..d0490df16 100644
 - * @return {Object} The occlusion data.
 - */
 -export function createOcclusion(width: number, height: number): Object;
+-/**
+- * Returns the screen-door dither mask of a crossfade: the coverage of the coarser representation is stored in the
+- * transition bits, the finer one draws the complementary pixels. A coverage of zero draws all pixels.
+- *
+- * @private
+- * @param {Node<uint>} transition - The packed transition of the work item.
+- * @param {Node<bool>} coarse - Whether the coarser representation is drawn.
+- * @return {Node<bool>} Whether the pixel is drawn.
+- */
+-export function createDitherMask(transition: Node<any>, coarse: Node<any>): Node<any>;
+-export const CULLED: 255;
+-export const LOD_MASK: 255;
 -import { StandardDrawingPipeline } from 'three/webgpu';
 -/**
 - * The vertices and the triangles of the geometries drawn by the GPU-driven pipeline, in one storage buffer each,
@@ -3350,6 +3492,7 @@ index c26078f38..d0490df16 100644
 -    dispose(): void;
 -}
 -import { Vector3 } from 'three/webgpu';
+-import { Mesh } from 'three/webgpu';
 -/**
 - * The culling of all batches of one render list, in one set of compute dispatches. The objects, the clusters of
 - * their geometries, the work queues and the indirect draw arguments of all batches are stored in shared buffers,
@@ -3430,6 +3573,7 @@ index c26078f38..d0490df16 100644
 -    instanceWorld: import("three/webgpu").StorageBufferNode;
 -    instanceBounds: import("three/webgpu").StorageBufferNode;
 -    instanceMvp: import("three/webgpu").StorageBufferNode;
+-    instanceRecordRead: import("three/webgpu").StorageBufferNode;
 -    countersRead: import("three/webgpu").StorageBufferNode;
 -    workQueue: import("three/webgpu").StorageBufferNode;
 -    clusterDispatchAttribute: IndirectStorageBufferAttribute;
@@ -3527,6 +3671,15 @@ index c26078f38..d0490df16 100644
 -     */
 -    setObjectCount(batch: MeshletBatch, count: number): void;
 -    /**
+-     * Sets the screen radius in pixels below which the objects of a batch are replaced by their impostor, and the
+-     * fraction of the radius above it over which they crossfade, `0` switches at once.
+-     *
+-     * @param {MeshletBatch} batch - The batch.
+-     * @param {number} radius - The screen radius in pixels, or in shadow map texels for shadow passes.
+-     * @param {number} transition - The transition band, a fraction of the radius.
+-     */
+-    setImpostor(batch: MeshletBatch, radius: number, transition: number): void;
+-    /**
 -     * Uploads the batch table after the object counts have been updated.
 -     * Only the table range changes each frame; the cluster bounds remain in the same buffer.
 -     */
@@ -3554,7 +3707,6 @@ index c26078f38..d0490df16 100644
       */
      dispose(): void;
  }
--import { Mesh } from 'three/webgpu';
 -import { StorageBufferAttribute } from 'three/webgpu';
 -import { IndirectStorageBufferAttribute } from 'three/webgpu';
 -import { BufferGeometry } from 'three/webgpu';
@@ -3562,7 +3714,7 @@ index c26078f38..d0490df16 100644
 -import { Matrix4 } from 'three/webgpu';
 -export {};
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
-index fe6ef3ed9..3b3adbdb5 100644
+index c15949d5f..90870bced 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 @@ -1,3 +1,15 @@
@@ -5320,6 +5472,153 @@ index 1eec5abd7..21ea89332 100644
 -    private _disposeLevels;
  }
 -import { NodeMaterial } from 'three/webgpu';
+-import { RenderTarget } from 'three/webgpu';
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts b/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
+index 1502d8c62..beb7c26d1 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
+@@ -1,3 +1,5 @@
++import { Material, Node, Object3D, Sphere, Texture, Vector2, Vector3, WebGPURenderer } from "three/webgpu";
++
+ /**
+  * The views of an object baked into atlases, drawn by impostors: `azimuths` views around the y axis of the object for
+  * each elevation, one column per azimuth and one row per elevation. Each atlas is one output of the bake, written in one
+@@ -49,7 +51,7 @@ export class ImpostorAtlas {
+      * @readonly
+      * @default true
+      */
+-    readonly isImpostorAtlas: boolean;
++    readonly isImpostorAtlas: true;
+     /**
+      * The object baked into the views.
+      *
+@@ -97,9 +99,7 @@ export class ImpostorAtlas {
+      *
+      * @type {Object<string, Node<vec4>>}
+      */
+-    outputs: {
+-        [x: string]: any;
+-    };
++    outputs: Record<string, Node<"vec4">>;
+     /**
+      * Whether the views are baked again before the atlas is drawn next, by the {@link Impostor} meshes and the meshlet
+      * drawing pipelines drawing it. Set it after a change of the object or of the options of the bake, reset by
+@@ -122,9 +122,7 @@ export class ImpostorAtlas {
+      * @type {?Object<string, Texture>}
+      * @readonly
+      */
+-    readonly textures: {
+-        [x: string]: Texture;
+-    } | null;
++    readonly textures: Record<string, Texture> | null;
+     /**
+      * The center of the views in the space of the object. Updated by {@link ImpostorAtlas#bake}.
+      *
+@@ -182,36 +180,6 @@ export class ImpostorAtlas {
+      * @default 0.5
+      */
+     alphaTest: number;
+-    _atlases: RenderTarget[] | null;
+-    _maps: {};
+-    _card: {
+-        positionNode: void;
+-        forward: any;
+-    } | null;
+-    _frame: {
+-        center: import("three/webgpu").UniformNode;
+-        halfWidth: import("three/webgpu").UniformNode;
+-        halfHeights: import("three/webgpu").UniformArrayNode;
+-        anchors: import("three/webgpu").UniformArrayNode;
+-        tileSize: import("three/webgpu").UniformNode;
+-    } | null;
+-    _material: any;
+-    /**
+-     * Returns the elevation of each row of views in radians, from the horizon to the highest one.
+-     *
+-     * @private
+-     * @return {Array<number>} The elevations.
+-     */
+-    private _getElevations;
+-    /**
+-     * Returns the frame of the views as uniforms, updated by the bake: materials built before a bake follow it. The
+-     * number of rows is fixed when the frame is created.
+-     *
+-     * @private
+-     * @return {Object} The uniforms.
+-     */
+-    private _getFrame;
+-    set material(value: Material);
+     /**
+      * The material of the impostor, a standard material showing the baked albedo and normals by default, alpha-tested
+      * with alpha to coverage. Custom materials read the atlases with {@link ImpostorAtlas#sample}, before or after the
+@@ -219,28 +187,7 @@ export class ImpostorAtlas {
+      *
+      * @type {Material}
+      */
+-    get material(): Material;
+-    /**
+-     * Returns the nodes of the card: its position in the space of the object, turned toward the camera ( or facing the
+-     * light in orthographic projections like shadow maps ), and the direction to the camera. The card assigns the
+-     * varyings read by {@link ImpostorAtlas#sample}. The meshlet drawing pipelines draw the card with the model matrices of
+-     * each instance.
+-     *
+-     * @private
+-     * @return {{positionNode: Node<vec3>, forward: Node<vec3>}} The nodes of the card.
+-     */
+-    private _getCardNodes;
+-    /**
+-     * Returns the anchor of each row of views: the height of the center above the anchor of the impostor seen at the
+-     * elevation of the row, the anchor being the point of the y axis through the center at the origin of the object, like
+-     * the foot of a tree. The views of the rows are drawn at the height they would have in the world, moved so the anchor
+-     * stays where it is seen from the camera: stretching them to the height of an elevation between the rows would move
+-     * the foot of a tree by the difference of the heights.
+-     *
+-     * @private
+-     * @return {Array<number>} The anchors of the rows.
+-     */
+-    private _getRowAnchors;
++    material: Material;
+     /**
+      * Returns the value of an output of the bake for the current fragment of the impostor: the two views nearest to
+      * the azimuth of the camera are blended, weighted by their coverage, the elevation row is dithered per pixel.
+@@ -249,22 +196,7 @@ export class ImpostorAtlas {
+      * @param {string} [name='albedo'] - The name of the output.
+      * @return {Node<vec4>} The value.
+      */
+-    sample(name?: string): Node<any>;
+-    /**
+-     * Returns the texture node of an atlas, which follows the bakes.
+-     *
+-     * @private
+-     * @param {string} name - The name of the output.
+-     * @return {TextureNode} The texture node.
+-     */
+-    private _getMap;
+-    /**
+-     * Creates the default material of the impostor: a standard material with the baked albedo, coverage and normals.
+-     *
+-     * @private
+-     * @return {MeshStandardNodeMaterial} The material.
+-     */
+-    private _createMaterial;
++    sample(name?: string): Node<"vec4">;
+     /**
+      * Bakes the views of the object and resets {@link ImpostorAtlas#needsUpdate}. It can be baked again, after a change
+      * of the object or of the options: the atlases are replaced, the materials sampling them follow.
+@@ -272,13 +204,9 @@ export class ImpostorAtlas {
+      * @param {WebGPURenderer} renderer - The renderer.
+      * @return {ImpostorAtlas} A reference to this atlas.
+      */
+-    bake(renderer: WebGPURenderer): ImpostorAtlas;
++    bake(renderer: WebGPURenderer): this;
+     /**
+      * Frees the GPU-related resources of the atlas: its textures and material.
+      */
+     dispose(): void;
+ }
+-import { Vector3 } from 'three/webgpu';
+-import { Vector2 } from 'three/webgpu';
+-import { Sphere } from 'three/webgpu';
 -import { RenderTarget } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/utils/MeshletGeometryUtils.d.ts b/jsdoc-testing/jsdoc/examples/jsm/utils/MeshletGeometryUtils.d.ts
 index f178f23f6..8cdcc3522 100644

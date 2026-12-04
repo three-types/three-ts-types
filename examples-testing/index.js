@@ -60,6 +60,7 @@ const exceptionList = [
     'webgpu_lights_projector',
     'webgpu_loader_vdb',
     'webgpu_materials',
+    'webgpu_meshlets_impostors',
     'webgpu_reflection_blurred',
     'webgpu_renderer_pathtracer',
     'webgpu_sandbox',
