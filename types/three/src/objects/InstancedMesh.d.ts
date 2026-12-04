@@ -80,6 +80,14 @@ export class InstancedMesh<
      */
     morphTexture: DataTexture | null;
     /**
+     * A texture holding the morph target weights of the previous frame.
+     * Required for computing velocity.
+     *
+     * @type {?DataTexture}
+     * @default null
+     */
+    previousMorphTexture: DataTexture | null;
+    /**
      * The bounding box of the instanced mesh. Can be computed via {@link InstancedMesh#computeBoundingBox}.
      *
      * @type {?Box3}
