@@ -32,11 +32,12 @@ export function builtinShadowContext(shadowNode: Node, light: Light, node?: Node
 export function builtinAOContext(aoNode: Node, node?: Node | null): ContextNode<unknown>;
 
 /**
- * TSL function for defining a built-in global illumination context for a given node. The AO node
- * modulates the indirect lighting of the materials, the GI node is added to their irradiance
- * without being modulated by the AO since it already accounts for occlusion.
+ * TSL function for defining a built-in indirect diffuse context for a given node. The node holds
+ * irradiance in RGB and coverage in alpha, e.g. global illumination. The materials add the irradiance
+ * as is, without applying occlusion, and scale their own occluded irradiance by one minus the coverage.
+ * The context skips materials with `transparent` enabled.
  */
-export function builtinGIContext(aoNode: Node, giNode: Node, node?: Node | null): ContextNode<unknown>;
+export function builtinIndirectDiffuseContext(diffuseNode: Node, node?: Node | null): ContextNode<unknown>;
 
 /**
  * @deprecated "label()" has been deprecated. Use "setName()" instead.
@@ -60,6 +61,6 @@ declare module "./Node.js" {
 
         builtinAOContext: (aoValue: Node) => ContextNode<TNodeType>;
 
-        builtinGIContext: (aoValue: Node, giValue: Node) => ContextNode<TNodeType>;
+        builtinIndirectDiffuseContext: (diffuseValue: Node) => ContextNode<TNodeType>;
     }
 }
