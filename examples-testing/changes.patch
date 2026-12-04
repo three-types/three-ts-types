@@ -15433,7 +15433,7 @@ index ad343d5eb..64057300d 100644
      const y = event.clientY;
  
 diff --git a/examples-testing/examples/webgpu_compute_sort_bitonic.ts b/examples-testing/examples/webgpu_compute_sort_bitonic.ts
-index d8c1ff539..dfdeb7b2b 100644
+index 7035263fa..154cc18ef 100644
 --- a/examples-testing/examples/webgpu_compute_sort_bitonic.ts
 +++ b/examples-testing/examples/webgpu_compute_sort_bitonic.ts
 @@ -18,8 +18,8 @@ const StepType = {
@@ -16445,6 +16445,65 @@ index b96ba5f42..676326fed 100644
  
  const colorFolder = gui.addFolder('HDR');
  colorFolder.add(params.intensity, 'value', 0, 10, 0.1).name('Intensity');
+diff --git a/examples-testing/examples/webgpu_impostors.ts b/examples-testing/examples/webgpu_impostors.ts
+index b7c2f2ae6..2d0afa987 100644
+--- a/examples-testing/examples/webgpu_impostors.ts
++++ b/examples-testing/examples/webgpu_impostors.ts
+@@ -32,10 +32,15 @@ const QUALITY = {
+ const COUNT = 25; // statues per side
+ const SPACING = 6;
+ 
+-const stats = document.getElementById('stats');
++const stats = document.getElementById('stats')!;
+ 
+-let renderer, scene, camera, controls, statue, atlas;
+-const lods = [];
++let renderer: THREE.WebGPURenderer,
++    scene: THREE.Scene,
++    camera: THREE.PerspectiveCamera,
++    controls: OrbitControls,
++    statue: THREE.Mesh,
++    atlas: ImpostorAtlas | undefined;
++const lods: THREE.LOD[] = [];
+ 
+ init();
+ 
+@@ -90,7 +95,7 @@ async function init() {
+     geometry.computeVertexNormals();
+     geometry.computeBoundingBox();
+ 
+-    const box = geometry.boundingBox;
++    const box = geometry.boundingBox!;
+     const size = box.getSize(new THREE.Vector3());
+ 
+     geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+@@ -129,7 +134,7 @@ async function init() {
+ function createImpostor() {
+     if (atlas !== undefined) atlas.dispose();
+ 
+-    const quality = QUALITY[parameters.quality];
++    const quality = QUALITY[parameters.quality as keyof typeof QUALITY];
+ 
+     atlas = new ImpostorAtlas(statue);
+     atlas.azimuths = quality.azimuths;
+@@ -137,7 +142,7 @@ function createImpostor() {
+     atlas.tileWidth = quality.tileWidth;
+ 
+     for (const lod of lods) {
+-        if (lod.levels.length > 1) lod.remove(lod.levels.pop().object);
++        if (lod.levels.length > 1) lod.remove(lod.levels.pop()!.object);
+ 
+         const impostor = new Impostor(atlas);
+         impostor.castShadow = impostor.receiveShadow = true;
+@@ -158,7 +163,7 @@ function updateMode() {
+ }
+ 
+ function createGUI() {
+-    const gui = renderer.inspector.createParameters('Settings');
++    const gui = (renderer.inspector as Inspector).createParameters('Settings');
+ 
+     gui.add(parameters, 'mode', ['LOD', 'Statues', 'Impostors']).name('Mode').onChange(updateMode);
+     gui.add(parameters, 'distance', 5, 100, 1).name('LOD distance').onChange(updateMode);
 diff --git a/examples-testing/examples/webgpu_instance_mesh.ts b/examples-testing/examples/webgpu_instance_mesh.ts
 index b1be165dc..eadc0e25b 100644
 --- a/examples-testing/examples/webgpu_instance_mesh.ts
