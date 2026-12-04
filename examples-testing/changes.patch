@@ -22332,25 +22332,31 @@ index 11a067c9a..fcc309745 100644
      compose = sceneMask2.mix(compose, texture(texture2));
  
 diff --git a/examples-testing/examples/webgpu_postprocessing_motion_blur.ts b/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
-index 1b5785ef1..82a2ac010 100644
+index 502d04c0e..556bca1b5 100644
 --- a/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
-@@ -8,10 +8,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+@@ -8,10 +8,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
  
  import { Inspector } from 'three/addons/inspector/Inspector.js';
  
 -let camera, scene, renderer;
--let boxLeft, boxRight, model, mixer, timer;
+-let boxLeft, boxRight, morphLeft, morphRight, model, mixer, timer;
 -let renderPipeline;
 -let controls;
 +let camera: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGPURenderer;
-+let boxLeft: THREE.Mesh, boxRight: THREE.Mesh, model: THREE.Group, mixer: THREE.AnimationMixer, timer: THREE.Timer;
++let boxLeft: THREE.Mesh,
++    boxRight: THREE.Mesh,
++    morphLeft: THREE.Mesh,
++    morphRight: THREE.Mesh,
++    model: THREE.Group,
++    mixer: THREE.AnimationMixer,
++    timer: THREE.Timer;
 +let renderPipeline: THREE.RenderPipeline;
 +let controls: OrbitControls;
  
  const params = {
      speed: 1.0,
-@@ -57,7 +57,7 @@ function init() {
+@@ -57,7 +63,7 @@ function init() {
          model.rotation.y = Math.PI / 2;
  
          model.traverse(function (child) {
@@ -22359,7 +22365,16 @@ index 1b5785ef1..82a2ac010 100644
                  child.castShadow = true;
                  child.receiveShadow = true;
              }
-@@ -163,7 +163,7 @@ function init() {
+@@ -134,7 +140,7 @@ function init() {
+     morphGeometry.morphAttributes.position = [new THREE.Float32BufferAttribute(spherePositions, 3)];
+ 
+     morphRight = new THREE.Mesh(morphGeometry, material);
+-    morphRight.morphTargetInfluences[0] = 0.5;
++    morphRight.morphTargetInfluences![0] = 0.5;
+     morphRight.position.set(3.5, 1.5, 4);
+     scene.add(morphRight);
+ 
+@@ -188,7 +194,7 @@ function init() {
  
      //
  
@@ -22368,6 +22383,15 @@ index 1b5785ef1..82a2ac010 100644
      gui.add(controls, 'autoRotate');
      gui.add(blurAmount, 'value', 0, 3).name('blur amount');
      gui.add(params, 'speed', 0, 2);
+@@ -217,7 +223,7 @@ function animate() {
+     boxLeft.scale.setScalar(1 + Math.sin(timer.getElapsed() * 10 * speed) * 0.2);
+ 
+     morphRight.rotation.y += delta * 4 * speed;
+-    morphLeft.morphTargetInfluences[0] = 0.5 + Math.sin(timer.getElapsed() * 10 * speed) * 0.5;
++    morphLeft.morphTargetInfluences![0] = 0.5 + Math.sin(timer.getElapsed() * 10 * speed) * 0.5;
+ 
+     if (model) {
+         mixer.update(delta * speed);
 diff --git a/examples-testing/examples/webgpu_postprocessing_outline.ts b/examples-testing/examples/webgpu_postprocessing_outline.ts
 index f87415b74..beb843ed8 100644
 --- a/examples-testing/examples/webgpu_postprocessing_outline.ts
@@ -23294,7 +23318,7 @@ index b79e94375..46e6acb01 100644
      gui.add(sssPass.shadowIntensity, 'value', 0, 1).name('shadow intensity');
      gui.add(sssPass.maxDistance, 'value', 0.01, 1).name('max ray distance');
 diff --git a/examples-testing/examples/webgpu_postprocessing_traa.ts b/examples-testing/examples/webgpu_postprocessing_traa.ts
-index 01d17ca17..9c7b6cb64 100644
+index 9344fb818..8f1e70ed0 100644
 --- a/examples-testing/examples/webgpu_postprocessing_traa.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_traa.ts
 @@ -4,7 +4,10 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
@@ -23309,6 +23333,26 @@ index 01d17ca17..9c7b6cb64 100644
  let index = 0;
  
  init();
+@@ -43,7 +46,7 @@ function init() {
+ 
+     // morph targets
+ 
+-    const morphGeometry = new THREE.BoxGeometry(1, 1, 1, 4, 4, 4, 4);
++    const morphGeometry = new THREE.BoxGeometry(1, 1, 1, 4, 4, 4);
+     const positionAttribute = morphGeometry.attributes.position;
+     const spherePositions = new Float32Array(positionAttribute.count * 3);
+     const vertex = new THREE.Vector3();
+@@ -113,8 +116,8 @@ function animate() {
+             child.rotation.x += 0.005;
+             child.rotation.y += 0.01;
+ 
+-            if (child.morphTargetInfluences !== undefined) {
+-                child.morphTargetInfluences[0] = influence;
++            if ((child as THREE.Mesh).morphTargetInfluences !== undefined) {
++                (child as THREE.Mesh).morphTargetInfluences![0] = influence;
+             }
+         }
+     }
 diff --git a/examples-testing/examples/webgpu_postprocessing_transition.ts b/examples-testing/examples/webgpu_postprocessing_transition.ts
 index a613a96c2..e896944e8 100644
 --- a/examples-testing/examples/webgpu_postprocessing_transition.ts
