@@ -282,7 +282,7 @@ const files = [
     'src/nodes/display/DitherFunctions',
     'src/nodes/display/FrontFacingNode',
     'src/nodes/display/PremultiplyAlphaFunctions',
-    'src/nodes/lighting/OcclusionAwareIrradianceNode',
+    'src/nodes/functions/material/applyIndirectCoverage',
     'src/nodes/utils/EquirectUV',
     'src/nodes/utils/Packing',
     'src/objects/BatchedMesh',
