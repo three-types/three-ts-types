@@ -317,8 +317,9 @@ declare class NodeClass<TEventMap extends NodeClassEventMap = NodeClassEventMap>
      * Can be used to traverse through the node's hierarchy.
      *
      * @param {traverseCallback} callback - A callback that is executed per node.
+     * @param {Set<Node>} [visited=new Set()] - The nodes already visited, to avoid circular references.
      */
-    traverse(callback: (node: Node) => void): void;
+    traverse(callback: (node: Node) => void, visited?: Set<Node>): void;
     /**
      * Returns the cache key for this node.
      *
