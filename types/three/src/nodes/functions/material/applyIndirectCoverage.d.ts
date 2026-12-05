@@ -10,15 +10,9 @@ import NodeBuilder from "../../core/NodeBuilder.js";
  */
 export const applyIndirectCoverage: (value: Node<"vec3">, source: Node<"vec4"> | null) => Node<"vec3">;
 /**
- * Like `applyIndirectCoverage()`, for a context provider that may be undefined.
+ * Returns the indirect diffuse source of the context, see `builtinIndirectDiffuseContext()`. Materials with `transparent` enabled are skipped.
  *
- * @param {Node<vec3>} value - The radiance or irradiance gathered by the material.
- * @param {?Function} provider - Returns the indirect source or `null`, e.g. `getIndirectDiffuse`.
  * @param {NodeBuilder} builder - The current node builder.
- * @return {Node<vec3>} The combined value.
+ * @return {?Node<vec4>} The indirect diffuse source, or `null` for none.
  */
-export const applyIndirectProviderCoverage: (
-    value: Node<"vec3">,
-    provider: ((builder: NodeBuilder) => Node<"vec4"> | null) | null | undefined,
-    builder: NodeBuilder,
-) => Node<"vec3">;
+export const getIndirectDiffuseNode: (builder: NodeBuilder) => Node<"vec4"> | null;
