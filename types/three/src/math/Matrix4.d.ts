@@ -63,6 +63,14 @@ export type Matrix4Tuple = [
  */
 export class Matrix4 {
     /**
+     * This flag can be used for type testing.
+     *
+     * @type {boolean}
+     * @readonly
+     * @default true
+     */
+    readonly isMatrix4: true;
+    /**
      * Constructs a new 4x4 matrix. This constructor
      * initializes the matrix as an identity matrix.
      */
