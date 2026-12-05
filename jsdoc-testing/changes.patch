@@ -23930,12 +23930,20 @@ index d22c65fda..c431ff6ce 100644
  /**
   * Represents a 4x4 matrix.
   *
-@@ -38,9 +63,13 @@
+@@ -38,9 +63,21 @@
   */
  export class Matrix4 {
      /**
 -     * Constructs a new 4x4 matrix. The arguments are supposed to be
 -     * in row-major order. If no arguments are provided, the constructor
++     * This flag can be used for type testing.
++     *
++     * @type {boolean}
++     * @readonly
++     * @default true
++     */
++    readonly isMatrix4: true;
++    /**
 +     * Constructs a new 4x4 matrix. This constructor
       * initializes the matrix as an identity matrix.
 +     */
@@ -23946,7 +23954,7 @@ index d22c65fda..c431ff6ce 100644
       *
       * @param {number} [n11] - 1-1 matrix element.
       * @param {number} [n12] - 1-2 matrix element.
-@@ -59,13 +88,13 @@ export class Matrix4 {
+@@ -59,13 +96,13 @@ export class Matrix4 {
       * @param {number} [n43] - 4-3 matrix element.
       * @param {number} [n44] - 4-4 matrix element.
       */
@@ -23962,7 +23970,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the elements of the matrix.The arguments are supposed to be
       * in row-major order.
-@@ -88,13 +117,13 @@ export class Matrix4 {
+@@ -88,13 +125,13 @@ export class Matrix4 {
       * @param {number} [n44] - 4-4 matrix element.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -23978,7 +23986,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Returns a matrix with copied values from this instance.
       *
-@@ -107,7 +136,7 @@ export class Matrix4 {
+@@ -107,7 +144,7 @@ export class Matrix4 {
       * @param {Matrix4} m - The matrix to copy.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -23987,7 +23995,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Copies the translation component of the given matrix
       * into this matrix's translation component.
-@@ -115,7 +144,7 @@ export class Matrix4 {
+@@ -115,7 +152,7 @@ export class Matrix4 {
       * @param {Matrix4} m - The matrix to copy the translation component.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -23996,7 +24004,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the upper-left 3x3 elements of this matrix to the values of the given 3x3 matrix
       * and the remaining elements to the identity (the translation is reset).
-@@ -123,7 +152,7 @@ export class Matrix4 {
+@@ -123,7 +160,7 @@ export class Matrix4 {
       * @param {Matrix3} m - The 3x3 matrix.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24005,7 +24013,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Extracts the basis vectors of this matrix into the three vectors provided.
       *
-@@ -132,7 +161,7 @@ export class Matrix4 {
+@@ -132,7 +169,7 @@ export class Matrix4 {
       * @param {Vector3} zAxis - The basis's z axis.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24014,7 +24022,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the given basis vectors to this matrix.
       *
-@@ -141,7 +170,7 @@ export class Matrix4 {
+@@ -141,7 +178,7 @@ export class Matrix4 {
       * @param {Vector3} zAxis - The basis's z axis.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24023,7 +24031,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Extracts the rotation component of the given matrix
       * into this matrix's rotation component.
-@@ -151,7 +180,7 @@ export class Matrix4 {
+@@ -151,7 +188,7 @@ export class Matrix4 {
       * @param {Matrix4} m - The matrix.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24032,7 +24040,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the rotation component (the upper left 3x3 matrix) of this matrix to
       * the rotation specified by the given Euler angles. The rest of
-@@ -162,7 +191,7 @@ export class Matrix4 {
+@@ -162,7 +199,7 @@ export class Matrix4 {
       * @param {Euler} euler - The Euler angles.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24041,7 +24049,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the rotation component of this matrix to the rotation specified by
       * the given Quaternion as outlined [here](https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion)
-@@ -171,7 +200,7 @@ export class Matrix4 {
+@@ -171,7 +208,7 @@ export class Matrix4 {
       * @param {Quaternion} q - The Quaternion.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24050,7 +24058,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets the rotation component of the transformation matrix, looking from `eye` towards
       * `target`, and oriented by the up-direction. Following the camera convention, the
-@@ -182,21 +211,21 @@ export class Matrix4 {
+@@ -182,21 +219,21 @@ export class Matrix4 {
       * @param {Vector3} up - The up vector.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24075,7 +24083,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Multiples the given 4x4 matrices and stores the result
       * in this matrix.
-@@ -205,14 +234,14 @@ export class Matrix4 {
+@@ -205,14 +242,14 @@ export class Matrix4 {
       * @param {Matrix4} b - The second matrix.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24092,7 +24100,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Computes and returns the determinant of this matrix.
       *
-@@ -236,17 +265,25 @@ export class Matrix4 {
+@@ -236,17 +273,25 @@ export class Matrix4 {
       *
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24121,7 +24129,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Inverts this matrix, using the [analytic method](https://en.wikipedia.org/wiki/Invertible_matrix#Analytic_solution).
       * You can not invert with a determinant of zero. If you attempt this, the method produces
-@@ -254,14 +291,14 @@ export class Matrix4 {
+@@ -254,14 +299,14 @@ export class Matrix4 {
       *
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24138,7 +24146,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Gets the maximum scale value of the three axes.
       *
-@@ -271,12 +308,19 @@ export class Matrix4 {
+@@ -271,12 +316,19 @@ export class Matrix4 {
      /**
       * Sets this matrix as a translation transform from the given vector.
       *
@@ -24160,7 +24168,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a rotational transformation around the X axis by
       * the given angle.
-@@ -284,7 +328,7 @@ export class Matrix4 {
+@@ -284,7 +336,7 @@ export class Matrix4 {
       * @param {number} theta - The rotation in radians.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24169,7 +24177,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a rotational transformation around the Y axis by
       * the given angle.
-@@ -292,7 +336,7 @@ export class Matrix4 {
+@@ -292,7 +344,7 @@ export class Matrix4 {
       * @param {number} theta - The rotation in radians.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24178,7 +24186,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a rotational transformation around the Z axis by
       * the given angle.
-@@ -300,7 +344,7 @@ export class Matrix4 {
+@@ -300,7 +352,7 @@ export class Matrix4 {
       * @param {number} theta - The rotation in radians.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24187,7 +24195,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a rotational transformation around the given axis by
       * the given angle.
-@@ -309,7 +353,7 @@ export class Matrix4 {
+@@ -309,7 +361,7 @@ export class Matrix4 {
       * @param {number} angle - The rotation in radians.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24196,7 +24204,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a scale transformation.
       *
-@@ -318,7 +362,7 @@ export class Matrix4 {
+@@ -318,7 +370,7 @@ export class Matrix4 {
       * @param {number} z - The amount to scale in the Z axis.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24205,7 +24213,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix as a shear transformation.
       *
-@@ -330,7 +374,7 @@ export class Matrix4 {
+@@ -330,7 +382,7 @@ export class Matrix4 {
       * @param {number} zy - The amount to shear Z by Y.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24214,7 +24222,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Sets this matrix to the transformation composed of the given position,
       * rotation (Quaternion) and scale.
-@@ -340,7 +384,7 @@ export class Matrix4 {
+@@ -340,7 +392,7 @@ export class Matrix4 {
       * @param {Vector3} scale - The scale vector.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24223,7 +24231,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Decomposes this matrix into its position, rotation and scale components
       * and provides the result in the given objects.
-@@ -354,7 +398,7 @@ export class Matrix4 {
+@@ -354,7 +406,7 @@ export class Matrix4 {
       * @param {Vector3} scale - The scale vector.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24232,7 +24240,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Creates a perspective projection matrix. This is used internally by
       * {@link PerspectiveCamera#updateProjectionMatrix}.
-@@ -369,7 +413,7 @@ export class Matrix4 {
+@@ -369,7 +421,7 @@ export class Matrix4 {
       * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24241,7 +24249,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Creates a orthographic projection matrix. This is used internally by
       * {@link OrthographicCamera#updateProjectionMatrix}.
-@@ -384,7 +428,7 @@ export class Matrix4 {
+@@ -384,7 +436,7 @@ export class Matrix4 {
       * @param {boolean} [reversedDepth=false] - Whether to use a reversed depth.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24250,7 +24258,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Returns `true` if this matrix is equal with the given one.
       *
-@@ -399,7 +443,7 @@ export class Matrix4 {
+@@ -399,7 +451,7 @@ export class Matrix4 {
       * @param {number} [offset=0] - Index of the first element in the array.
       * @return {Matrix4} A reference to this matrix.
       */
@@ -24259,7 +24267,7 @@ index d22c65fda..c431ff6ce 100644
      /**
       * Writes the elements of this matrix to the given array. If no array is provided,
       * the method returns a new instance.
-@@ -408,6 +452,5 @@ export class Matrix4 {
+@@ -408,6 +460,5 @@ export class Matrix4 {
       * @param {number} [offset=0] - Index of the first element in the array.
       * @return {Array<number>} The matrix elements in column-major order.
       */
