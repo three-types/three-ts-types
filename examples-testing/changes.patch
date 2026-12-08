@@ -22749,10 +22749,10 @@ index 2c60c4842..7d4d2ad69 100644
      renderPipeline.render();
  }
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssgi.ts b/examples-testing/examples/webgpu_postprocessing_ssgi.ts
-index cdb24ae66..72c79e199 100644
+index 8719d1a39..f35f064de 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssgi.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssgi.ts
-@@ -20,7 +20,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+@@ -23,7 +23,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
  
  import { Inspector } from 'three/addons/inspector/Inspector.js';
  
@@ -22765,38 +22765,29 @@ index cdb24ae66..72c79e199 100644
  
  init();
  
-@@ -198,7 +202,7 @@ async function init() {
+@@ -211,7 +215,7 @@ async function init() {
  
-     const types = { Combined: 0, Direct: 3, AO: 1, GI: 2 };
+     const types = { Combined: 0, Direct: 3, AO: 1, Coverage: 4, GI: 2 };
  
 -    const gui = renderer.inspector.createParameters('SSGI settings');
 +    const gui = (renderer.inspector as Inspector).createParameters('SSGI settings');
      gui.add(params, 'output', types).onChange(updatePostprocessing);
      gui.add(giPass.sliceCount, 'value', 1, 4, 1).name('slice count');
      gui.add(giPass.stepCount, 'value', 1, 32, 1).name('step count');
-@@ -212,7 +216,7 @@ async function init() {
-     gui.add(giPass.useScreenSpaceSampling, 'value').name('screen-space sampling');
-     gui.add(giPass, 'useTemporalFiltering').name('temporal filtering').onChange(updatePostprocessing);
- 
--    function updatePostprocessing(value) {
-+    function updatePostprocessing(value: number | boolean) {
-         if (value === 1) {
-             renderPipeline.outputNode = vec4(vec3(ao), 1);
-         } else if (value === 2) {
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssgi_ballpool.ts b/examples-testing/examples/webgpu_postprocessing_ssgi_ballpool.ts
-index f930f57cc..8a139c828 100644
+index 96b7cdb53..f915ff350 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssgi_ballpool.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssgi_ballpool.ts
-@@ -15,7 +15,7 @@ import {
- import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
+@@ -18,7 +18,7 @@ import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
  import { temporalDenoise } from 'three/addons/tsl/display/DenoiseNode.js';
  import { traa } from 'three/addons/tsl/display/TRAANode.js';
+ import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
 -import { RapierPhysics } from 'three/addons/physics/RapierPhysics.js';
 +import { RapierPhysics, RapierPhysicsObject } from 'three/addons/physics/RapierPhysics.js';
  
  import { Inspector } from 'three/addons/inspector/Inspector.js';
  
-@@ -28,14 +28,17 @@ const WALL_THICKNESS = 0.5;
+@@ -31,14 +31,17 @@ const WALL_THICKNESS = 0.5;
  const CAM_FOV = 45;
  const EASE_SPEED = 8;
  
@@ -22820,7 +22811,7 @@ index f930f57cc..8a139c828 100644
  const boxSize = { w: 8, h: BOX_HEIGHT, d: BOX_DEPTH };
  
  const whiteMaterial = new THREE.MeshPhysicalMaterial({
-@@ -223,7 +226,12 @@ function createBox() {
+@@ -228,7 +231,12 @@ function createBox() {
      const hd = boxSize.d / 2;
      const t = WALL_THICKNESS;
  
@@ -22834,7 +22825,7 @@ index f930f57cc..8a139c828 100644
          { size: [boxSize.w, t, boxSize.d], pos: [0, -t / 2, 0], mat: whiteMaterial },
          { size: [boxSize.w, t, boxSize.d], pos: [0, boxSize.h + t / 2, 0], mat: whiteMaterial },
          { size: [boxSize.w, boxSize.h, t], pos: [0, hh, -hd - t / 2], mat: whiteMaterial },
-@@ -272,7 +280,7 @@ function createBalls() {
+@@ -277,7 +285,7 @@ function createBalls() {
      physics.addMesh(ballsMesh, 1, 0.5);
  }
  
@@ -22843,7 +22834,7 @@ index f930f57cc..8a139c828 100644
      activePointers.add(event.pointerId);
  
      if (event.pointerType === 'touch') {
-@@ -282,7 +290,7 @@ function onPointerDown(event) {
+@@ -287,7 +295,7 @@ function onPointerDown(event) {
      }
  }
  
@@ -22852,7 +22843,7 @@ index f930f57cc..8a139c828 100644
      activePointers.delete(event.pointerId);
  
      if (event.pointerType === 'touch') {
-@@ -292,7 +300,7 @@ function onPointerUp(event) {
+@@ -297,7 +305,7 @@ function onPointerUp(event) {
      }
  }
  
@@ -22861,7 +22852,7 @@ index f930f57cc..8a139c828 100644
      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
  
-@@ -326,8 +334,8 @@ function respawnBalls() {
+@@ -331,8 +339,8 @@ function respawnBalls() {
  
          const index = Math.floor(Math.random() * ballCount);
  
@@ -22872,7 +22863,7 @@ index f930f57cc..8a139c828 100644
      }
  }
  
-@@ -370,7 +378,7 @@ function animate() {
+@@ -375,7 +383,7 @@ function animate() {
          const _pushDir = new THREE.Vector3();
  
          for (let i = 0; i < ballCount; i++) {
@@ -22881,7 +22872,7 @@ index f930f57cc..8a139c828 100644
              _ballPos.setFromMatrixPosition(_matrix);
  
              const ray = new THREE.Ray(mouseRayOrigin, mouseRayDir);
-@@ -384,7 +392,7 @@ function animate() {
+@@ -389,7 +397,7 @@ function animate() {
                  _pushDir.normalize();
  
                  const strength = pushStrength * (1 - dist / pushRadius);
