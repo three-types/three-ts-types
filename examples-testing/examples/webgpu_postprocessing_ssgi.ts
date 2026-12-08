@@ -1,0 +1,261 @@
+import * as THREE from 'three/webgpu';
+import {
+    Fn,
+    pass,
+    mrt,
+    normalView,
+    velocity,
+    velocityViewZ,
+    vec3,
+    vec4,
+    packNormalToRGB,
+    unpackRGBToNormal,
+    sample,
+    screenUV,
+    rtt,
+    builtinIndirectDiffuseContext,
+} from 'three/tsl';
+import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
+import { traa } from 'three/addons/tsl/display/TRAANode.js';
+import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+import { Inspector } from 'three/addons/inspector/Inspector.js';
+
+let camera, scene, renderer, renderPipeline, controls;
+
+init();
+
+async function init() {
+    camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 10, 30);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xaaaaaa);
+
+    renderer = new THREE.WebGPURenderer();
+    //renderer.setPixelRatio( window.devicePixelRatio ); // probably too costly for most hardware
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setAnimationLoop(animate);
+    renderer.shadowMap.enabled = true;
+    renderer.inspector = new Inspector();
+    document.body.appendChild(renderer.domElement);
+
+    //
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 7, 0);
+    controls.enablePan = true;
+    controls.minDistance = 1;
+    controls.maxDistance = 100;
+    controls.update();
+
+    //
+
+    renderPipeline = new THREE.RenderPipeline(renderer);
+
+    // The execution order for this pipeline is: Pre-Pass -> SSGI -> Beauty -> TRAA
+
+    // pre-pass: provides the data SSGI needs
+
+    const prePass = pass(scene, camera);
+    prePass.setMRT(
+        mrt({
+            normal: packNormalToRGB(normalView),
+            velocity: vec3(velocity, velocityViewZ),
+        }),
+    );
+
+    const passDepth = prePass.getTextureNode('depth').toInspector('Depth', () => {
+        return prePass.getLinearDepthNode();
+    });
+
+    const passNormal = prePass.getTextureNode('normal').toInspector('Normal');
+    const passVelocity = prePass.getTextureNode('velocity').toInspector('Velocity');
+
+    // bandwidth optimization
+
+    const normalTexture = prePass.getTexture('normal');
+    normalTexture.type = THREE.UnsignedByteType;
+
+    const sceneNormal = sample(uv => {
+        return unpackRGBToNormal(passNormal.sample(uv));
+    });
+
+    // beauty (defined before SSGI since SSGI traces its previous frame)
+
+    const beautyPass = pass(scene, camera);
+    const beautyPassColor = beautyPass.getTextureNode('output').toInspector('Color');
+
+    // gi
+
+    const giPass = ssgi(rtt(reprojectedBeauty(beautyPass, prePass)), passDepth, sceneNormal, camera); // cache the reprojection since SSGI samples it many times per pixel
+    giPass.sliceCount.value = 2;
+    giPass.stepCount.value = 8;
+
+    const ao = giPass.getAONode().toInspector('SSGI.AO');
+    const gi = giPass.getGINode().toInspector('SSGI.GI');
+
+    // Keep beauty history current when displaying an SSGI output.
+
+    const updateBeauty = Fn(() => {
+        beautyPassColor.toVar();
+    })();
+
+    // Convert GI to irradiance for the material BRDF. Coverage is the complement of AO.
+
+    const giContext = builtinIndirectDiffuseContext(
+        vec4(gi.sample(screenUV).rgb.mul(Math.PI), ao.sample(screenUV).r.oneMinus()),
+    );
+    beautyPass.contextNode = giContext;
+
+    // traa
+
+    const traaPass = traa(beautyPassColor, passDepth, passVelocity, camera);
+    renderPipeline.outputNode = traaPass;
+
+    // Cornell Box inspired scene
+
+    // Walls
+    const wallGeometry = new THREE.PlaneGeometry(1, 1);
+
+    // Left wall - red
+    const redWallMaterial = new THREE.MeshPhysicalMaterial({ color: '#ff0000' });
+    const leftWall = new THREE.Mesh(wallGeometry, redWallMaterial);
+    leftWall.scale.set(20, 15, 1);
+    leftWall.rotation.y = Math.PI * 0.5;
+    leftWall.position.set(-10, 7.5, 0);
+    leftWall.receiveShadow = true;
+    scene.add(leftWall);
+
+    // Right wall - green
+    const greenWallMaterial = new THREE.MeshPhysicalMaterial({ color: '#00ff00' });
+    const rightWall = new THREE.Mesh(wallGeometry, greenWallMaterial);
+    rightWall.scale.set(20, 15, 1);
+    rightWall.rotation.y = Math.PI * -0.5;
+    rightWall.position.set(10, 7.5, 0);
+    rightWall.receiveShadow = true;
+    scene.add(rightWall);
+
+    // White walls and boxes
+    const whiteMaterial = new THREE.MeshPhysicalMaterial({ color: '#fff' });
+
+    // Floor
+    const floor = new THREE.Mesh(wallGeometry, whiteMaterial);
+    floor.scale.set(20, 20, 1);
+    floor.rotation.x = Math.PI * -0.5;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Back wall
+    const backWall = new THREE.Mesh(wallGeometry, whiteMaterial);
+    backWall.scale.set(15, 20, 1);
+    backWall.rotation.z = Math.PI * -0.5;
+    backWall.position.set(0, 7.5, -10);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    // Ceiling
+    const ceiling = new THREE.Mesh(wallGeometry, whiteMaterial);
+    ceiling.scale.set(20, 20, 1);
+    ceiling.rotation.x = Math.PI * 0.5;
+    ceiling.position.set(0, 15, 0);
+    ceiling.receiveShadow = true;
+    scene.add(ceiling);
+
+    // Boxes
+    const tallBoxGeometry = new THREE.BoxGeometry(5, 7, 5);
+    const tallBox = new THREE.Mesh(tallBoxGeometry, whiteMaterial);
+    tallBox.rotation.y = Math.PI * 0.25;
+    tallBox.position.set(-3, 3.5, -2);
+    tallBox.castShadow = true;
+    tallBox.receiveShadow = true;
+    scene.add(tallBox);
+
+    const shortBoxGeometry = new THREE.BoxGeometry(4, 4, 4);
+    const shortBox = new THREE.Mesh(shortBoxGeometry, whiteMaterial);
+    shortBox.rotation.y = Math.PI * -0.1;
+    shortBox.position.set(4, 2, 4);
+    shortBox.castShadow = true;
+    shortBox.receiveShadow = true;
+    scene.add(shortBox);
+
+    // Light source geometry
+    const lightSourceGeometry = new THREE.CylinderGeometry(2.5, 2.5, 1, 64);
+    const lightSourceMaterial = new THREE.MeshBasicMaterial();
+    const lightSource = new THREE.Mesh(lightSourceGeometry, lightSourceMaterial);
+    lightSource.position.y = 15;
+    scene.add(lightSource);
+
+    // Point light
+    const pointLight = new THREE.PointLight('#ffffff', 100);
+    pointLight.position.set(0, 13, 0);
+    pointLight.distance = 100;
+    pointLight.castShadow = true;
+    pointLight.shadow.mapSize.width = 1024;
+    pointLight.shadow.mapSize.height = 1024;
+    scene.add(pointLight);
+
+    // Ambient light
+    const ambientLight = new THREE.AmbientLight('#0c0c0c');
+    scene.add(ambientLight);
+
+    window.addEventListener('resize', onWindowResize);
+
+    //
+
+    const params = {
+        output: 0,
+    };
+
+    const types = { Combined: 0, Direct: 3, AO: 1, Coverage: 4, GI: 2 };
+
+    const gui = renderer.inspector.createParameters('SSGI settings');
+    gui.add(params, 'output', types).onChange(updatePostprocessing);
+    gui.add(giPass.sliceCount, 'value', 1, 4, 1).name('slice count');
+    gui.add(giPass.stepCount, 'value', 1, 32, 1).name('step count');
+    gui.add(giPass.radius, 'value', 1, 25).name('radius');
+    gui.add(giPass.expFactor, 'value', 1, 3).name('exp factor');
+    gui.add(giPass.thickness, 'value', 0.01, 4).name('thickness');
+    gui.add(giPass.backfaceLighting, 'value', 0, 1).name('backface lighting');
+    gui.add(giPass.giIntensity, 'value', 0, 20).name('GI intensity');
+    gui.add(giPass.useLinearThickness, 'value').name('use linear thickness');
+    gui.add(giPass.useScreenSpaceSampling, 'value').name('screen-space sampling');
+    gui.add(giPass, 'useTemporalFiltering').name('temporal filtering').onChange(updatePostprocessing);
+
+    function updatePostprocessing() {
+        const value = params.output;
+
+        beautyPass.contextNode = value === 3 ? null : giContext;
+        beautyPass.needsUpdate = true;
+
+        if (value === 1) {
+            renderPipeline.outputNode = vec4(vec3(ao), 1).bypass(updateBeauty);
+        } else if (value === 2) {
+            renderPipeline.outputNode = vec4(gi, 1).bypass(updateBeauty);
+        } else if (value === 4) {
+            renderPipeline.outputNode = vec4(vec3(ao.r.oneMinus()), 1).bypass(updateBeauty);
+        } else {
+            renderPipeline.outputNode = giPass.useTemporalFiltering ? traaPass : beautyPassColor;
+        }
+
+        renderPipeline.needsUpdate = true;
+    }
+}
+
+function onWindowResize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+}
+
+function animate() {
+    controls.update();
+
+    renderPipeline.render();
+}
