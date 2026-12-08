@@ -32476,7 +32476,7 @@ index 5986581be..fa5397238 100644
 +
 +export default TimestampQueryPool;
 diff --git a/jsdoc-testing/jsdoc/src/renderers/common/XRManager.d.ts b/jsdoc-testing/jsdoc/src/renderers/common/XRManager.d.ts
-index 72d0bdec9..3be417290 100644
+index a63f411e2..3be417290 100644
 --- a/jsdoc-testing/jsdoc/src/renderers/common/XRManager.d.ts
 +++ b/jsdoc-testing/jsdoc/src/renderers/common/XRManager.d.ts
 @@ -1,11 +1,38 @@
@@ -32520,7 +32520,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Constructs a new XR manager.
       *
-@@ -35,308 +62,6 @@ declare class XRManager extends EventDispatcher {
+@@ -35,316 +62,6 @@ declare class XRManager extends EventDispatcher {
       * @default true
       */
      cameraAutoUpdate: boolean;
@@ -32790,6 +32790,14 @@ index 72d0bdec9..3be417290 100644
 -     */
 -    private _glProjLayer;
 -    /**
+-     * Whether the WebGPU projection layer supplies a depth texture that the renderer uses.
+-     *
+-     * @private
+-     * @type {boolean}
+-     * @default false
+-     */
+-    private _webgpuSupplyDepth;
+-    /**
 -     * A reference to the current XR frame.
 -     *
 -     * @private
@@ -32829,7 +32837,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Returns an instance of `THREE.Group` that represents the transformation
       * of a XR controller in target ray space. The requested controller is defined
-@@ -345,7 +70,7 @@ declare class XRManager extends EventDispatcher {
+@@ -353,7 +70,7 @@ declare class XRManager extends EventDispatcher {
       * @param {number} index - The index of the XR controller.
       * @return {Group} A group that represents the controller's transformation.
       */
@@ -32838,7 +32846,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Returns an instance of `THREE.Group` that represents the transformation
       * of a XR controller in grip space. The requested controller is defined
-@@ -354,7 +79,7 @@ declare class XRManager extends EventDispatcher {
+@@ -362,7 +79,7 @@ declare class XRManager extends EventDispatcher {
       * @param {number} index - The index of the XR controller.
       * @return {Group} A group that represents the controller's transformation.
       */
@@ -32847,7 +32855,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Returns an instance of `THREE.Group` that represents the transformation
       * of a XR controller in hand space. The requested controller is defined
-@@ -363,7 +88,7 @@ declare class XRManager extends EventDispatcher {
+@@ -371,7 +88,7 @@ declare class XRManager extends EventDispatcher {
       * @param {number} index - The index of the XR controller.
       * @return {Group} A group that represents the controller's transformation.
       */
@@ -32856,7 +32864,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Returns the foveation value.
       *
-@@ -431,7 +156,7 @@ declare class XRManager extends EventDispatcher {
+@@ -439,7 +156,7 @@ declare class XRManager extends EventDispatcher {
       *
       * @return {'opaque'|'additive'|'alpha-blend'|undefined} The environment blend mode. Returns `undefined` when used outside of a XR session.
       */
@@ -32865,7 +32873,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Returns the current base layer.
       *
-@@ -469,42 +194,6 @@ declare class XRManager extends EventDispatcher {
+@@ -477,42 +194,6 @@ declare class XRManager extends EventDispatcher {
       * @return {?XRGPUBinding} The XR WebGPU binding. Returns `null` if one cannot be created.
       */
      getWebGPUBinding(): XRGPUBinding | null;
@@ -32902,13 +32910,13 @@ index 72d0bdec9..3be417290 100644
 -     *
 -     * @private
 -     * @param {Array<XRView>} views - The XR views for the current pose.
--     * @return {{colorTexture:?GPUTexture, viewDescriptors:Array<Object>, viewports:Array<XRViewport>}} The WebGPU XR view data.
+-     * @return {{colorTexture:?GPUTexture, viewDescriptors:Array<Object>, viewports:Array<XRViewport>, depthTexture:?GPUTexture}} The WebGPU XR view data.
 -     */
 -    private _getWebGPUViewData;
      /**
       * Returns the current XR frame.
       *
-@@ -533,9 +222,7 @@ declare class XRManager extends EventDispatcher {
+@@ -541,9 +222,7 @@ declare class XRManager extends EventDispatcher {
       * @param {number} [attributes.samples] - The scene MSAA sample count. Defaults to the renderer's sample count.
       * @return {Mesh} A mesh representing the quadratic XR layer. This mesh should be added to the XR scene.
       */
@@ -32919,7 +32927,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * This method can be used in XR applications to create a cylindrical layer that presents a separate
       * rendered scene.
-@@ -553,9 +240,7 @@ declare class XRManager extends EventDispatcher {
+@@ -561,9 +240,7 @@ declare class XRManager extends EventDispatcher {
       * @param {number} [attributes.samples] - The scene MSAA sample count. Defaults to the renderer's sample count.
       * @return {Mesh} A mesh representing the cylindrical XR layer. This mesh should be added to the XR scene.
       */
@@ -32930,7 +32938,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * Renders the XR layers that have been previously added to the scene.
       *
-@@ -578,7 +263,7 @@ declare class XRManager extends EventDispatcher {
+@@ -586,7 +263,7 @@ declare class XRManager extends EventDispatcher {
       * @param {XRSession} session - The XR session to set.
       * @return {Promise} A Promise that resolves when the session has been set.
       */
@@ -32939,7 +32947,7 @@ index 72d0bdec9..3be417290 100644
      /**
       * This method is called by the renderer per frame and updates the XR camera
       * and it sub cameras based on the given camera. The given camera is the "user"
-@@ -587,19 +272,6 @@ declare class XRManager extends EventDispatcher {
+@@ -595,19 +272,6 @@ declare class XRManager extends EventDispatcher {
       * @param {PerspectiveCamera} camera - The camera.
       */
      updateCamera(camera: PerspectiveCamera): void;
