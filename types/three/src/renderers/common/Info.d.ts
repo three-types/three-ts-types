@@ -1,4 +1,11 @@
-export default Info;
+import { Camera } from "../../cameras/Camera.js";
+import { BufferAttribute } from "../../core/BufferAttribute.js";
+import { Object3D } from "../../core/Object3D.js";
+import { RenderTarget } from "../../core/RenderTarget.js";
+import Node from "../../nodes/core/Node.js";
+import { Texture } from "../../textures/Texture.js";
+import ReadbackBuffer from "./ReadbackBuffer.js";
+
 /**
  * This renderer module provides a series of statistical information
  * about the GPU memory and the rendering process. Useful for debugging
@@ -46,7 +53,14 @@ declare class Info {
      * @property {number} points - The number of rendered point primitives of the current frame.
      * @property {number} lines - The number of rendered line primitives of the current frame.
      */
-    readonly render: Object;
+    readonly render: {
+        calls: number;
+        frameCalls: number;
+        drawCalls: number;
+        triangles: number;
+        points: number;
+        lines: number;
+    };
     /**
      * Compute related metrics.
      *
@@ -55,7 +69,10 @@ declare class Info {
      * @property {number} calls - The number of compute calls since the app has been started.
      * @property {number} frameCalls - The number of compute calls of the current frame.
      */
-    readonly compute: Object;
+    readonly compute: {
+        calls: number;
+        frameCalls: number;
+    };
     /**
      * Memory related metrics.
      *
@@ -81,7 +98,27 @@ declare class Info {
      * @property {number} uniformBuffersSize - The memory size of active uniform buffers in bytes.
      * @property {number} total - The total memory size in bytes.
      */
-    readonly memory: Object;
+    readonly memory: {
+        attributes: number;
+        attributesSize: number;
+        geometries: number;
+        indexAttributes: number;
+        indexAttributesSize: number;
+        indirectStorageAttributes: number;
+        indirectStorageAttributesSize: number;
+        programs: number;
+        programsSize: number;
+        readbackBuffers: number;
+        readbackBuffersSize: number;
+        renderTargets: number;
+        storageAttributes: number;
+        storageAttributesSize: number;
+        textures: number;
+        texturesSize: number;
+        uniformBuffers: number;
+        uniformBuffersSize: number;
+        total: number;
+    };
     /**
      * The tracked GPU resources. `creator` is the stack of the render and compute calls
      * the resource was created in, see {@link Info#beginRender} and {@link Info#beginCompute},
@@ -94,22 +131,19 @@ declare class Info {
         type: string;
         name: string;
         size: number;
-        creator: Array<Object> | null;
+        creator:
+            | Array<
+                | {
+                    scene: Object3D;
+                    camera: Camera;
+                    renderTarget: RenderTarget | null;
+                    activeCubeFace: number;
+                    activeMipmapLevel: number;
+                }
+                | { computeNode: Node | Array<Node> }
+            >
+            | null;
     }>;
-    /**
-     * Map for storing the data of tracked objects.
-     *
-     * @type {WeakMap<Object, Object>}
-     * @private
-     */
-    private memoryMap;
-    /**
-     * The stack of the active render and compute calls.
-     *
-     * @type {Array<Object>}
-     * @private
-     */
-    private _calls;
     /**
      * The render or compute call in progress, `null` outside of them.
      * The calls are the entries of the `creator` of {@link Info#resources}.
@@ -117,7 +151,16 @@ declare class Info {
      * @type {?Object}
      * @readonly
      */
-    get currentCall(): Object | null;
+    get currentCall():
+        | {
+            scene: Object3D;
+            camera: Camera;
+            renderTarget: RenderTarget | null;
+            activeCubeFace: number;
+            activeMipmapLevel: number;
+        }
+        | { computeNode: Node | Array<Node> }
+        | null;
     /**
      * Called when a render call begins.
      *
@@ -170,28 +213,20 @@ declare class Info {
      * @param {Texture} texture
      * @param {Object} options - The texture's size and level information.
      */
-    createTexture(texture: Texture, options: Object): void;
+    createTexture(texture: Texture, options: { width: number; height: number; depth: number; levels: number }): void;
     /**
      * Updates the tracked memory of a texture when its allocation changes.
      *
      * @param {Texture} texture
      * @param {Object} options - The texture's size and level information.
      */
-    updateTexture(texture: Texture, options: Object): void;
+    updateTexture(texture: Texture, options: { width: number; height: number; depth: number; levels: number }): void;
     /**
      * Tracks texture memory explicitly, updating counts and byte tracking.
      *
      * @param {Texture} texture
      */
     destroyTexture(texture: Texture): void;
-    /**
-     * Tracks attribute memory explicitly, updating counts and byte tracking.
-     *
-     * @param {BufferAttribute} attribute
-     * @param {string} type - type of attribute
-     * @private
-     */
-    private _createAttribute;
     /**
      * Tracks a regular attribute memory explicitly.
      *
@@ -234,61 +269,6 @@ declare class Info {
      * @param {ReadbackBuffer} readbackBuffer - The readback buffer to track.
      */
     destroyReadbackBuffer(readbackBuffer: ReadbackBuffer): void;
-    /**
-     * Tracks a uniform buffer memory explicitly.
-     *
-     * @param {UniformBuffer} uniformBuffer - The uniform buffer to track.
-     */
-    createUniformBuffer(uniformBuffer: UniformBuffer): void;
-    /**
-     * Tracks a uniform buffer memory explicitly.
-     *
-     * @param {UniformBuffer} uniformBuffer - The uniform buffer to track.
-     */
-    destroyUniformBuffer(uniformBuffer: UniformBuffer): void;
-    /**
-     * Tracks program memory explicitly, updating counts and byte tracking.
-     *
-     * @param {ProgrammableStage} program - The program to track.
-     */
-    createProgram(program: ProgrammableStage): void;
-    /**
-     * Tracks program memory explicitly, updating counts and byte tracking.
-     *
-     * @param {Object} program - The program to track.
-     */
-    destroyProgram(program: Object): void;
-    /**
-     * Tracks the memory of a resource.
-     *
-     * @param {Object} resource - The resource to track.
-     * @param {string} type - The memory type, see {@link Info#memory}.
-     * @param {number} size - The memory size in bytes.
-     * @private
-     */
-    private _createResource;
-    /**
-     * Stops tracking the memory of a resource.
-     *
-     * @param {Object} resource - The tracked resource.
-     * @private
-     */
-    private _destroyResource;
-    /**
-     * Calculates the memory size of a texture in bytes.
-     *
-     * @param {Texture} texture - The texture to calculate the size for.
-     * @param {Object} options - The texture's size and level information.
-     * @return {number} The calculated size in bytes.
-     * @private
-     */
-    private _getTextureMemorySize;
-    /**
-     * Calculates the memory size of an attribute in bytes.
-     *
-     * @param {BufferAttribute} attribute - The attribute to calculate the size for.
-     * @return {number} The calculated size in bytes.
-     * @private
-     */
-    private _getAttributeMemorySize;
 }
+
+export default Info;
