@@ -7950,7 +7950,7 @@ index baf45e330..8d8ce9a98 100644
  }
  
 diff --git a/examples-testing/examples/webgl_loader_svg.ts b/examples-testing/examples/webgl_loader_svg.ts
-index b83885c20..4b257a84d 100644
+index d4e291141..6dc90106f 100644
 --- a/examples-testing/examples/webgl_loader_svg.ts
 +++ b/examples-testing/examples/webgl_loader_svg.ts
 @@ -1,16 +1,26 @@
@@ -7984,7 +7984,7 @@ index b83885c20..4b257a84d 100644
  
      //
  
-@@ -108,7 +118,7 @@ function createGUI() {
+@@ -113,7 +123,7 @@ function createGUI() {
      }
  }
  
@@ -7993,7 +7993,7 @@ index b83885c20..4b257a84d 100644
      //
  
      if (scene) disposeScene(scene);
-@@ -163,7 +173,10 @@ function loadSVG(url) {
+@@ -168,7 +178,10 @@ function loadSVG(url) {
                      material.wireframe = guiData.strokesWireframe;
  
                      for (const subPath of path.subPaths) {
@@ -8005,7 +8005,7 @@ index b83885c20..4b257a84d 100644
  
                          if (geometry) {
                              const mesh = new THREE.Mesh(geometry, material);
-@@ -194,12 +207,26 @@ function render() {
+@@ -199,12 +212,26 @@ function render() {
      renderer.render(scene, camera);
  }
  
@@ -22963,10 +22963,10 @@ index 209afdcc4..23bfbe108 100644
          .add(params, 'roughness', 0, 1)
          .name('Roughness')
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
-index 22fbacee9..214527e13 100644
+index 829189597..71832065f 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
-@@ -45,8 +45,12 @@ const params = {
+@@ -44,8 +44,12 @@ const params = {
      blurQuality: 1,
  };
  
@@ -22981,40 +22981,20 @@ index 22fbacee9..214527e13 100644
  
  init();
  
-@@ -65,13 +69,13 @@ async function init() {
+@@ -64,9 +68,9 @@ async function init() {
          model = gltf.scene;
  
          model.traverse(function (object) {
 -            if (object.material) {
--                if (object.material.name === 'Lense_Casing') {
--                    object.material.transparent = true;
 +            if ((object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material) {
-+                if ((object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.name === 'Lense_Casing') {
-+                    (object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.transparent = true;
-                 }
- 
                  // Avoid overdrawing
 -                object.material.side = THREE.FrontSide;
 +                (object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.side = THREE.FrontSide;
              }
          });
  
-@@ -163,11 +167,11 @@ async function init() {
-         camera,
-         metalnessNode: prePassMetalRough.r,
-         roughnessNode: prePassMetalRough.g,
--        specularNode: prePassSpecular,
-+        specularNode: prePassSpecular as unknown as THREE.Node<'vec3'>,
-         binaryRefine: params.binaryRefine,
-     }).toInspector('SSR');
- 
--    const raw = passTexture(reflection, reflection.getRenderTarget().texture);
-+    const raw = passTexture(reflection as unknown as THREE.PassNode, reflection.getRenderTarget().texture);
-     const blurred = reflection.getTextureNode();
-     const blurEnabled = uniform(1);
- 
-@@ -180,7 +184,7 @@ async function init() {
-     const spatialAA = smaa(vec4(combined, 1));
+@@ -173,7 +177,7 @@ async function init() {
+     const spatialAA = smaa(beautyPassColor);
  
      function updateOutput() {
 -        let view;
@@ -23022,7 +23002,7 @@ index 22fbacee9..214527e13 100644
  
          switch (params.output) {
              case 'Beauty':
-@@ -210,14 +214,14 @@ async function init() {
+@@ -206,14 +210,14 @@ async function init() {
  
      // GUI
  
@@ -23039,7 +23019,7 @@ index 22fbacee9..214527e13 100644
      ssrGui.add(params, 'enabled').name('Enabled').onChange(updateOutput);
      ssrGui.add(params, 'intensity', 0, 1).name('Intensity').onChange(updateParameters);
      ssrGui.add(params, 'quality', 0, 1, 0.01).name('Quality').onChange(updateParameters);
-@@ -225,20 +229,21 @@ async function init() {
+@@ -221,20 +225,21 @@ async function init() {
      ssrGui.add(params, 'maxDistance', 0, 1).name('Max distance').onChange(updateParameters);
      ssrGui.add(params, 'thickness', 0, 0.05).name('Thickness').onChange(updateParameters);
  

@@ -42,6 +42,10 @@ export interface SSRNodeOptions {
      */
     binaryRefine?: boolean | undefined;
     /**
+     * - Only used when `stochastic=false`. When `true`, outputs the reflected radiance premultiplied by its coverage in RGB and the coverage in alpha, without a BRDF applied. Intended for `builtinIndirectSpecularContext()`.
+     */
+    radiance?: boolean | undefined;
+    /**
      * - Camera the scene is rendered with. Inferred from the color pass when omitted.
      */
     camera?: Camera | undefined;
@@ -144,6 +148,15 @@ declare class SSRNode extends Node<"vec4"> {
      * @type {?Node<float>}
      */
     roughnessNode: Node<"float"> | null;
+    /**
+     * Only used when {@link SSRNode#stochastic} is `false`. When `true`, the node outputs the
+     * reflected radiance premultiplied by its coverage in RGB and the coverage in alpha, without
+     * a BRDF applied. Intended for `builtinIndirectSpecularContext()`.
+     *
+     * @type {boolean}
+     * @default false
+     */
+    radiance: boolean;
     /**
      * The resolution scale. Valid values are in the range
      * `[0,1]`. `1` means best quality but also results in
@@ -291,6 +304,13 @@ declare class SSRNode extends Node<"vec4"> {
      * @return {PassTextureNode} A texture node that represents the result of the effect.
      */
     getTextureNode(): TextureNode;
+    /**
+     * Returns the blurred reflections at the blur level of the given roughness. Only for `stochastic=false`.
+     *
+     * @param {Node<float>} roughnessNode - The roughness that selects the blur level, e.g. `roughness` when sampled by a material.
+     * @return {PassTextureNode} A texture node that represents the blurred reflections.
+     */
+    getBlurredTextureNode(roughnessNode: Node<"float">): TextureNode;
     /**
      * Returns the world-space hit distance of the reflection, `ENV_RAY_LENGTH` for an environment sample and 0 without a reflection.
      * Only available when `stochastic` is `true`.

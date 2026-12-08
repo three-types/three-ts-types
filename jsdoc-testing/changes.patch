@@ -4286,7 +4286,7 @@ index 0f8db6fc4..8e1da0128 100644
 +
 +export function ssao(depthNode: Node, normalNode: Node, camera: Camera): SSAONode;
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSRNode.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSRNode.d.ts
-index 07a1a177e..382af7a35 100644
+index a8379e419..a67f59774 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSRNode.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/SSRNode.d.ts
 @@ -1,6 +1,6 @@
@@ -4341,7 +4341,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * - Sub-step binary-search refinement of detected hits. Compile-time constant (baked into the shader at construction).
       */
-@@ -44,22 +44,9 @@ export type SSRNodeOptions = {
+@@ -48,23 +48,9 @@ export type SSRNodeOptions = {
      /**
       * - Camera the scene is rendered with. Inferred from the color pass when omitted.
       */
@@ -4359,6 +4359,7 @@ index 07a1a177e..382af7a35 100644
 - * @property {boolean} [envImportanceSampling=false] - When `true`, precomputes env-luminance CDF tables and uses MIS for environment misses. Build-time only.
 - * @property {Node} [diffuseNode=null] - Scene diffuse / base color. Defaults to `vec3(1)` in the shader when omitted.
 - * @property {boolean} [binaryRefine=false] - Sub-step binary-search refinement of detected hits. Compile-time constant (baked into the shader at construction).
+- * @property {boolean} [radiance=false] - Only used when `stochastic=false`. When `true`, outputs the reflected radiance premultiplied by its coverage in RGB and the coverage in alpha, without a BRDF applied. Intended for `builtinIndirectSpecularContext()`.
 - * @property {Camera} [camera=null] - Camera the scene is rendered with. Inferred from the color pass when omitted.
 - */
 +    camera?: Camera | undefined;
@@ -4367,7 +4368,7 @@ index 07a1a177e..382af7a35 100644
  /**
   * Post processing node for computing screen space reflections (SSR).
   *
-@@ -70,7 +57,7 @@ export type SSRNodeOptions = {
+@@ -75,7 +61,7 @@ export type SSRNodeOptions = {
   * @augments Node
   * @three_import import { ssr } from 'three/addons/tsl/display/SSRNode.js';
   */
@@ -4376,7 +4377,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Constructs a new SSR node.
       *
-@@ -79,7 +66,12 @@ declare class SSRNode extends Node {
+@@ -84,7 +70,12 @@ declare class SSRNode extends Node {
       * @param {Node<vec3>} normalNode - A node that represents the beauty pass's unit view-space normals.
       * @param {SSRNodeOptions} [options] - Optional inputs for material and environment data.
       */
@@ -4390,7 +4391,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * When `true`, the reflection direction is varied per pixel with stochastic GGX rays
       * (second-generation SSR). When `false`, a single mirror reflection is traced and
-@@ -100,33 +92,33 @@ declare class SSRNode extends Node {
+@@ -105,33 +96,33 @@ declare class SSRNode extends Node {
       *
       * @type {Node<vec4>}
       */
@@ -4429,7 +4430,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Per-pixel normal-incidence reflectance (F0), typically an MRT
       * `specularColorBlended` attachment, which already includes IOR, specular intensity and
-@@ -136,7 +128,7 @@ declare class SSRNode extends Node {
+@@ -141,7 +132,7 @@ declare class SSRNode extends Node {
       * @type {?Node<vec3>}
       * @default null
       */
@@ -4438,7 +4439,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Per-pixel grazing reflectance (F90), typically an MRT
       * `specularF90` attachment. When `null`, the shader uses `1`.
-@@ -144,24 +136,14 @@ declare class SSRNode extends Node {
+@@ -149,24 +140,14 @@ declare class SSRNode extends Node {
       * @type {?Node<float>}
       * @default null
       */
@@ -4463,9 +4464,9 @@ index 07a1a177e..382af7a35 100644
 -    _reflectNonMetals: boolean;
 +    roughnessNode: Node<"float"> | null;
      /**
-      * The resolution scale. Valid values are in the range
-      * `[0,1]`. `1` means best quality but also results in
-@@ -178,13 +160,13 @@ declare class SSRNode extends Node {
+      * Only used when {@link SSRNode#stochastic} is `false`. When `true`, the node outputs the
+      * reflected radiance premultiplied by its coverage in RGB and the coverage in alpha, without
+@@ -192,13 +173,13 @@ declare class SSRNode extends Node {
       *
       * @type {UniformNode<float>}
       */
@@ -4481,7 +4482,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * A multiplier for the overall reflection intensity. `1` leaves the
       * reflections unchanged, lower values dim them and higher values boost them.
-@@ -192,7 +174,7 @@ declare class SSRNode extends Node {
+@@ -206,7 +187,7 @@ declare class SSRNode extends Node {
       * @type {UniformNode<float>}
       * @default 1
       */
@@ -4490,7 +4491,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Screen-edge fade width, in UV units. As a screen-space hit approaches a screen
       * border, the reflection is faded over this distance — either toward the environment
-@@ -202,26 +184,14 @@ declare class SSRNode extends Node {
+@@ -216,26 +197,14 @@ declare class SSRNode extends Node {
       * @type {UniformNode<float>}
       * @default 0.2
       */
@@ -4519,7 +4520,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * This parameter controls how detailed the raymarching process works.
       * The value ranges is `[0,1]` where `1` means best quality (the maximum number
-@@ -233,7 +203,7 @@ declare class SSRNode extends Node {
+@@ -247,7 +216,7 @@ declare class SSRNode extends Node {
       *
       * @type {UniformNode<float>}
       */
@@ -4528,7 +4529,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Mirror bias for the stochastic GGX sampling. Concentrates the reflected rays toward
       * the lobe's narrow (near-mirror) core, trading sampling bias for less noise.
-@@ -242,40 +212,7 @@ declare class SSRNode extends Node {
+@@ -256,40 +225,7 @@ declare class SSRNode extends Node {
       * @type {UniformNode<float>}
       * @default 0
       */
@@ -4570,7 +4571,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * HDR environment map for screen-space misses.
       *
-@@ -293,67 +230,13 @@ declare class SSRNode extends Node {
+@@ -307,67 +243,13 @@ declare class SSRNode extends Node {
       *
       * @type {?Node<vec2>}
       */
@@ -4639,7 +4640,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Intensity multiplier applied to environment-map reflections on screen-space
       * misses and at screen edges. Defaults to π to match the former hardcoded multiplier.
-@@ -361,73 +244,7 @@ declare class SSRNode extends Node {
+@@ -375,80 +257,7 @@ declare class SSRNode extends Node {
       * @type {UniformNode<float>}
       * @default Math.PI
       */
@@ -4703,6 +4704,13 @@ index 07a1a177e..382af7a35 100644
 -     */
 -    private _hitDistanceNode;
 -    /**
+-     * Whether the blurred mips are rendered.
+-     *
+-     * @private
+-     * @type {boolean}
+-     */
+-    private _blurEnabled;
+-    /**
 -     * Holds the blurred SSR reflections.
 -     *
 -     * @private
@@ -4714,7 +4722,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Non-linear step distribution exponent (compile-time constant). See the backing
       * field for details. Assigning a new value recompiles the SSR material.
-@@ -435,7 +252,7 @@ declare class SSRNode extends Node {
+@@ -456,7 +265,7 @@ declare class SSRNode extends Node {
       * @type {number}
       */
      get stepExponent(): number;
@@ -4723,7 +4731,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Blur kernel size (compile-time constant). Assigning a new value recompiles the
       * blur material.
-@@ -443,14 +260,7 @@ declare class SSRNode extends Node {
+@@ -464,14 +273,7 @@ declare class SSRNode extends Node {
       * @type {number}
       */
      get blurQuality(): number;
@@ -4739,7 +4747,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Whether SSR fades to black near screen borders (compile-time constant). Assigning
       * a new value recompiles the SSR material.
-@@ -458,7 +268,7 @@ declare class SSRNode extends Node {
+@@ -479,7 +281,7 @@ declare class SSRNode extends Node {
       * @type {boolean}
       */
      get screenEdgeFadeBlack(): boolean;
@@ -4748,7 +4756,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Whether sub-step binary-search hit refinement is enabled (compile-time constant).
       * Assigning a new value rebuilds the SSR material.
-@@ -466,7 +276,7 @@ declare class SSRNode extends Node {
+@@ -487,7 +289,7 @@ declare class SSRNode extends Node {
       * @type {boolean}
       */
      get binaryRefine(): boolean;
@@ -4757,7 +4765,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Whether dielectrics are reflected in the non-stochastic path (compile-time constant).
       * Assigning a new value rebuilds the SSR material.
-@@ -474,28 +284,20 @@ declare class SSRNode extends Node {
+@@ -495,35 +297,27 @@ declare class SSRNode extends Node {
       * @type {boolean}
       */
      get reflectNonMetals(): boolean;
@@ -4779,6 +4787,14 @@ index 07a1a177e..382af7a35 100644
 -    getTextureNode(): PassTextureNode;
 +    getTextureNode(): TextureNode;
      /**
+      * Returns the blurred reflections at the blur level of the given roughness. Only for `stochastic=false`.
+      *
+      * @param {Node<float>} roughnessNode - The roughness that selects the blur level, e.g. `roughness` when sampled by a material.
+      * @return {PassTextureNode} A texture node that represents the blurred reflections.
+      */
+-    getBlurredTextureNode(roughnessNode: Node<any>): PassTextureNode;
++    getBlurredTextureNode(roughnessNode: Node<"float">): TextureNode;
+     /**
       * Returns the world-space hit distance of the reflection, `ENV_RAY_LENGTH` for an environment sample and 0 without a reflection.
       * Only available when `stochastic` is `true`.
       *
@@ -4789,7 +4805,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Sets the size of the effect.
       *
-@@ -513,7 +315,10 @@ declare class SSRNode extends Node {
+@@ -541,7 +335,10 @@ declare class SSRNode extends Node {
       * @param {Texture} history
       * @param {Node<vec2>} velocity
       */
@@ -4801,7 +4817,7 @@ index 07a1a177e..382af7a35 100644
      /**
       * Sets the environment map for importance-sampled env lighting when
       * screen-space rays miss. Call this whenever the scene's env map changes.
-@@ -531,21 +336,15 @@ declare class SSRNode extends Node {
+@@ -559,21 +356,15 @@ declare class SSRNode extends Node {
       *
       * @type {?UniformNode<float>}
       */
@@ -29045,14 +29061,15 @@ index 8358b0ff0..bb840b9fa 100644
  }
  import TextureNode from '../accessors/TextureNode.js';
 diff --git a/jsdoc-testing/jsdoc/src/nodes/functions/material/applyIndirectCoverage.d.ts b/jsdoc-testing/jsdoc/src/nodes/functions/material/applyIndirectCoverage.d.ts
-index 1338cb934..cea80253d 100644
+index d510b3706..dcf3c6530 100644
 --- a/jsdoc-testing/jsdoc/src/nodes/functions/material/applyIndirectCoverage.d.ts
 +++ b/jsdoc-testing/jsdoc/src/nodes/functions/material/applyIndirectCoverage.d.ts
-@@ -1,2 +1,18 @@
+@@ -1,3 +1,25 @@
 -export function applyIndirectCoverage(value: Node<vec3>, source: Node<vec4> | null): Node<vec3>;
 -export function getIndirectDiffuseNode({ context, material }: NodeBuilder): Node<vec4> | null;
-+import Node from '../../core/Node.js';
-+import NodeBuilder from '../../core/NodeBuilder.js';
+-export function getIndirectSpecularNode({ context, material }: NodeBuilder): Node<vec4> | null;
++import Node from "../../core/Node.js";
++import NodeBuilder from "../../core/NodeBuilder.js";
 +
 +/**
 + * Adds the RGB of an indirect source to the value, scaled down by the coverage in its alpha.
@@ -29061,14 +29078,21 @@ index 1338cb934..cea80253d 100644
 + * @param {?Node<vec4>} source - The indirect source, or `null` for none.
 + * @return {Node<vec3>} The combined value.
 + */
-+export const applyIndirectCoverage: (value: Node<'vec3'>, source: Node<'vec4'> | null) => Node<'vec3'>;
++export const applyIndirectCoverage: (value: Node<"vec3">, source: Node<"vec4"> | null) => Node<"vec3">;
 +/**
 + * Returns the indirect diffuse source of the context, see `builtinIndirectDiffuseContext()`. Materials with `transparent` enabled are skipped.
 + *
 + * @param {NodeBuilder} builder - The current node builder.
 + * @return {?Node<vec4>} The indirect diffuse source, or `null` for none.
 + */
-+export const getIndirectDiffuseNode: (builder: NodeBuilder) => Node<'vec4'> | null;
++export const getIndirectDiffuseNode: (builder: NodeBuilder) => Node<"vec4"> | null;
++/**
++ * Returns the indirect specular source of the context, see `builtinIndirectSpecularContext()`. Materials with `transparent` enabled are skipped.
++ *
++ * @param {NodeBuilder} builder - The current node builder.
++ * @return {?Node<vec4>} The indirect specular source, or `null` for none.
++ */
++export const getIndirectSpecularNode: (builder: NodeBuilder) => Node<"vec4"> | null;
 diff --git a/jsdoc-testing/jsdoc/src/nodes/utils/EquirectUV.d.ts b/jsdoc-testing/jsdoc/src/nodes/utils/EquirectUV.d.ts
 index 32dc240ff..de53d52b4 100644
 --- a/jsdoc-testing/jsdoc/src/nodes/utils/EquirectUV.d.ts

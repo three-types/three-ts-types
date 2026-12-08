@@ -40,6 +40,14 @@ export function builtinAOContext(aoNode: Node, node?: Node | null): ContextNode<
 export function builtinIndirectDiffuseContext(diffuseNode: Node, node?: Node | null): ContextNode<unknown>;
 
 /**
+ * TSL function for defining a built-in indirect specular context for a given node. The node holds
+ * radiance in RGB and coverage in alpha, e.g. screen space reflections. The materials add the radiance
+ * as is and scale their own radiance by one minus the coverage, then shade the sum with their BRDF.
+ * The context skips materials with `transparent` enabled.
+ */
+export function builtinIndirectSpecularContext(specularNode: Node, node?: Node | null): ContextNode<unknown>;
+
+/**
  * @deprecated "label()" has been deprecated. Use "setName()" instead.
  */
 export function label<TNodeType>(node: Node<TNodeType>, label: string): Node<TNodeType>;
@@ -62,5 +70,7 @@ declare module "./Node.js" {
         builtinAOContext: (aoValue: Node) => ContextNode<TNodeType>;
 
         builtinIndirectDiffuseContext: (diffuseValue: Node) => ContextNode<TNodeType>;
+
+        builtinIndirectSpecularContext: (specularValue: Node) => ContextNode<TNodeType>;
     }
 }
