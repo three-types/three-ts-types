@@ -14648,10 +14648,10 @@ index 29da0bee0..d2f5f1e1c 100644
 -import { Light } from './Light.js';
 -import { SphericalHarmonics3 } from '../math/SphericalHarmonics3.js';
 diff --git a/jsdoc-testing/jsdoc/src/lights/LightShadow.d.ts b/jsdoc-testing/jsdoc/src/lights/LightShadow.d.ts
-index 449a5dda7..a58b48381 100644
+index 449a5dda7..59af8a202 100644
 --- a/jsdoc-testing/jsdoc/src/lights/LightShadow.d.ts
 +++ b/jsdoc-testing/jsdoc/src/lights/LightShadow.d.ts
-@@ -1,27 +1,46 @@
+@@ -1,27 +1,47 @@
 +import { Vector2, Vector2Tuple } from "../math/Vector2.js";
 +import { Matrix4 } from '../math/Matrix4.js';
 +import { Frustum } from '../math/Frustum.js';
@@ -14669,6 +14669,7 @@ index 449a5dda7..a58b48381 100644
 +    bias?: number;
 +    normalBias?: number;
 +    radius?: number;
++    autoUpdate?: boolean;
 +    blurSamples?: number;
 +    mapSize?: Vector2Tuple;
 +    mapType?: TextureDataType;
@@ -14706,7 +14707,7 @@ index 449a5dda7..a58b48381 100644
       * @default 1
       */
      intensity: number;
-@@ -32,7 +51,6 @@ export class LightShadow {
+@@ -32,7 +52,6 @@ export class LightShadow {
       * The default is `0`. Very tiny adjustments here (in the order of `0.0001`)
       * may help reduce artifacts in shadows.
       *
@@ -14714,7 +14715,7 @@ index 449a5dda7..a58b48381 100644
       * @default 0
       */
      bias: number;
-@@ -41,27 +59,29 @@ export class LightShadow {
+@@ -41,27 +60,29 @@ export class LightShadow {
       *
       * If a bias node is defined, `bias` has no effect.
       *
@@ -14749,7 +14750,7 @@ index 449a5dda7..a58b48381 100644
       * @default null
       */
      shadowNode: Node | null;
-@@ -71,7 +91,6 @@ export class LightShadow {
+@@ -71,7 +92,6 @@ export class LightShadow {
       * reduce shadow acne especially in large scenes where light shines onto
       * geometry at a shallow angle. The cost is that shadows may appear distorted.
       *
@@ -14757,7 +14758,7 @@ index 449a5dda7..a58b48381 100644
       * @default 0
       */
      normalBias: number;
-@@ -83,14 +102,12 @@ export class LightShadow {
+@@ -83,14 +103,12 @@ export class LightShadow {
       *
       * The property has no effect when the shadow map type is `BasicShadowMap`.
       *
@@ -14772,7 +14773,7 @@ index 449a5dda7..a58b48381 100644
       * @default 8
       */
      blurSamples: number;
-@@ -98,7 +115,6 @@ export class LightShadow {
+@@ -98,7 +116,6 @@ export class LightShadow {
       * Defines the width and height of the shadow map. Higher values give better quality
       * shadows at the cost of computation time. Point light shadows only use the width.
       *
@@ -14780,7 +14781,7 @@ index 449a5dda7..a58b48381 100644
       * @default (512,512)
       */
      mapSize: Vector2;
-@@ -106,15 +122,13 @@ export class LightShadow {
+@@ -106,15 +123,13 @@ export class LightShadow {
       * The type of the shadow map's color texture. The default is `UnsignedByteType`.
       * Only supported with `WebGPURenderer`, and not for point light shadows.
       *
@@ -14797,7 +14798,7 @@ index 449a5dda7..a58b48381 100644
       * @default null
       */
      map: RenderTarget | null;
-@@ -123,22 +137,18 @@ export class LightShadow {
+@@ -123,22 +138,18 @@ export class LightShadow {
       * calculated based on the distribution of depths. Computed internally during
       * rendering.
       *
@@ -14820,7 +14821,7 @@ index 449a5dda7..a58b48381 100644
       * @default true
       */
      autoUpdate: boolean;
-@@ -147,14 +157,9 @@ export class LightShadow {
+@@ -147,14 +158,9 @@ export class LightShadow {
       * If you have set {@link LightShadow#autoUpdate} to `false`, you will need to
       * set this property to `true` and then make a render call to update the light's shadow.
       *
@@ -14835,7 +14836,7 @@ index 449a5dda7..a58b48381 100644
      /**
       * Used internally by the renderer to get the number of viewports that need
       * to be rendered for this shadow.
-@@ -168,7 +173,7 @@ export class LightShadow {
+@@ -168,7 +174,7 @@ export class LightShadow {
       * @param {number} [viewportIndex=0] - The viewport index.
       * @return {Camera} The shadow camera.
       */
@@ -14844,7 +14845,7 @@ index 449a5dda7..a58b48381 100644
      /**
       * Gets the shadow cameras frustum. Used internally by the renderer to cull objects.
       *
-@@ -181,16 +186,6 @@ export class LightShadow {
+@@ -181,16 +187,6 @@ export class LightShadow {
       * @param {Light} light - The light for which the shadow is being rendered.
       */
      updateMatrices(light: Light): void;
@@ -14861,7 +14862,7 @@ index 449a5dda7..a58b48381 100644
      /**
       * Returns a viewport definition for the given viewport index.
       *
-@@ -215,22 +210,18 @@ export class LightShadow {
+@@ -215,22 +211,18 @@ export class LightShadow {
       * @param {LightShadow} source - The light shadow to copy.
       * @return {LightShadow} A reference to this light shadow instance.
       */
