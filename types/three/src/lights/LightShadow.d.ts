@@ -15,6 +15,7 @@ export interface LightShadowJSON {
     bias?: number;
     normalBias?: number;
     radius?: number;
+    autoUpdate?: boolean;
     blurSamples?: number;
     mapSize?: Vector2Tuple;
     mapType?: TextureDataType;
