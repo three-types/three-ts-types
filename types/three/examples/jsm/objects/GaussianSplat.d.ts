@@ -11,6 +11,8 @@ import {
 
 export interface GaussianSplatOptions {
     autoSort?: boolean | undefined;
+    antialiased?: boolean | undefined;
+    filterSize?: number | undefined;
 }
 
 declare class GaussianSplat extends Mesh<InstancedBufferGeometry, NodeMaterial> {
