@@ -12,13 +12,6 @@ export function bindHierarchicalHashedWeyl(
     seed?: number,
 ): (uvCoord: Node<"vec2">, sampleIndex: Node | number) => Node<"vec4">;
 /**
- * Per-dimension temporal steps (0.32 fixed point) of Hierarchical Hashed Weyl (HHW), from the R2 and
- * R4 generalized golden ratio sequences. Each dimension needs its own step so a pixel's samples
- * don't line up over time. Use `R2_STEPS` for two values per pixel and `R4_STEPS` for four.
- */
-export const R2_STEPS: number[];
-export const R4_STEPS: number[];
-/**
  * Hierarchical Hashed Weyl (HHW): texture-free noise where each aligned 8×8 tile gets a scrambled
  * three-level hierarchical rank pattern and a hashed phase, shifted by a Weyl sequence over time.
  *
@@ -28,7 +21,7 @@ export const R4_STEPS: number[];
  * @param {Node<vec2>} coordinate - Pixel coordinates.
  * @param {Node<uint>} index - Frame or sample index.
  * @param {number} seed - Seed; use a different one per dimension.
- * @param {number} [step=2654435769] - Temporal step; use one of `R2_STEPS` or `R4_STEPS` per dimension.
+ * @param {number} [step=2654435769] - Temporal step, `R1_STEPS[ 0 ]` by default; use one of the `R*_STEPS` of `RNoise.js` per dimension.
  * @return {Node<float>} Sample in [0,1).
  */
 export function hierarchicalHashedWeyl(
