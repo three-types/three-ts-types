@@ -40,6 +40,7 @@ export interface Object3DJSONObject {
     pivot?: Vector3Tuple;
 
     matrixAutoUpdate?: boolean;
+    matrixWorldAutoUpdate?: boolean;
 
     material?: string | string[];
 
