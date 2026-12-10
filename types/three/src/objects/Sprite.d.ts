@@ -9,6 +9,7 @@ import { Vector2, Vector2Tuple } from "../math/Vector2.js";
 
 export interface SpriteJSONObject extends Object3DJSONObject {
     center: Vector2Tuple;
+    count: number;
 }
 
 export interface SpriteJSON extends Object3DJSON {

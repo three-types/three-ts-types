@@ -8,6 +8,7 @@ import { Vector3 } from "../math/Vector3.js";
 
 export interface MeshJSONObject extends Object3DJSONObject {
     geometry: string;
+    count: number;
 }
 
 export interface MeshJSON extends Object3DJSON {
