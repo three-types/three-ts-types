@@ -31,6 +31,7 @@ const files = [
     'examples/jsm/lights/SunLightShadow',
     'examples/jsm/lights/SunShadowNode',
     'examples/jsm/loaders/JXLLoader',
+    'examples/jsm/math/Halton',
     'examples/jsm/misc/LoadingScreen',
     'examples/jsm/misc/Sculptor',
     'examples/jsm/misc/TileCreasedNormalsPlugin',
