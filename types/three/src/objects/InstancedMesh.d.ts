@@ -13,7 +13,6 @@ import { TextureJSON } from "../textures/Texture.js";
 import { Mesh, MeshJSON, MeshJSONObject } from "./Mesh.js";
 
 export interface InstancedMeshJSONObject extends MeshJSONObject {
-    count: number;
     instanceMatrix: BufferAttributeJSON;
     instanceColor?: BufferAttributeJSON;
     morphTexture?: TextureJSON;
