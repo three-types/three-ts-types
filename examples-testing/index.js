@@ -69,6 +69,7 @@ const exceptionList = [
     'webgpu_sky',
     'webgpu_tsl_compute_attractors_particles',
     'webgpu_tsl_editor',
+    'webgpu_tsl_test',
     'webgpu_tsl_transpiler',
     'webgpu_video_frame',
     'webgpu_volume_fire',
