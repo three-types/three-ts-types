@@ -212,6 +212,15 @@ declare class Renderer {
      */
     sortObjects: boolean;
     /**
+     * Whether the renderer should automatically update the frame in its internal
+     * animation loop or not. If set to `false`, the app must call {@link Renderer#updateFrame}
+     * once per frame, e.g. when rendering offline or rendering multiple subframes per animation frame.
+     *
+     * @type {boolean}
+     * @default true
+     */
+    frameAutoUpdate: boolean;
+    /**
      * Whether the default framebuffer should have a depth buffer or not.
      *
      * @type {boolean}
@@ -568,6 +577,13 @@ declare class Renderer {
      * @return {?Function} The current animation loop callback.
      */
     getAnimationLoop(): ((time: DOMHighResTimeStamp, xrFrame?: XRFrame) => void) | null;
+    /**
+     * Finishes the current frame and starts a new one. Call this method once per frame
+     * when {@link Renderer#frameAutoUpdate} is set to `false`.
+     *
+     * @param {number} [deltaTime] - The delta time in seconds. If not defined, the elapsed time since the last frame update is used.
+     */
+    updateFrame(deltaTime?: number): void;
     /**
      * Can be used to transfer buffer data from a storage buffer attribute
      * from the GPU to the CPU in context of compute shaders.
