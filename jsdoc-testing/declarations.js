@@ -23,6 +23,7 @@ const files = [
     'examples/jsm/lighting/ClusteredLighting',
     'examples/jsm/lighting/LightMapper',
     'examples/jsm/lighting/LightProbeGrid',
+    'examples/jsm/lighting/LightProbeGridVoxelBaker',
     'examples/jsm/lighting/LightProbeGridWebGL',
     'examples/jsm/lighting/RayTracedRadiosity',
     'examples/jsm/lighting/vxgi/VXGIVolume',
