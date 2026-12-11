@@ -6772,7 +6772,7 @@ index be8dfd69d..c2b109f2f 100644
          .to(
              {
 diff --git a/examples-testing/examples/webgl_lights_sunlight.ts b/examples-testing/examples/webgl_lights_sunlight.ts
-index dcb15d6a8..8abc38c5b 100644
+index e74076e1f..ae6044c36 100644
 --- a/examples-testing/examples/webgl_lights_sunlight.ts
 +++ b/examples-testing/examples/webgl_lights_sunlight.ts
 @@ -5,7 +5,16 @@ import { FirstPersonControls } from 'three/addons/controls/FirstPersonControls.j
@@ -7049,7 +7049,7 @@ index 59660ad7e..9f38fcb6d 100644
      const geometry = new WireframeGeometry2(geo);
  
 diff --git a/examples-testing/examples/webgl_loader_3dm.ts b/examples-testing/examples/webgl_loader_3dm.ts
-index 292295699..09753b740 100644
+index 4b70cb712..f5807a295 100644
 --- a/examples-testing/examples/webgl_loader_3dm.ts
 +++ b/examples-testing/examples/webgl_loader_3dm.ts
 @@ -5,8 +5,8 @@ import { Rhino3dmLoader } from 'three/addons/loaders/3DMLoader.js';
@@ -16249,24 +16249,30 @@ index e02b11661..607372891 100644
      gui.add(parameters, 'height', 60, 200, 1).onChange(generate);
      gui.add(parameters, 'width', 18, 60, 1).onChange(generate);
 diff --git a/examples-testing/examples/webgpu_generator_city.ts b/examples-testing/examples/webgpu_generator_city.ts
-index 04518fd02..fffda0fcc 100644
+index 595d50a71..e3ca103f9 100644
 --- a/examples-testing/examples/webgpu_generator_city.ts
 +++ b/examples-testing/examples/webgpu_generator_city.ts
-@@ -9,10 +9,24 @@ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three
+@@ -7,13 +7,32 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three/addons/generators/CityGenerator.js';
  import { LightProbeGrid } from 'three/addons/lighting/LightProbeGrid.js';
+-import { LightProbeGridVoxelBaker } from 'three/addons/lighting/LightProbeGridVoxelBaker.js';
++import {
++    LightProbeGridVoxelBaker,
++    LightProbeGridVoxelBakerBox,
++} from 'three/addons/lighting/LightProbeGridVoxelBaker.js';
  import { LightProbeGridHelper } from 'three/addons/helpers/LightProbeGridHelper.js';
  
 -let camera, scene, renderer, controls, timer;
--let cityGroup, cityProxy, materials, city, renderPipeline;
+-let cityGroup, materials, city, renderPipeline;
 -let sky, sun, sunLight, pmremGenerator, envScene, envRenderTarget, cityBounds;
--let probes, probesHelper;
+-let probes, probeBaker, probesHelper, roadBox;
 +let camera: THREE.PerspectiveCamera,
 +    scene: THREE.Scene,
 +    renderer: THREE.WebGPURenderer,
 +    controls: FirstPersonControls,
 +    timer: THREE.Timer;
 +let cityGroup: THREE.Group,
-+    cityProxy: THREE.InstancedMesh,
 +    materials: { building: THREE.MeshStandardNodeMaterial },
 +    city: CityGenerator,
 +    renderPipeline: THREE.RenderPipeline;
@@ -16277,11 +16283,14 @@ index 04518fd02..fffda0fcc 100644
 +    envScene: THREE.Scene,
 +    envRenderTarget: THREE.CubeRenderTarget,
 +    cityBounds: THREE.Box3;
-+let probes: LightProbeGrid, probesHelper: LightProbeGridHelper;
- let bakeIndex = 0,
-     bakePass = 0;
++let probes: LightProbeGrid,
++    probeBaker: LightProbeGridVoxelBaker,
++    probesHelper: LightProbeGridHelper,
++    roadBox: LightProbeGridVoxelBakerBox;
  
-@@ -136,7 +150,7 @@ async function init() {
+ // the irradiance grid spans the whole footprint plus the streets, rising past
+ // the tallest tower crowns. diffuse GI is low frequency, so a coarse grid still
+@@ -142,7 +161,7 @@ async function init() {
  
      // parameters
  
@@ -16290,23 +16299,14 @@ index 04518fd02..fffda0fcc 100644
      gui.add(parameters, 'seed', 0, 100, 1)
          .debounce(300)
          .onChange(() => {
-@@ -232,7 +246,7 @@ function generateCity() {
-     if (cityProxy) {
-         scene.remove(cityProxy);
-         cityProxy.geometry.dispose();
--        cityProxy.material.dispose();
-+        (cityProxy.material as THREE.Material).dispose();
-         cityProxy.dispose();
-     }
- 
-@@ -288,7 +302,7 @@ function updateProbes() {
-     }
+@@ -247,7 +266,7 @@ function resetProbeBake() {
+     probeBaker.startBake(renderer, scene);
  }
  
 -function toggleProbesHelper(value) {
 +function toggleProbesHelper(value: boolean) {
      if (probesHelper === undefined) {
-         probesHelper = new LightProbeGridHelper(probes, 3);
+         probesHelper = new LightProbeGridHelper(probes, 0.75);
          scene.add(probesHelper);
 diff --git a/examples-testing/examples/webgpu_geometry_loft.ts b/examples-testing/examples/webgpu_geometry_loft.ts
 index f378f3384..d1562c106 100644
@@ -17030,42 +17030,40 @@ index a28217fd4..d6283b82a 100644
          .name('GI')
          .onChange(value => {
 diff --git a/examples-testing/examples/webgpu_lightprobes_sponza.ts b/examples-testing/examples/webgpu_lightprobes_sponza.ts
-index 1171197ea..8ab04209d 100644
+index 4bfdfc65f..978c08b4c 100644
 --- a/examples-testing/examples/webgpu_lightprobes_sponza.ts
 +++ b/examples-testing/examples/webgpu_lightprobes_sponza.ts
-@@ -15,16 +15,20 @@ const MODEL_INDEX_URL =
+@@ -16,14 +16,18 @@ const MODEL_INDEX_URL =
      'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json';
  const SAMPLE_ASSETS_BASE_URL = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/';
  
 -let camera, scene, renderer, controls, timer;
--let probes = null,
+-let model = null,
+-    probes = null,
+-    probeBaker = null,
 -    probesHelper = null;
--let probeFar,
+-let sunLight = null,
+-    sky = null;
+-let pipelines;
 +let camera: THREE.PerspectiveCamera,
 +    scene: THREE.Scene,
 +    renderer: THREE.WebGPURenderer,
 +    controls: FirstPersonControls,
 +    timer: THREE.Timer;
-+let probes: LightProbeGrid | null = null,
++let model: THREE.Group | null = null,
++    probes: LightProbeGrid | null = null,
++    probeBaker: LightProbeGridVoxelBaker | null = null,
 +    probesHelper: LightProbeGridHelper | null = null;
-+let probeFar: number,
-     bakeIndex = 0,
-     bakePass = 0;
--let modelSize = null;
--let sunLight = null,
--    sky = null;
--let pipelines;
-+let modelSize: THREE.Vector3 | null = null;
 +let sunLight: SunLight | null = null,
 +    sky: SkyMesh | null = null;
 +let pipelines: Record<string, THREE.StandardDrawingPipeline>;
  
- const _box = new THREE.Box3();
- const _size = new THREE.Vector3();
-@@ -100,14 +104,14 @@ async function init() {
+ const params = {
+     pipeline: 'Meshlet',
+@@ -96,14 +100,14 @@ async function init() {
      const modelURL = await getSponzaModelURL();
      const gltf = await loader.loadAsync(modelURL);
-     const model = gltf.scene;
+     model = gltf.scene;
 -    const embeddedLights = [];
 +    const embeddedLights: THREE.Light[] = [];
  
@@ -17083,7 +17081,7 @@ index 1171197ea..8ab04209d 100644
          }
      });
  
-@@ -131,13 +135,13 @@ async function init() {
+@@ -123,13 +127,13 @@ async function init() {
          const elevation = THREE.MathUtils.degToRad(params.lightElevation);
          const azimuth = THREE.MathUtils.degToRad(params.lightAzimuth);
  
@@ -17100,7 +17098,7 @@ index 1171197ea..8ab04209d 100644
      gui.add(params, 'pipeline', Object.keys(pipelines))
          .name('Pipeline')
          .onChange(value => {
-@@ -164,7 +168,7 @@ async function init() {
+@@ -156,7 +160,7 @@ async function init() {
      gui.add(params, 'lightIntensity', 0, 100, 0.1)
          .name('Light Intensity')
          .onChange(value => {
@@ -17109,7 +17107,7 @@ index 1171197ea..8ab04209d 100644
              resetProbeBake();
          });
      gui.add(params, 'shadows')
-@@ -190,7 +194,7 @@ async function init() {
+@@ -182,7 +186,7 @@ async function init() {
              if (probesHelper) {
                  scene.remove(probesHelper);
                  probesHelper.dispose();
@@ -17118,8 +17116,17 @@ index 1171197ea..8ab04209d 100644
                  probesHelper.visible = params.showProbes;
                  scene.add(probesHelper);
              }
-@@ -285,9 +289,17 @@ function updateProbes() {
-     }
+@@ -241,7 +245,7 @@ function createProbes() {
+         bounces: params.bounces,
+         seeds: [[params.boundsX, 4.0, params.boundsZ]],
+     });
+-    probeBaker.voxelizeScene(model);
++    probeBaker.voxelizeScene(model!);
+ 
+     probesHelper = new LightProbeGridHelper(probes, params.probeSize);
+     probesHelper.visible = params.showProbes;
+@@ -257,9 +261,17 @@ function resetProbeBake() {
+     probeBaker.startBake(renderer, scene);
  }
  
 +interface Model {
@@ -17137,7 +17144,7 @@ index 1171197ea..8ab04209d 100644
      const sponzaInfo = models.find(model => model.name === 'Sponza');
  
      if (!sponzaInfo) {
-@@ -306,7 +318,7 @@ async function getSponzaModelURL() {
+@@ -278,7 +290,7 @@ async function getSponzaModelURL() {
      return `${SAMPLE_ASSETS_BASE_URL}${sponzaInfo.name}/${variantFolder}/${variantName}`;
  }
  
@@ -17146,7 +17153,7 @@ index 1171197ea..8ab04209d 100644
      if (!renderer || !sunLight) return;
  
      renderer.shadowMap.enabled = enabled;
-@@ -320,7 +332,7 @@ function onWindowResize() {
+@@ -292,7 +304,7 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
@@ -17154,7 +17161,7 @@ index 1171197ea..8ab04209d 100644
 +function animate(timestamp: number) {
      timer.update(timestamp);
      controls.update(timer.getDelta());
-     updateProbes();
+     if (probeBaker) probeBaker.step(renderer);
 diff --git a/examples-testing/examples/webgpu_lights_clustered.ts b/examples-testing/examples/webgpu_lights_clustered.ts
 index 7e42f36bc..5ade0d4b5 100644
 --- a/examples-testing/examples/webgpu_lights_clustered.ts
@@ -17749,7 +17756,7 @@ index e01b9823f..f39e53cb1 100644
      renderer.render(scene, camera);
  }
 diff --git a/examples-testing/examples/webgpu_lights_sunlight.ts b/examples-testing/examples/webgpu_lights_sunlight.ts
-index f1e28a9a0..06cebe353 100644
+index f46f422f2..11c9b3ac8 100644
 --- a/examples-testing/examples/webgpu_lights_sunlight.ts
 +++ b/examples-testing/examples/webgpu_lights_sunlight.ts
 @@ -7,7 +7,16 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
