@@ -1,52 +1,15 @@
-/**
- * An extension of the {@link MeshStandardMaterial}, providing more advanced
- * physically-based rendering properties:
- *
- * - Anisotropy: Ability to represent the anisotropic property of materials
- * as observable with brushed metals.
- * - Clearcoat: Some materials — like car paints, carbon fiber, and wet surfaces — require
- * a clear, reflective layer on top of another layer that may be irregular or rough.
- * Clearcoat approximates this effect, without the need for a separate transparent surface.
- * - Diffuse roughness: Produces the flatter appearance and enhanced backscattering of
- * rough diffuse surfaces such as clay, concrete, and unpolished materials.
- * - Iridescence: Allows to render the effect where hue varies  depending on the viewing
- * angle and illumination angle. This can be seen on soap bubbles, oil films, or on the
- * wings of many insects.
- * - Physically-based transparency: One limitation of {@link Material#opacity} is that highly
- * transparent materials are less reflective. Physically-based transmission provides a more
- * realistic option for thin, transparent surfaces like glass.
- * - Advanced reflectivity: More flexible reflectivity for non-metallic materials.
- * - Retroreflection: Redirects specular light back toward the light source for
- * safety materials like road markings and reflective tape.
- * - Sheen: Can be used for representing cloth and fabric materials.
- *
- * As a result of these complex shading features, `MeshPhysicalMaterial` has a
- * higher performance cost, per pixel, than other three.js materials. Most
- * effects are disabled by default, and add cost as they are enabled. For
- * best results, always specify an environment map when using this material.
- *
- * @augments MeshStandardMaterial
- * @demo scenes/material-browser.html#MeshPhysicalMaterial
- */
-export class MeshPhysicalMaterial extends MeshStandardMaterial {
-    /**
-     * This flag can be used for type testing.
-     *
-     * @type {boolean}
-     * @readonly
-     * @default true
-     */
-    readonly isMeshPhysicalMaterial: boolean;
-    defines: {
-        STANDARD: string;
-        PHYSICAL: string;
-    };
+import { Color } from "../math/Color.js";
+import { Vector2 } from "../math/Vector2.js";
+import { Texture } from "../textures/Texture.js";
+import { MapColorPropertiesToColorRepresentations } from "./Material.js";
+import { MeshStandardMaterial, MeshStandardMaterialProperties } from "./MeshStandardMaterial.js";
+
+export interface MeshPhysicalMaterialProperties extends MeshStandardMaterialProperties {
     /**
      * The rotation of the anisotropy in tangent, bitangent space, measured in radians
      * counter-clockwise from the tangent. When `anisotropyMap` is present, this
      * property provides additional rotation to the vectors in the texture.
      *
-     * @type {number}
      * @default 0
      */
     anisotropyRotation: number;
@@ -76,7 +39,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
     /**
      * Roughness of the clear coat layer, from `0.0` to `1.0`.
      *
-     * @type {number}
      * @default 0
      */
     clearcoatRoughness: number;
@@ -95,7 +57,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * How much `clearcoatNormalMap` affects the clear coat layer, from
      * `(0,0)` to `(1,1)`.
      *
-     * @type {Vector2}
      * @default (1,1)
      */
     clearcoatNormalScale: Vector2;
@@ -123,10 +84,21 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
     /**
      * Index-of-refraction for non-metallic materials, from `1.0` to `2.333`.
      *
-     * @type {number}
      * @default 1.5
      */
     ior: number;
+    /**
+     * Degree of reflectivity, from `0.0` to `1.0`. Default is `0.5`, which
+     * corresponds to an index-of-refraction of `1.5`.
+     *
+     * This models the reflectivity of non-metallic materials. It has no effect
+     * when `metalness` is `1.0`
+     *
+     * @name MeshPhysicalMaterial#reflectivity
+     * @default 0.5
+     */
+    get reflectivity(): number;
+    set reflectivity(reflectivity: number);
     /**
      * The red channel of this texture is multiplied against `iridescence`, for per-pixel
      * control over iridescence.
@@ -142,14 +114,12 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * Strength of the iridescence RGB color shift effect, represented by an index-of-refraction.
      * Between `1.0` to `2.333`.
      *
-     * @type {number}
      * @default 1.3
      */
     iridescenceIOR: number;
     /**
      * The minimum thickness of the iridescence layer in nanometers.
      *
-     * @type {number}
      * @default 100
      */
     iridescenceThicknessMinimum: number;
@@ -157,7 +127,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * The maximum thickness of the iridescence layer in nanometers. If no
      * `iridescenceThicknessMap` is defined, this value is used as the thickness.
      *
-     * @type {number}
      * @default 400
      */
     iridescenceThicknessMaximum: number;
@@ -180,7 +149,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * The sheen tint. It is multiplied by {@link MeshPhysicalMaterial#sheen}, so
      * it must be set to a non-black color for sheen to be visible.
      *
-     * @type {Color}
      * @default (0,0,0)
      */
     sheenColor: Color;
@@ -199,7 +167,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
     /**
      * Roughness of the sheen layer, from `0.0` to `1.0`.
      *
-     * @type {number}
      * @default 1
      */
     sheenRoughness: number;
@@ -230,7 +197,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * coordinate space of the mesh. If the value is `0` the material is
      * thin-walled. Otherwise the material is a volume boundary.
      *
-     * @type {number}
      * @default 0
      */
     thickness: number;
@@ -250,7 +216,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * the medium before interacting with a particle. The value is given in world
      * space units, and must be greater than zero.
      *
-     * @type {number}
      * @default Infinity
      */
     attenuationDistance: number;
@@ -258,7 +223,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * The color that white light turns into due to absorption when reaching the
      * attenuation distance.
      *
-     * @type {Color}
      * @default (1,1,1)
      */
     attenuationColor: Color;
@@ -266,7 +230,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * A float that scales the amount of specular reflection for non-metals only.
      * When set to zero, the model is effectively Lambertian. From `0.0` to `1.0`.
      *
-     * @type {number}
      * @default 1
      */
     specularIntensity: number;
@@ -284,7 +247,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
     /**
      * Tints the specular reflection at normal incidence for non-metals only.
      *
-     * @type {Color}
      * @default (1,1,1)
      */
     specularColor: Color;
@@ -300,19 +262,10 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * @default null
      */
     specularColorMap: Texture | null;
-    _anisotropy: number;
-    _clearcoat: number;
-    _diffuseRoughness: number;
-    _dispersion: number;
-    _iridescence: number;
-    _retroreflectivity: number;
-    _sheen: number;
-    _transmission: number;
     set anisotropy(value: number);
     /**
      * The anisotropy strength, from `0.0` to `1.0`.
      *
-     * @type {number}
      * @default 0
      */
     get anisotropy(): number;
@@ -322,7 +275,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * clear coat related properties to enable multilayer materials that have a
      * thin translucent layer over the base layer.
      *
-     * @type {number}
      * @default 0
      */
     get clearcoat(): number;
@@ -332,7 +284,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * uses Lambertian diffuse reflection. Values above `0.0` use the EON
      * energy-preserving rough diffuse model.
      *
-     * @type {number}
      * @default 0
      */
     get diffuseRoughness(): number;
@@ -341,7 +292,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * The intensity of the iridescence layer, simulating RGB color shift based on the angle between
      * the surface and the viewer, from `0.0` to `1.0`.
      *
-     * @type {number}
      * @default 0
      */
     get iridescence(): number;
@@ -351,7 +301,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * through a relatively clear volume. Any value zero or larger is valid, the typical range of
      * realistic values is `[0, 1]`. This property can be only be used with transmissive objects.
      *
-     * @type {number}
      * @default 0
      */
     get dispersion(): number;
@@ -362,7 +311,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * reflected about the surface normal, redirecting the specular lobe back
      * toward the light source.
      *
-     * @type {number}
      * @default 0
      */
     get retroreflectivity(): number;
@@ -372,7 +320,6 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      * `sheenColor * sheen`, so {@link MeshPhysicalMaterial#sheenColor} (black by
      * default) must also be set for sheen to be visible.
      *
-     * @type {number}
      * @default 0
      */
     get sheen(): number;
@@ -386,21 +333,61 @@ export class MeshPhysicalMaterial extends MeshStandardMaterial {
      *
      * When transmission is non-zero, `opacity` should be  set to `1`.
      *
-     * @type {number}
      * @default 0
      */
     get transmission(): number;
-    set iridescenceThicknessRange(value: Array<number, number>);
+    set iridescenceThicknessRange(value: [number, number]);
     /**
      * Array of exactly 2 elements, specifying minimum and maximum thickness of the iridescence layer.
      *
      * @deprecated since r187. Use {@link MeshPhysicalMaterial#iridescenceThicknessMinimum} and {@link MeshPhysicalMaterial#iridescenceThicknessMaximum} instead.
-     * @type {Array<number,number>}
      * @default [100,400]
      */
-    get iridescenceThicknessRange(): Array<number, number>;
-    copy(source: any): this;
+    get iridescenceThicknessRange(): [number, number];
 }
-import { Color } from "../math/Color.js";
-import { Vector2 } from "../math/Vector2.js";
-import { MeshStandardMaterial } from "./MeshStandardMaterial.js";
+
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface MeshPhysicalMaterialParameters
+    extends Partial<MapColorPropertiesToColorRepresentations<MeshPhysicalMaterialProperties>>
+{}
+
+/**
+ * An extension of the {@link MeshStandardMaterial}, providing more advanced
+ * physically-based rendering properties:
+ *
+ * - Anisotropy: Ability to represent the anisotropic property of materials
+ * as observable with brushed metals.
+ * - Clearcoat: Some materials — like car paints, carbon fiber, and wet surfaces — require
+ * a clear, reflective layer on top of another layer that may be irregular or rough.
+ * Clearcoat approximates this effect, without the need for a separate transparent surface.
+ * - Diffuse roughness: Produces the flatter appearance and enhanced backscattering of
+ * rough diffuse surfaces such as clay, concrete, and unpolished materials.
+ * - Iridescence: Allows to render the effect where hue varies  depending on the viewing
+ * angle and illumination angle. This can be seen on soap bubbles, oil films, or on the
+ * wings of many insects.
+ * - Physically-based transparency: One limitation of {@link Material#opacity} is that highly
+ * transparent materials are less reflective. Physically-based transmission provides a more
+ * realistic option for thin, transparent surfaces like glass.
+ * - Advanced reflectivity: More flexible reflectivity for non-metallic materials.
+ * - Retroreflection: Redirects specular light back toward the light source for
+ * safety materials like road markings and reflective tape.
+ * - Sheen: Can be used for representing cloth and fabric materials.
+ *
+ * As a result of these complex shading features, `MeshPhysicalMaterial` has a
+ * higher performance cost, per pixel, than other three.js materials. Most
+ * effects are disabled by default, and add cost as they are enabled. For
+ * best results, always specify an environment map when using this material.
+ */
+export class MeshPhysicalMaterial extends MeshStandardMaterial {
+    constructor(parameters?: MeshPhysicalMaterialParameters);
+    /**
+     * This flag can be used for type testing.
+     *
+     * @default true
+     */
+    readonly isMeshPhysicalMaterial: boolean;
+    setValues(values?: MeshPhysicalMaterialParameters): void;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface MeshPhysicalMaterial extends MeshPhysicalMaterialProperties {}

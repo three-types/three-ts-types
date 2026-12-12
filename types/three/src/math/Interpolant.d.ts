@@ -1,3 +1,5 @@
+import { TypedArray } from "../core/BufferAttribute.js";
+
 /**
  * Abstract base class of interpolants over parametric samples.
  *
@@ -17,7 +19,7 @@
  *
  * @abstract
  */
-export class Interpolant {
+export abstract class Interpolant<TSettings = {}> {
     /**
      * Constructs a new interpolant.
      *
@@ -38,14 +40,6 @@ export class Interpolant {
      * @type {TypedArray}
      */
     parameterPositions: TypedArray;
-    /**
-     * A cache index.
-     *
-     * @private
-     * @type {number}
-     * @default 0
-     */
-    private _cachedIndex;
     /**
      * The result buffer.
      *
@@ -70,13 +64,13 @@ export class Interpolant {
      * @type {?Object}
      * @default null
      */
-    settings: Object | null;
+    settings: TSettings | null;
     /**
      * The default settings object.
      *
      * @type {Object}
      */
-    DefaultSettings_: Object;
+    DefaultSettings_: TSettings;
     /**
      * Evaluate the interpolant at position `t`.
      *
@@ -89,7 +83,7 @@ export class Interpolant {
      *
      * @return {Object} The interpolation settings.
      */
-    getSettings_(): Object;
+    getSettings_(): unknown;
     /**
      * Copies a sample value to the result buffer.
      *
@@ -108,7 +102,7 @@ export class Interpolant {
      * @param {number} t1 - The next parameter position.
      * @return {TypedArray} The result buffer.
      */
-    interpolate_(): TypedArray;
+    abstract interpolate_(i1: number, t0: number, t: number, t1: number): TypedArray;
     /**
      * Optional method that is executed when the interval has changed.
      *
@@ -116,5 +110,5 @@ export class Interpolant {
      * @param {number} t0 - The previous parameter position.
      * @param {number} t1 - The next parameter position.
      */
-    intervalChanged_(): void;
+    intervalChanged_(i1: number, t0: number, t1: number): void;
 }
