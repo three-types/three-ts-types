@@ -73,6 +73,9 @@ export interface MeshletDrawingPipelineParameters {
  * scene.add( city );
  * ```
  *
+ * Meshlet drawing requires the WebGPU backend and falls back to the regular pipeline when `renderer.logarithmicDepthBuffer`,
+ * `renderer.localClippingEnabled`, `renderer.clippingPlanes`, `ArrayCamera`, or cube/3D render targets are used.
+ *
  * This class is experimental and its interface might change.
  *
  * @augments StandardDrawingPipeline

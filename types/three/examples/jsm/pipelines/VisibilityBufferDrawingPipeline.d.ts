@@ -26,6 +26,7 @@ export interface VisibilityBufferDrawingPipelineParameters {
  * doesn't evaluate the material ), double sided materials and impostors. Objects drawn as impostors don't resolve their box. The resolve only writes the color, so render calls with MRT, like the
  * velocity of TRAA, draw all clusters with the hardware pipeline. The position node of the material is evaluated
  * per corner of the triangles by the software rasterizer and by the resolve.
+ * With `renderer.reversedDepthBuffer` enabled, all clusters are drawn with the hardware pipeline.
  *
  * ```js
  * renderer.drawingPipeline = new VisibilityBufferDrawingPipeline();
