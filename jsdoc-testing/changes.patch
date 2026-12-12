@@ -9946,10 +9946,10 @@ index 7163de81c..408f16ab1 100644
      mask: number;
      /**
 diff --git a/jsdoc-testing/jsdoc/src/core/Object3D.d.ts b/jsdoc-testing/jsdoc/src/core/Object3D.d.ts
-index d97e7c2d9..09a7e4e0d 100644
+index 42918e237..cd1817581 100644
 --- a/jsdoc-testing/jsdoc/src/core/Object3D.d.ts
 +++ b/jsdoc-testing/jsdoc/src/core/Object3D.d.ts
-@@ -1,72 +1,183 @@
+@@ -1,94 +1,183 @@
 +import { AnimationClip, AnimationClipJSON } from "../animation/AnimationClip.js";
 +import { Camera } from "../cameras/Camera.js";
 +import { ShapeJSON } from "../extras/core/Shape.js";
@@ -10051,23 +10051,42 @@ index d97e7c2d9..09a7e4e0d 100644
 - * @augments EventDispatcher
   */
 -export class Object3D extends EventDispatcher {
+-    static set DEFAULT_MATRIX_AUTO_UPDATE(value: boolean);
 +export class Object3D<TEventMap extends Object3DEventMap = Object3DEventMap> extends EventDispatcher<TEventMap> {
-+    /**
+     /**
+-     * The default setting for {@link Object3D#matrixAutoUpdate} for
+-     * newly created 3D objects.
+-     *
+-     * @static
+-     * @type {boolean}
+-     * @default true
+-     * @deprecated since r188. Set {@link Object3D#matrixAutoUpdate} per object instead.
 +     * Constructs a new 3D object.
-+     */
+      */
+-    static get DEFAULT_MATRIX_AUTO_UPDATE(): boolean;
+-    static set DEFAULT_MATRIX_WORLD_AUTO_UPDATE(value: boolean);
 +    constructor();
      /**
-      * This flag can be used for type testing.
+-     * The default setting for {@link Object3D#matrixWorldAutoUpdate} for
+-     * newly created 3D objects.
++     * This flag can be used for type testing.
       *
+-     * @static
+-     * @type {boolean}
+      * @default true
+-     * @deprecated since r188. Set {@link Object3D#matrixWorldAutoUpdate} per object instead.
+      */
+-    static get DEFAULT_MATRIX_WORLD_AUTO_UPDATE(): boolean;
++    readonly isObject3D: true;
+     /**
+-     * This flag can be used for type testing.
+-     *
 -     * @type {boolean}
 -     * @readonly
-      * @default true
+-     * @default true
++     * The ID of the 3D object.
       */
 -    readonly isObject3D: boolean;
-+    readonly isObject3D: true;
-+    /**
-+     * The ID of the 3D object.
-+     */
 +    readonly id: number;
      /**
       * The UUID of the 3D object.
@@ -10116,14 +10135,14 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
 -     * Represents the object's transformation matrix in local space.
 +     * Represents the object's local position.
-      *
--     * @type {Matrix4}
++     *
 +     * @default (0,0,0)
 +     */
 +    readonly position: Vector3;
 +    /**
 +     * Represents the object's local rotation as Euler angles, in radians.
-+     *
+      *
+-     * @type {Matrix4}
 +     * @default (0,0,0)
 +     */
 +    readonly rotation: Euler;
@@ -10157,23 +10176,23 @@ index d97e7c2d9..09a7e4e0d 100644
       */
      matrixWorld: Matrix4;
      /**
-@@ -76,7 +187,6 @@ export class Object3D extends EventDispatcher {
-      *
-      * The default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_AUTO_UPDATE`.
+@@ -96,7 +185,6 @@ export class Object3D extends EventDispatcher {
+      * rotation and scale every frame. If set to `false`, the app is responsible for recomputing
+      * the local matrix by calling `updateMatrix()`.
       *
 -     * @type {boolean}
       * @default true
       */
      matrixAutoUpdate: boolean;
-@@ -87,7 +197,6 @@ export class Object3D extends EventDispatcher {
-      *
-      * The default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_WORLD_AUTO_UPDATE`.
+@@ -105,7 +193,6 @@ export class Object3D extends EventDispatcher {
+      * matrix and the object's transformation hierarchy. If set to `false`, the app is responsible for
+      * recomputing the world matrix by directly updating the `matrixWorld` property.
       *
 -     * @type {boolean}
       * @default true
       */
      matrixWorldAutoUpdate: boolean;
-@@ -95,7 +204,6 @@ export class Object3D extends EventDispatcher {
+@@ -113,7 +200,6 @@ export class Object3D extends EventDispatcher {
       * When set to `true`, it calculates the world matrix in that frame and resets this property
       * to `false`.
       *
@@ -10181,7 +10200,7 @@ index d97e7c2d9..09a7e4e0d 100644
       * @default false
       */
      matrixWorldNeedsUpdate: boolean;
-@@ -103,35 +211,29 @@ export class Object3D extends EventDispatcher {
+@@ -121,35 +207,29 @@ export class Object3D extends EventDispatcher {
       * The layer membership of the 3D object. The 3D object is only visible if it has
       * at least one layer in common with the camera in use. This property can also be
       * used to filter out unwanted objects in ray-intersection tests when using {@link Raycaster}.
@@ -10217,7 +10236,7 @@ index d97e7c2d9..09a7e4e0d 100644
       * @default true
       */
      frustumCulled: boolean;
-@@ -142,16 +244,13 @@ export class Object3D extends EventDispatcher {
+@@ -160,16 +240,13 @@ export class Object3D extends EventDispatcher {
       * objects will be sorted and rendered together. Sorting is from lowest to highest
       * render order.
       *
@@ -10235,7 +10254,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Custom depth material to be used when rendering to the depth map. Can only be used
       * in context of meshes, lines and points. When shadow-casting with a {@link DirectionalLight} or {@link SpotLight},
-@@ -160,19 +259,17 @@ export class Object3D extends EventDispatcher {
+@@ -178,19 +255,17 @@ export class Object3D extends EventDispatcher {
       *
       * Only relevant in context of {@link WebGLRenderer}.
       *
@@ -10257,7 +10276,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Whether the 3D object is supposed to be static or not. If set to `true`, it means
       * the 3D object is not going to be changed after the first render. This includes
-@@ -183,23 +280,19 @@ export class Object3D extends EventDispatcher {
+@@ -201,23 +276,19 @@ export class Object3D extends EventDispatcher {
       *
       * Only relevant in context of {@link WebGPURenderer}.
       *
@@ -10282,7 +10301,7 @@ index d97e7c2d9..09a7e4e0d 100644
       * @default null
       */
      pivot: Vector3 | null;
-@@ -214,7 +307,15 @@ export class Object3D extends EventDispatcher {
+@@ -232,7 +303,15 @@ export class Object3D extends EventDispatcher {
       * @param {Material} depthMaterial - The depth material.
       * @param {Object} group - The geometry group data.
       */
@@ -10299,7 +10318,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * A callback that is executed immediately after a 3D object is rendered to a shadow map.
       *
-@@ -226,7 +327,15 @@ export class Object3D extends EventDispatcher {
+@@ -244,7 +323,15 @@ export class Object3D extends EventDispatcher {
       * @param {Material} depthMaterial - The depth material.
       * @param {Object} group - The geometry group data.
       */
@@ -10316,7 +10335,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * A callback that is executed immediately before a 3D object is rendered.
       * Only invoked for renderable 3D objects like meshes, lines, points or sprites, and for
-@@ -239,7 +348,14 @@ export class Object3D extends EventDispatcher {
+@@ -257,7 +344,14 @@ export class Object3D extends EventDispatcher {
       * @param {Material} material - The 3D object's material.
       * @param {Object} group - The geometry group data.
       */
@@ -10332,7 +10351,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * A callback that is executed immediately after a 3D object is rendered.
       * Only invoked for renderable 3D objects like meshes, lines, points or sprites, and for
-@@ -252,7 +368,35 @@ export class Object3D extends EventDispatcher {
+@@ -270,7 +364,37 @@ export class Object3D extends EventDispatcher {
       * @param {Material} material - The 3D object's material.
       * @param {Object} group - The geometry group data.
       */
@@ -10357,6 +10376,7 @@ index d97e7c2d9..09a7e4e0d 100644
 +     * newly created 3D objects.
 +     *
 +     * @default true
++     * @deprecated since r188. Set {@link Object3D#matrixAutoUpdate} per object instead.
 +     */
 +    static DEFAULT_MATRIX_AUTO_UPDATE: boolean;
 +    /**
@@ -10364,12 +10384,13 @@ index d97e7c2d9..09a7e4e0d 100644
 +     * newly created 3D objects.
 +     *
 +     * @default true
++     * @deprecated since r188. Set {@link Object3D#matrixWorldAutoUpdate} per object instead.
 +     */
 +    static DEFAULT_MATRIX_WORLD_AUTO_UPDATE: boolean;
      /**
       * Applies the given transformation matrix to the object and updates the object's position,
       * rotation and scale.
-@@ -266,7 +410,7 @@ export class Object3D extends EventDispatcher {
+@@ -284,7 +408,7 @@ export class Object3D extends EventDispatcher {
       * @param {Quaternion} q - The quaternion.
       * @return {Object3D} A reference to this instance.
       */
@@ -10378,7 +10399,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Sets the given rotation represented as an axis/angle couple to the 3D object.
       *
-@@ -300,7 +444,7 @@ export class Object3D extends EventDispatcher {
+@@ -318,7 +442,7 @@ export class Object3D extends EventDispatcher {
       * @param {number} angle - The angle in radians.
       * @return {Object3D} A reference to this instance.
       */
@@ -10387,7 +10408,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Rotates the 3D object along an axis in world space. The method assumes the
       * 3D object has no rotated parent; otherwise the axis is interpreted in the
-@@ -310,28 +454,28 @@ export class Object3D extends EventDispatcher {
+@@ -328,28 +452,28 @@ export class Object3D extends EventDispatcher {
       * @param {number} angle - The angle in radians.
       * @return {Object3D} A reference to this instance.
       */
@@ -10420,7 +10441,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Translate the 3D object by a distance along the given axis in local space.
       *
-@@ -339,28 +483,28 @@ export class Object3D extends EventDispatcher {
+@@ -357,28 +481,28 @@ export class Object3D extends EventDispatcher {
       * @param {number} distance - The distance in world units.
       * @return {Object3D} A reference to this instance.
       */
@@ -10453,7 +10474,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Converts the given vector from this 3D object's local space to world space.
       * The vector is interpreted as a position, so the translation is applied as well.
-@@ -386,7 +530,8 @@ export class Object3D extends EventDispatcher {
+@@ -404,7 +528,8 @@ export class Object3D extends EventDispatcher {
       * @param {number} [y] - The y coordinate in world space.
       * @param {number} [z] - The z coordinate in world space.
       */
@@ -10463,7 +10484,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Adds the given 3D object as a child to this 3D object. An arbitrary number of
       * objects may be added. Any current parent on an object passed in here will be
-@@ -397,7 +542,7 @@ export class Object3D extends EventDispatcher {
+@@ -415,7 +540,7 @@ export class Object3D extends EventDispatcher {
       * @param {Object3D} object - The 3D object to add.
       * @return {Object3D} A reference to this instance.
       */
@@ -10472,7 +10493,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Removes the given 3D object as child from this 3D object.
       * An arbitrary number of objects may be removed.
-@@ -407,7 +552,7 @@ export class Object3D extends EventDispatcher {
+@@ -425,7 +550,7 @@ export class Object3D extends EventDispatcher {
       * @param {Object3D} object - The 3D object to remove.
       * @return {Object3D} A reference to this instance.
       */
@@ -10481,7 +10502,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Removes this 3D object from its current parent.
       *
-@@ -415,7 +560,7 @@ export class Object3D extends EventDispatcher {
+@@ -433,7 +558,7 @@ export class Object3D extends EventDispatcher {
       * @fires Object3D#childremoved
       * @return {Object3D} A reference to this instance.
       */
@@ -10490,7 +10511,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Removes all child objects.
       *
-@@ -423,7 +568,7 @@ export class Object3D extends EventDispatcher {
+@@ -441,7 +566,7 @@ export class Object3D extends EventDispatcher {
       * @fires Object3D#childremoved
       * @return {Object3D} A reference to this instance.
       */
@@ -10499,7 +10520,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Adds the given 3D object as a child of this 3D object, while maintaining the object's world
       * transform. This method does not support scene graphs having non-uniformly-scaled nodes(s).
-@@ -433,7 +578,7 @@ export class Object3D extends EventDispatcher {
+@@ -451,7 +576,7 @@ export class Object3D extends EventDispatcher {
       * @param {Object3D} object - The 3D object to attach.
       * @return {Object3D} A reference to this instance.
       */
@@ -10508,7 +10529,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Searches through the 3D object and its children, starting with the 3D object
       * itself, and returns the first with a matching ID.
-@@ -468,7 +613,7 @@ export class Object3D extends EventDispatcher {
+@@ -486,7 +611,7 @@ export class Object3D extends EventDispatcher {
       * @param {Array<Object3D>} [result=[]] - The method stores the result in this array.
       * @return {Array<Object3D>} The found 3D objects.
       */
@@ -10517,7 +10538,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Returns a vector representing the position of the 3D object in world space.
       *
-@@ -502,11 +647,10 @@ export class Object3D extends EventDispatcher {
+@@ -520,11 +645,10 @@ export class Object3D extends EventDispatcher {
       * 3D object. Renderable 3D objects such as {@link Mesh}, {@link Line} or {@link Points}
       * implement this method in order to use raycasting.
       *
@@ -10530,7 +10551,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Returns `true` if this 3D object intersects the given frustum. Renderable 3D objects
       * such as {@link Mesh}, {@link Line} or {@link Points} override this method in order
-@@ -515,7 +659,7 @@ export class Object3D extends EventDispatcher {
+@@ -533,7 +657,7 @@ export class Object3D extends EventDispatcher {
       * @param {Frustum|FrustumArray} frustum - The frustum to test.
       * @return {boolean} Whether this 3D object intersects the given frustum or not.
       */
@@ -10539,7 +10560,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Executes the callback on this 3D object and all descendants.
       *
-@@ -523,7 +667,7 @@ export class Object3D extends EventDispatcher {
+@@ -541,7 +665,7 @@ export class Object3D extends EventDispatcher {
       *
       * @param {Function} callback - A callback function that allows to process the current 3D object.
       */
@@ -10548,7 +10569,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Like {@link Object3D#traverse}, but the callback will only be executed for visible 3D objects.
       * Descendants of invisible 3D objects are not traversed.
-@@ -532,7 +676,7 @@ export class Object3D extends EventDispatcher {
+@@ -550,7 +674,7 @@ export class Object3D extends EventDispatcher {
       *
       * @param {Function} callback - A callback function that allows to process the current 3D object.
       */
@@ -10557,7 +10578,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Like {@link Object3D#traverse}, but the callback will only be executed for all ancestors.
       *
-@@ -540,7 +684,7 @@ export class Object3D extends EventDispatcher {
+@@ -558,7 +682,7 @@ export class Object3D extends EventDispatcher {
       *
       * @param {Function} callback - A callback function that allows to process the current 3D object.
       */
@@ -10566,7 +10587,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Updates the transformation matrix in local space by computing it from the current
       * position, rotation and scale values.
-@@ -576,14 +720,14 @@ export class Object3D extends EventDispatcher {
+@@ -594,14 +718,14 @@ export class Object3D extends EventDispatcher {
       * @return {Object} A JSON object representing the serialized 3D object.
       * @see {@link ObjectLoader#parse}
       */
@@ -10583,7 +10604,7 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Copies the values of the given 3D object to this instance.
       *
-@@ -591,7 +735,7 @@ export class Object3D extends EventDispatcher {
+@@ -609,7 +733,7 @@ export class Object3D extends EventDispatcher {
       * @param {boolean} [recursive=true] - When set to `true`, descendants of the 3D object are cloned.
       * @return {Object3D} A reference to this instance.
       */
@@ -10592,14 +10613,12 @@ index d97e7c2d9..09a7e4e0d 100644
      /**
       * Frees the GPU-related resources allocated by this instance. Call this
       * method whenever this instance is no longer used in your app.
-@@ -603,14 +747,3 @@ export class Object3D extends EventDispatcher {
+@@ -621,12 +745,3 @@ export class Object3D extends EventDispatcher {
       */
      dispose(): void;
  }
 -export namespace Object3D {
 -    let DEFAULT_UP: Vector3;
--    let DEFAULT_MATRIX_AUTO_UPDATE: boolean;
--    let DEFAULT_MATRIX_WORLD_AUTO_UPDATE: boolean;
 -}
 -import { EventDispatcher } from './EventDispatcher.js';
 -import { Vector3 } from '../math/Vector3.js';
