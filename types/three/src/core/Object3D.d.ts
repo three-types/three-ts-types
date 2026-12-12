@@ -185,8 +185,6 @@ export class Object3D<TEventMap extends Object3DEventMap = Object3DEventMap> ext
      * rotation and scale every frame. If set to `false`, the app is responsible for recomputing
      * the local matrix by calling `updateMatrix()`.
      *
-     * The default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_AUTO_UPDATE`.
-     *
      * @default true
      */
     matrixAutoUpdate: boolean;
@@ -194,8 +192,6 @@ export class Object3D<TEventMap extends Object3DEventMap = Object3DEventMap> ext
      * When set to `true`, the engine automatically computes the world matrix from the current local
      * matrix and the object's transformation hierarchy. If set to `false`, the app is responsible for
      * recomputing the world matrix by directly updating the `matrixWorld` property.
-     *
-     * The default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_WORLD_AUTO_UPDATE`.
      *
      * @default true
      */
@@ -388,6 +384,7 @@ export class Object3D<TEventMap extends Object3DEventMap = Object3DEventMap> ext
      * newly created 3D objects.
      *
      * @default true
+     * @deprecated since r188. Set {@link Object3D#matrixAutoUpdate} per object instead.
      */
     static DEFAULT_MATRIX_AUTO_UPDATE: boolean;
     /**
@@ -395,6 +392,7 @@ export class Object3D<TEventMap extends Object3DEventMap = Object3DEventMap> ext
      * newly created 3D objects.
      *
      * @default true
+     * @deprecated since r188. Set {@link Object3D#matrixWorldAutoUpdate} per object instead.
      */
     static DEFAULT_MATRIX_WORLD_AUTO_UPDATE: boolean;
     /**
