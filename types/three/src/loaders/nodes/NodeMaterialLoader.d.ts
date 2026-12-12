@@ -12,7 +12,7 @@ declare class NodeMaterialLoader extends MaterialLoader {
      * @type {Object<string,Node>}
      */
     nodes: {
-        [x: string]: new(...args: any[]) => Node;
+        [x: string]: Node;
     };
     /**
      * Represents a dictionary of node material types.
@@ -20,7 +20,7 @@ declare class NodeMaterialLoader extends MaterialLoader {
      * @type {Object<string,NodeMaterial.constructor>}
      */
     nodeMaterials: {
-        [x: string]: new() => NodeMaterial;
+        [x: string]: NodeMaterial.constructor;
     };
     /**
      * Parses the node material from the given JSON.
@@ -28,7 +28,7 @@ declare class NodeMaterialLoader extends MaterialLoader {
      * @param {Object} json - The JSON definition
      * @return {Material} The parsed material.
      */
-    parse(json: unknown): NodeMaterial;
+    parse(json: Object): Material;
     /**
      * Defines the dictionary of deserialized node instances.
      *
@@ -36,8 +36,8 @@ declare class NodeMaterialLoader extends MaterialLoader {
      * @return {NodeMaterialLoader} A reference to this loader.
      */
     setNodes(value: {
-        [x: string]: new(...args: any[]) => Node;
-    }): this;
+        [x: string]: Node;
+    }): NodeMaterialLoader;
     /**
      * Defines the dictionary of node material types.
      *
@@ -45,16 +45,14 @@ declare class NodeMaterialLoader extends MaterialLoader {
      * @return {NodeMaterialLoader} A reference to this loader.
      */
     setNodeMaterials(value: {
-        [x: string]: new() => NodeMaterial;
-    }): this;
+        [x: string]: NodeMaterial.constructor;
+    }): NodeMaterialLoader;
     /**
      * Creates a node material from the given type.
      *
      * @param {string} type - The node material type.
      * @return {Material} The created material instance.
      */
-    createMaterialFromType(type: string): NodeMaterial;
+    createMaterialFromType(type: string): Material;
 }
 import { MaterialLoader } from "../../loaders/MaterialLoader.js";
-import NodeMaterial from "../../materials/nodes/NodeMaterial.js";
-import { Node } from "../../nodes/Nodes.js";

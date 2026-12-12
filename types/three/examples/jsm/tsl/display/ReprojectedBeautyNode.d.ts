@@ -1,5 +1,3 @@
-import { PassNode, SampleNode } from "three/webgpu";
-
 export default ReprojectedBeautyNode;
 export function reprojectedBeauty(beautyPass: PassNode, prePass: PassNode): ReprojectedBeautyNode;
 /**
@@ -28,7 +26,7 @@ export function reprojectedBeauty(beautyPass: PassNode, prePass: PassNode): Repr
  * @augments SampleNode
  * @three_import import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
  */
-declare class ReprojectedBeautyNode extends SampleNode<"vec4"> {
+declare class ReprojectedBeautyNode extends SampleNode {
     /**
      * Constructs a new reprojected beauty node.
      *
@@ -56,4 +54,71 @@ declare class ReprojectedBeautyNode extends SampleNode<"vec4"> {
      * @type {PassNode}
      */
     prePass: PassNode;
+    /**
+     * The size of the pre-pass in the previous frame.
+     *
+     * @private
+     * @type {Vector2}
+     */
+    private _previousSize;
+    /**
+     * The x and y offsets of the camera's projection matrix in the previous frame.
+     *
+     * @private
+     * @type {Vector2}
+     */
+    private _previousProjectionOffset;
+    /**
+     * The camera's near and far planes.
+     *
+     * @private
+     * @type {UniformNode<vec2>}
+     */
+    private _cameraNearFar;
+    /**
+     * The camera's near and far planes in the previous frame.
+     *
+     * @private
+     * @type {UniformNode<vec2>}
+     */
+    private _previousCameraNearFar;
+    /**
+     * The inverse projection matrix of the camera.
+     *
+     * @private
+     * @type {UniformNode<mat4>}
+     */
+    private _cameraProjectionMatrixInverse;
+    /**
+     * The jitter of the previous frame relative to the current one in uv space,
+     * e.g. from TRAA. Velocity does not contain the jitter.
+     *
+     * @private
+     * @type {UniformNode<vec2>}
+     */
+    private _jitterDelta;
+    /**
+     * Whether the previous frame can be reprojected into the current one.
+     * Its update advances the history once per frame.
+     *
+     * @private
+     * @type {UniformNode<bool>}
+     */
+    private _historyValid;
+    /**
+     * Advances the history by one frame.
+     *
+     * @private
+     * @return {boolean} Whether the previous frame can be reprojected into the current one.
+     */
+    private _updateHistory;
+    /**
+     * Reprojects the beauty of the previous frame at the given uv.
+     *
+     * @private
+     * @param {Node<vec2>} uvNode - The uv in the current frame.
+     * @return {Node<vec4>} The color in RGB and the history support in alpha.
+     */
+    private _reproject;
 }
+import { SampleNode } from "three/webgpu";

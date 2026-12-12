@@ -1,6 +1,3 @@
-import { BufferGeometry, Material, Mesh } from "three/webgpu";
-import { ImpostorAtlas } from "../utils/ImpostorAtlas.js";
-
 /**
  * A card drawing the views of an {@link ImpostorAtlas}: it turns about its y axis toward the camera and tilts with the
  * elevation of the view, in any pipeline of the renderer, alone or as a level of a {@link LOD}. The atlas is baked
@@ -23,7 +20,7 @@ import { ImpostorAtlas } from "../utils/ImpostorAtlas.js";
  * @augments Mesh
  * @three_import import { Impostor } from 'three/addons/objects/Impostor.js';
  */
-export class Impostor extends Mesh<BufferGeometry, Material> {
+export class Impostor extends Mesh {
     /**
      * Constructs a new impostor.
      *
@@ -37,11 +34,29 @@ export class Impostor extends Mesh<BufferGeometry, Material> {
      * @readonly
      * @default true
      */
-    readonly isImpostor: true;
+    readonly isImpostor: boolean;
     /**
      * The atlas drawn by the impostor.
      *
      * @type {ImpostorAtlas}
      */
     atlas: ImpostorAtlas;
+    set material(value: Material);
+    /**
+     * The material of the impostor, the material of its atlas. A custom material is set to the atlas, see
+     * {@link ImpostorAtlas#material}.
+     *
+     * @type {Material}
+     */
+    get material(): Material;
+    /**
+     * Bakes the atlas before the impostor is drawn, when it needs an update: the first time and after a change of the
+     * object, see {@link ImpostorAtlas#needsUpdate}.
+     *
+     * @param {Renderer} renderer - The renderer.
+     */
+    onBeforeRender(renderer: Renderer): void;
+    copy(source: any, recursive: any): this;
+    clone(recursive: any): any;
 }
+import { Mesh } from "three/webgpu";

@@ -1,10 +1,18 @@
-import Node from "../../nodes/core/Node.js";
-import NodeBuilder from "../../nodes/core/NodeBuilder.js";
-import { MapColorPropertiesToColorRepresentations } from "../Material.js";
-import { MeshPhysicalMaterialParameters, MeshPhysicalMaterialProperties } from "../MeshPhysicalMaterial.js";
-import MeshStandardNodeMaterial, { MeshStandardNodeMaterialNodeProperties } from "./MeshStandardNodeMaterial.js";
-
-export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNodeMaterialNodeProperties {
+export default MeshPhysicalNodeMaterial;
+/**
+ * Node material version of {@link MeshPhysicalMaterial}.
+ *
+ * @augments MeshStandardNodeMaterial
+ */
+declare class MeshPhysicalNodeMaterial extends MeshStandardNodeMaterial {
+    /**
+     * This flag can be used for type testing.
+     *
+     * @type {boolean}
+     * @readonly
+     * @default true
+     */
+    readonly isMeshPhysicalNodeMaterial: boolean;
     /**
      * The clearcoat of physical materials is by default inferred from the `clearcoat`
      * and `clearcoatMap` properties. This node property allows to overwrite the default
@@ -13,9 +21,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the clearcoat but modify the existing
      * value instead, use {@link materialClearcoat}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    clearcoatNode: Node | null;
+    clearcoatNode: Node<any> | null;
     /**
      * The clearcoat roughness of physical materials is by default inferred from the `clearcoatRoughness`
      * and `clearcoatRoughnessMap` properties. This node property allows to overwrite the default
@@ -24,9 +33,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the clearcoat roughness but modify the existing
      * value instead, use {@link materialClearcoatRoughness}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    clearcoatRoughnessNode: Node | null;
+    clearcoatRoughnessNode: Node<any> | null;
     /**
      * The diffuse roughness of physical materials is by default inferred from the
      * `diffuseRoughness` and `diffuseRoughnessMap` properties. This node property allows to overwrite the
@@ -35,9 +45,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the diffuse roughness but modify the existing
      * value instead, use {@link materialDiffuseRoughness}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    diffuseRoughnessNode: Node | null;
+    diffuseRoughnessNode: Node<any> | null;
     /**
      * The clearcoat normal of physical materials is by default inferred from the `clearcoatNormalMap`
      * property. This node property allows to overwrite the default
@@ -47,9 +58,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the clearcoat normal but modify the existing
      * value instead, use {@link materialClearcoatNormal}.
      *
+     * @type {?Node<vec3>}
      * @default null
      */
-    clearcoatNormalNode: Node | null;
+    clearcoatNormalNode: Node<any> | null;
     /**
      * The sheen of physical materials is by default inferred from the `sheen`, `sheenColor`
      * and `sheenColorMap` properties. This node property allows to overwrite the default
@@ -58,9 +70,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the sheen but modify the existing
      * value instead, use {@link materialSheen}.
      *
+     * @type {?Node<vec3>}
      * @default null
      */
-    sheenNode: Node | null;
+    sheenNode: Node<any> | null;
     /**
      * The sheen roughness of physical materials is by default inferred from the `sheenRoughness` and
      * `sheenRoughnessMap` properties. This node property allows to overwrite the default
@@ -69,9 +82,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the sheen roughness but modify the existing
      * value instead, use {@link materialSheenRoughness}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    sheenRoughnessNode: Node | null;
+    sheenRoughnessNode: Node<any> | null;
     /**
      * The iridescence of physical materials is by default inferred from the `iridescence`
      * property. This node property allows to overwrite the default
@@ -80,9 +94,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the iridescence but modify the existing
      * value instead, use {@link materialIridescence}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    iridescenceNode: Node | null;
+    iridescenceNode: Node<any> | null;
     /**
      * The iridescence IOR of physical materials is by default inferred from the `iridescenceIOR`
      * property. This node property allows to overwrite the default
@@ -91,9 +106,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the iridescence IOR but modify the existing
      * value instead, use {@link materialIridescenceIOR}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    iridescenceIORNode: Node | null;
+    iridescenceIORNode: Node<any> | null;
     /**
      * The iridescence thickness of physical materials is by default inferred from the `iridescenceThicknessMinimum`,
      * `iridescenceThicknessMaximum` and `iridescenceThicknessMap` properties. This node property allows to overwrite the default
@@ -102,9 +118,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the iridescence thickness but modify the existing
      * value instead, use {@link materialIridescenceThickness}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    iridescenceThicknessNode: Node | null;
+    iridescenceThicknessNode: Node<any> | null;
     /**
      * The specular intensity of physical materials is by default inferred from the `specularIntensity`
      * and `specularIntensityMap` properties. This node property allows to overwrite the default
@@ -113,9 +130,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the specular intensity but modify the existing
      * value instead, use {@link materialSpecularIntensity}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    specularIntensityNode: Node | null;
+    specularIntensityNode: Node<any> | null;
     /**
      * The specular color of physical materials is by default inferred from the `specularColor`
      * and `specularColorMap` properties. This node property allows to overwrite the default
@@ -124,9 +142,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the specular color but modify the existing
      * value instead, use {@link materialSpecularColor}.
      *
+     * @type {?Node<vec3>}
      * @default null
      */
-    specularColorNode: Node | null;
+    specularColorNode: Node<any> | null;
     /**
      * The ior of physical materials is by default inferred from the `ior`
      * property. This node property allows to overwrite the default
@@ -135,9 +154,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the ior but modify the existing
      * value instead, use {@link materialIOR}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    iorNode: Node | null;
+    iorNode: Node<any> | null;
     /**
      * The transmission of physical materials is by default inferred from the `transmission` and
      * `transmissionMap` properties. This node property allows to overwrite the default
@@ -146,9 +166,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the transmission but modify the existing
      * value instead, use {@link materialTransmission}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    transmissionNode: Node | null;
+    transmissionNode: Node<any> | null;
     /**
      * The thickness of physical materials is by default inferred from the `thickness` and
      * `thicknessMap` properties. This node property allows to overwrite the default
@@ -157,9 +178,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the thickness but modify the existing
      * value instead, use {@link materialThickness}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    thicknessNode: Node | null;
+    thicknessNode: Node<any> | null;
     /**
      * The attenuation distance of physical materials is by default inferred from the
      * `attenuationDistance` property. This node property allows to overwrite the default
@@ -168,9 +190,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the attenuation distance but modify the existing
      * value instead, use {@link materialAttenuationDistance}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    attenuationDistanceNode: Node | null;
+    attenuationDistanceNode: Node<any> | null;
     /**
      * The attenuation color of physical materials is by default inferred from the
      * `attenuationColor` property. This node property allows to overwrite the default
@@ -179,9 +202,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the attenuation color but modify the existing
      * value instead, use {@link materialAttenuationColor}.
      *
+     * @type {?Node<vec3>}
      * @default null
      */
-    attenuationColorNode: Node | null;
+    attenuationColorNode: Node<any> | null;
     /**
      * The dispersion of physical materials is by default inferred from the
      * `dispersion` property. This node property allows to overwrite the default
@@ -190,9 +214,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the dispersion but modify the existing
      * value instead, use {@link materialDispersion}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    dispersionNode: Node | null;
+    dispersionNode: Node<any> | null;
     /**
      * The retroreflective strength of physical materials is by default inferred from the
      * `retroreflectivity` property. This node property allows to overwrite the default
@@ -201,9 +226,10 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the retroreflective strength but modify the existing
      * value instead, use {@link materialRetroreflectivity}.
      *
+     * @type {?Node<float>}
      * @default null
      */
-    retroreflectivityNode: Node | null;
+    retroreflectivityNode: Node<any> | null;
     /**
      * The anisotropy of physical materials is by default inferred from the
      * `anisotropy`, `anisotropyRotation` and `anisotropyMap` properties. This node
@@ -214,75 +240,71 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
      * If you don't want to overwrite the anisotropy but modify the existing
      * value instead, use {@link materialAnisotropy}.
      *
+     * @type {?Node<vec2>}
      * @default null
      */
-    anisotropyNode: Node | null;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface MeshPhysicalNodeMaterialParameters
-    extends
-        Partial<MapColorPropertiesToColorRepresentations<MeshPhysicalNodeMaterialNodeProperties>>,
-        MeshPhysicalMaterialParameters
-{}
-
-/**
- * Node material version of {@link MeshPhysicalMaterial}.
- */
-declare class MeshPhysicalNodeMaterial extends MeshStandardNodeMaterial {
-    constructor(parameters?: MeshPhysicalNodeMaterialParameters);
-    /**
-     * This flag can be used for type testing.
-     *
-     * @default true
-     */
-    readonly isMeshPhysicalNodeMaterial: boolean;
-    setValues(values?: MeshPhysicalNodeMaterialParameters): void;
+    anisotropyNode: Node<any> | null;
     /**
      * Whether the lighting model should use clearcoat or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useClearcoat(): boolean;
     /**
      * Whether the lighting model should use EON rough diffuse reflection or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useDiffuseRoughness(): boolean;
     /**
      * Whether the lighting model should use iridescence or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useIridescence(): boolean;
     /**
      * Whether the lighting model should use sheen or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useSheen(): boolean;
     /**
      * Whether the lighting model should use anisotropy or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useAnisotropy(): boolean;
     /**
      * Whether the lighting model should use transmission or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useTransmission(): boolean;
     /**
      * Whether the lighting model should use dispersion or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useDispersion(): boolean;
     /**
      * Whether the lighting model should use retroreflection or not.
      *
+     * @type {boolean}
+     * @readonly
      * @default false
      */
     get useRetroreflection(): boolean;
@@ -297,10 +319,7 @@ declare class MeshPhysicalNodeMaterial extends MeshStandardNodeMaterial {
      *
      * @return {Node<vec3>} The clearcoat normal.
      */
-    setupClearcoatNormal(): Node;
+    setupClearcoatNormal(): Node<any>;
+    setup(builder: any): void;
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-interface MeshPhysicalNodeMaterial extends MeshPhysicalNodeMaterialNodeProperties, MeshPhysicalMaterialProperties {}
-
-export default MeshPhysicalNodeMaterial;
+import MeshStandardNodeMaterial from "./MeshStandardNodeMaterial.js";
