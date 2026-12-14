@@ -22668,7 +22668,7 @@ index eb73727df..7401de95e 100644
 +
 +export default VolumeNodeMaterial;
 diff --git a/jsdoc-testing/jsdoc/src/materials/nodes/manager/NodeMaterialObserver.d.ts b/jsdoc-testing/jsdoc/src/materials/nodes/manager/NodeMaterialObserver.d.ts
-index 6370f493b..983ee9647 100644
+index bd626e150..983ee9647 100644
 --- a/jsdoc-testing/jsdoc/src/materials/nodes/manager/NodeMaterialObserver.d.ts
 +++ b/jsdoc-testing/jsdoc/src/materials/nodes/manager/NodeMaterialObserver.d.ts
 @@ -1,4 +1,6 @@
@@ -22763,7 +22763,7 @@ index 6370f493b..983ee9647 100644
      /**
       * Returns `true` if the node builder's context (e.g. material) uses node properties.
       *
-@@ -104,86 +52,6 @@ declare class NodeMaterialObserver {
+@@ -104,116 +52,6 @@ declare class NodeMaterialObserver {
       * @return {boolean} Whether the node builder's context uses node properties or not.
       */
      containsNode(builder: NodeBuilder): boolean;
@@ -22801,12 +22801,42 @@ index 6370f493b..983ee9647 100644
 -    equalsTextureTransform(transformData: Object, texture: Texture): boolean;
 -    /**
 -     * Returns a material data structure holding the material property values for
--     * monitoring.
+-     * monitoring. The monitored property names and their values are kept in two
+-     * parallel arrays so the per-render check can walk them by index.
 -     *
 -     * @param {Material} material - The material.
 -     * @return {Object} An object for monitoring material properties.
 -     */
 -    getMaterialData(material: Material): Object;
+-    /**
+-     * Returns the monitored copy of a material property value: `null` for unset
+-     * properties, a texture data structure for textures, a clone for objects
+-     * like colors or vectors and the value itself otherwise.
+-     *
+-     * @param {any} value - The material property value.
+-     * @return {any} The monitored value.
+-     */
+-    getPropertyData(value: any): any;
+-    /**
+-     * Returns a data structure holding the state of a texture assigned to a material
+-     * property for monitoring.
+-     *
+-     * @param {Texture} texture - The texture.
+-     * @param {number} version - The texture version to record.
+-     * @return {Object} An object for monitoring the texture property.
+-     */
+-    getTexturePropertyData(texture: Texture, version: number): Object;
+-    /**
+-     * Compares the monitored material properties with the current values of the
+-     * given material and updates the monitored values. Most properties hold
+-     * primitives or `null` and don't change between renders, so a strict equality
+-     * check comes first.
+-     *
+-     * @param {Material} material - The material.
+-     * @param {Object} materialData - The monitored material data.
+-     * @return {boolean} Whether a material property has changed or not.
+-     */
+-    updateMaterialData(material: Material, materialData: Object): boolean;
 -    /**
 -     * Returns `true` if the given render object has not changed its state.
 -     *
