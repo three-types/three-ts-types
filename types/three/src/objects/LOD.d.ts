@@ -4,6 +4,7 @@ import { Intersection, Raycaster } from "../core/Raycaster.js";
 
 export interface LODJSONObject extends Object3DJSONObject {
     autoUpdate?: boolean;
+    transition?: boolean;
 
     levels: Array<{
         object: string;
@@ -71,6 +72,16 @@ export class LOD<TEventMap extends Object3DEventMap = Object3DEventMap> extends 
      * @default true
      */
     autoUpdate: boolean;
+    /**
+     * Whether adjacent levels crossfade instead of switching at once. The `hysteresis` of a level
+     * becomes the band before its distance over which it fades in while the previous level fades out:
+     * both levels are visible in the band, their materials blend them with {@link lodTransition} or
+     * {@link lodDither}.
+     *
+     * @type {boolean}
+     * @default false
+     */
+    transition: boolean;
     copy(source: LOD): this;
     /**
      * Adds a mesh that will display at a certain distance and greater. Typically
@@ -79,6 +90,7 @@ export class LOD<TEventMap extends Object3DEventMap = Object3DEventMap> extends 
      * @param {Object3D} object - The 3D object to display at this level.
      * @param {number} [distance=0] - The distance at which to display this level of detail.
      * @param {number} [hysteresis=0] - Threshold used to avoid flickering at LOD boundaries, as a fraction of distance.
+     * With {@link LOD#transition}, the band before the distance over which this level crossfades with the previous one.
      * @return {LOD} A reference to this instance.
      */
     addLevel(object: Object3D, distance?: number, hysteresis?: number): this;
@@ -96,6 +108,13 @@ export class LOD<TEventMap extends Object3DEventMap = Object3DEventMap> extends 
      * @return {number} The current active LOD level index.
      */
     getCurrentLevel(): number;
+    /**
+     * Returns the progress of the crossfade from the current level to the next one, from `0`
+     * to `1`. `0` when the current level is drawn alone, see {@link LOD#transition}.
+     *
+     * @return {number} The progress of the transition.
+     */
+    getTransitionProgress(): number;
     /**
      * Returns a reference to the 3D object of the level that is active at the
      * given distance, i.e. the last level whose distance (reduced by `distance * hysteresis`
