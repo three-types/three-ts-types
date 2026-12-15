@@ -39,7 +39,6 @@ const files = [
     'examples/jsm/objects/Impostor',
     'examples/jsm/pipelines/MeshletDrawingPipeline',
     'examples/jsm/pipelines/VisibilityBufferDrawingPipeline',
-    'examples/jsm/tsl/display/ImportanceSampledEnvironment',
     'examples/jsm/tsl/display/lensDirt',
     'examples/jsm/tsl/display/OITPassNode',
     'examples/jsm/tsl/display/ReprojectedBeautyNode',
