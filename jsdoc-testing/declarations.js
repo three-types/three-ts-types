@@ -265,6 +265,7 @@ const files = [
     'src/nodes/accessors/Batch',
     'src/nodes/accessors/BufferAttributeNode',
     'src/nodes/accessors/Instance',
+    'src/nodes/accessors/LODTransition',
     'src/nodes/accessors/Morph',
     'src/nodes/accessors/ReferenceAttributeNode',
     'src/nodes/accessors/Skinning',
