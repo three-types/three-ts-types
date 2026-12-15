@@ -4,7 +4,9 @@ import { Intersection, Raycaster } from "../core/Raycaster.js";
 import { Material } from "../materials/Material.js";
 import { Frustum } from "../math/Frustum.js";
 import { FrustumArray } from "../math/FrustumArray.js";
+import { Vector2 } from "../math/Vector2.js";
 import { Vector3 } from "../math/Vector3.js";
+import { Vector4 } from "../math/Vector4.js";
 
 export interface MeshJSONObject extends Object3DJSONObject {
     geometry: string;
@@ -103,6 +105,19 @@ export class Mesh<
      * @return {Vector3} The vertex position in local space.
      */
     getVertexPosition(index: number, target: Vector3): Vector3;
+    /**
+     * Returns the local-space value of the given vertex attribute at the given index,
+     * taking into account the current animation state of both morph targets and skinning.
+     *
+     * @param {string} name - The attribute name.
+     * @param {number} index - The vertex index.
+     * @param {Vector2|Vector3|Vector4} target - The target object that is used to store the method's result.
+     * @return {Vector2|Vector3|Vector4} The vertex attribute value in local space.
+     */
+    getVertexAttribute(name: string, index: number, target: Vector2): Vector2;
+    getVertexAttribute(name: string, index: number, target: Vector3): Vector3;
+    getVertexAttribute(name: string, index: number, target: Vector4): Vector4;
+    getVertexAttribute(name: string, index: number, target: Vector2 | Vector3 | Vector4): Vector2 | Vector3 | Vector4;
     /**
      * Returns `true` if this mesh intersects the given frustum.
      *

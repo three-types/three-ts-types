@@ -6,6 +6,7 @@ import { Material } from "../materials/Material.js";
 import { Box3 } from "../math/Box3.js";
 import { Matrix4, Matrix4Tuple } from "../math/Matrix4.js";
 import { Sphere } from "../math/Sphere.js";
+import { Vector2 } from "../math/Vector2.js";
 import { Vector3 } from "../math/Vector3.js";
 import { Vector4 } from "../math/Vector4.js";
 import { Mesh, MeshJSON, MeshJSONObject } from "./Mesh.js";
@@ -107,7 +108,10 @@ export class SkinnedMesh<
     copy(source: SkinnedMesh, recursive?: boolean): this;
     skeleton: Skeleton;
     raycast(raycaster: Raycaster, intersects: Intersection[]): void;
-    getVertexPosition(index: number, target: Vector3): Vector3;
+    getVertexAttribute(name: string, index: number, target: Vector2): Vector2;
+    getVertexAttribute(name: string, index: number, target: Vector3): Vector3;
+    getVertexAttribute(name: string, index: number, target: Vector4): Vector4;
+    getVertexAttribute(name: string, index: number, target: Vector2 | Vector3 | Vector4): Vector2 | Vector3 | Vector4;
     /**
      * Binds the given skeleton to the skinned mesh.
      *
