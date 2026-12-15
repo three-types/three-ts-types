@@ -38,13 +38,20 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
 
     /**
      * When `true`, apply temporal blending after spatial denoising. When `false`, output spatially
-     * filtered colour only (alpha is passed through from the input temporal pass).
+     * filtered colour only (the frame weight is passed through from the input temporal pass).
      *
      * @type {boolean}
      */
     accumulate: boolean;
 
     textureNode: Node<"vec4">;
+
+    /**
+     * The frame weight of the input, `1 / frame count`, e.g. {@link TemporalReprojectNode#getFrameWeightNode}.
+     *
+     * @type {?Node<float>}
+     */
+    frameWeightNode: TextureNode | null;
     depthNode: Node<"float"> | Node<"vec4"> | null;
     normalNode: Node<"vec3"> | Node<"vec4"> | null;
     rawNode: TextureNode | null;
