@@ -22889,10 +22889,10 @@ index d96c1d040..6d919a295 100644
          }
      }
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts b/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
-index 209afdcc4..23bfbe108 100644
+index de220bd42..983f735ec 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_animation.ts
-@@ -42,10 +42,16 @@ const params = {
+@@ -45,10 +45,16 @@ const params = {
      orbit: false,
  };
  
@@ -22913,31 +22913,34 @@ index 209afdcc4..23bfbe108 100644
  let time = 0;
  
  init();
-@@ -186,7 +192,7 @@ async function init() {
-     const scenePassVelocity = scenePass.getTextureNode('velocity');
-     const scenePassDiffuseColor = scenePass.getTextureNode('diffuseColor');
+@@ -187,7 +193,7 @@ async function init() {
+     const prePassDepth = prePass.getTextureNode('depth');
+     const prePassVelocity = prePass.getTextureNode('velocity');
  
 -    const normalDecode = value => unpackOctahedralToNormal(value.rg);
 +    const normalDecode = (value: THREE.Node<'vec4'>) => unpackOctahedralToNormal(value.rg);
-     const sceneNormal = sample(uv => normalDecode(scenePassNormal.sample(uv)));
-     const sceneRoughness = sample(uv => scenePassVelocity.sample(uv).z);
+     const sceneNormal = sample(uv => normalDecode(prePassNormal.sample(uv)));
+     const prePassMetalRough = prePass.getTextureNode('metalrough');
  
-@@ -273,7 +279,7 @@ async function init() {
+@@ -277,7 +283,7 @@ async function init() {
                  break;
          }
  
 -        renderPipeline.outputNode = outputNode;
 +        renderPipeline.outputNode = outputNode!;
-         renderPipeline.outputColorTransform = params.output !== 'Coverage';
+         renderPipeline.outputColorTransform = params.output !== 'Coverage' && params.output !== 'Coverage DN';
          renderPipeline.needsUpdate = true;
      }
-@@ -289,24 +295,24 @@ async function init() {
+@@ -293,27 +299,27 @@ async function init() {
  
      // GUI
  
 -    const displayGui = renderer.inspector.createParameters('Display');
 +    const displayGui = (renderer.inspector as Inspector).createParameters('Display');
-     displayGui.add(params, 'output', ['Beauty', 'SSR', 'SSR DN', 'Coverage']).name('Output').onChange(updateOutput);
+     displayGui
+         .add(params, 'output', ['Beauty', 'SSR', 'SSR DN', 'Coverage', 'Coverage DN'])
+         .name('Output')
+         .onChange(updateOutput);
      displayGui.add(params, 'traa').name('TRAA').onChange(updateOutput);
  
 -    const ssrGui = renderer.inspector.createParameters('SSR');
@@ -22961,7 +22964,7 @@ index 209afdcc4..23bfbe108 100644
          .add(params, 'roughness', 0, 1)
          .name('Roughness')
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
-index fc23bb77c..3f2ca1f6e 100644
+index 6aa6e64bd..09c6f0dbf 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_mirror.ts
 @@ -44,8 +44,12 @@ const params = {
@@ -22991,7 +22994,7 @@ index fc23bb77c..3f2ca1f6e 100644
              }
          });
  
-@@ -176,7 +180,7 @@ async function init() {
+@@ -175,7 +179,7 @@ async function init() {
      const spatialAA = smaa(beautyPassColor);
  
      function updateOutput() {
@@ -23000,7 +23003,7 @@ index fc23bb77c..3f2ca1f6e 100644
  
          switch (params.output) {
              case 'Beauty':
-@@ -209,14 +213,14 @@ async function init() {
+@@ -208,14 +212,14 @@ async function init() {
  
      // GUI
  
@@ -23017,7 +23020,7 @@ index fc23bb77c..3f2ca1f6e 100644
      ssrGui.add(params, 'enabled').name('Enabled').onChange(updateOutput);
      ssrGui.add(params, 'intensity', 0, 1).name('Intensity').onChange(updateParameters);
      ssrGui.add(params, 'quality', 0, 1, 0.01).name('Quality').onChange(updateParameters);
-@@ -224,20 +228,21 @@ async function init() {
+@@ -223,20 +227,21 @@ async function init() {
      ssrGui.add(params, 'maxDistance', 0, 1).name('Max distance').onChange(updateParameters);
      ssrGui.add(params, 'thickness', 0, 0.05).name('Thickness').onChange(updateParameters);
  
@@ -23043,32 +23046,24 @@ index fc23bb77c..3f2ca1f6e 100644
          });
  
 diff --git a/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts b/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
-index e778e39c8..abc155dbc 100644
+index 8c1a883f8..ace7e27ca 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ssr_stochastic.ts
-@@ -24,9 +24,9 @@ import {
-     renderOutput,
+@@ -24,10 +24,10 @@ import {
      saturation,
+     builtinIndirectSpecularContext,
  } from 'three/tsl';
 -import { ssr } from 'three/addons/tsl/display/SSRNode.js';
++import SSRNode, { ssr } from 'three/addons/tsl/display/SSRNode.js';
+ import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
 -import { temporalReproject } from 'three/addons/tsl/display/TemporalReprojectNode.js';
 -import { recurrentDenoise } from 'three/addons/tsl/display/RecurrentDenoiseNode.js';
-+import SSRNode, { ssr } from 'three/addons/tsl/display/SSRNode.js';
 +import TemporalReprojectNode, { temporalReproject } from 'three/addons/tsl/display/TemporalReprojectNode.js';
 +import RecurrentDenoiseNode, { recurrentDenoise } from 'three/addons/tsl/display/RecurrentDenoiseNode.js';
  import { sharpen } from 'three/addons/tsl/display/SharpenNode.js';
  import { traa } from 'three/addons/tsl/display/TRAANode.js';
  
-@@ -41,7 +41,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
- // but scoped to this example rather than modifying the core library.
- const _indirectSpecular = THREE.PhysicalLightingModel.prototype.indirectSpecular;
- THREE.PhysicalLightingModel.prototype.indirectSpecular = function (builder) {
--    builder.context.radiance = vec3(0);
-+    (builder.context as any).radiance = vec3(0);
- 
-     if (this.clearcoatRadiance) {
-         this.clearcoatRadiance.assign(vec3(0));
-@@ -52,7 +52,7 @@ THREE.PhysicalLightingModel.prototype.indirectSpecular = function (builder) {
+@@ -38,7 +38,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
  
  const OUTPUT_COMPARE_DENOISE = 8;
  const OUTPUT_COMPARE_SSR = 9;
@@ -23077,7 +23072,7 @@ index e778e39c8..abc155dbc 100644
  const compareSplit = uniform(0.5);
  const compareResolution = uniform(new THREE.Vector2(window.innerWidth, window.innerHeight));
  
-@@ -60,7 +60,7 @@ function isCompareMode() {
+@@ -46,7 +46,7 @@ function isCompareMode() {
      return params.output === OUTPUT_COMPARE_DENOISE || params.output === OUTPUT_COMPARE_SSR;
  }
  
@@ -23086,36 +23081,38 @@ index e778e39c8..abc155dbc 100644
      const compareColor = mix(left, right, step(compareSplit, screenUV.x));
      const lineWidth = float(1).div(compareResolution.x);
      const onLine = float(1).sub(step(lineWidth, abs(screenUV.x.sub(compareSplit))));
-@@ -116,11 +116,23 @@ const params = {
+@@ -101,12 +101,25 @@ const params = {
      },
  };
  
--let camera, scene, model, renderer, renderPipeline, ssrNode, temporalReprojectNode, denoiseNode;
+-let camera, scene, renderer, renderPipeline, ssrNode, temporalReprojectNode, denoiseNode;
 -let controls;
--let combinedOutputNode, scenePassColor, scenePassDepth, scenePassVelocity;
+-let beautyPass, beautyPassColor, plainPassColor, ssrContext, prePassDepth, prePassVelocity;
 -let gammaUniform, contrastUniform, saturationUniform;
--const temporalOutputs = new Map();
 +let camera: THREE.PerspectiveCamera,
 +    scene: THREE.Scene,
-+    model: THREE.Group,
 +    renderer: THREE.WebGPURenderer,
 +    renderPipeline: THREE.RenderPipeline,
 +    ssrNode: SSRNode,
 +    temporalReprojectNode: TemporalReprojectNode,
 +    denoiseNode: RecurrentDenoiseNode;
 +let controls: OrbitControls;
-+let combinedOutputNode: THREE.Node<'vec4'>,
-+    scenePassColor: THREE.TextureNode,
-+    scenePassDepth: THREE.TextureNode,
-+    scenePassVelocity: THREE.TextureNode;
++let beautyPass: THREE.PassNode,
++    beautyPassColor: THREE.Node<'vec4'>,
++    plainPassColor: THREE.TextureNode,
++    ssrContext: THREE.ContextNode<unknown>,
++    prePassDepth: THREE.TextureNode,
++    prePassVelocity: THREE.TextureNode;
 +let gammaUniform: THREE.UniformNode<'float', number>,
 +    contrastUniform: THREE.UniformNode<'float', number>,
 +    saturationUniform: THREE.UniformNode<'float', number>;
+ const denoiseEnabled = uniform(1);
+-const temporalOutputs = new Map();
 +const temporalOutputs = new Map<THREE.Node<'vec4'>, THREE.Node<'vec4'>>();
  
  init();
  
-@@ -136,12 +148,12 @@ async function init() {
+@@ -122,12 +135,13 @@ async function init() {
          gltf.scene.scale.multiplyScalar(0.1);
  
          gltf.scene.traverse(function (object) {
@@ -23124,24 +23121,25 @@ index e778e39c8..abc155dbc 100644
  
              object.castShadow = true;
              object.receiveShadow = true;
--            object.material.roughness = 0.3;
+-            object.material.roughness = params.roughness;
 -            object.material.normalMap = null;
-+            (object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material.roughness = 0.3;
++            (object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material.roughness =
++                params.roughness;
 +            (object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material.normalMap = null;
          });
  
-         model = gltf.scene;
-@@ -219,7 +231,7 @@ async function init() {
-     const diffuseTexture = scenePass.getTexture('diffuseColor');
-     diffuseTexture.type = THREE.UnsignedByteType;
+         scene.add(gltf.scene);
+@@ -194,7 +208,7 @@ async function init() {
+     normalTexture.format = THREE.RGFormat;
+     normalTexture.minFilter = normalTexture.magFilter = THREE.NearestFilter;
  
 -    const normalDecode = value => unpackOctahedralToNormal(value.rg);
 +    const normalDecode = (value: THREE.Node<'vec4'>) => unpackOctahedralToNormal(value.rg);
-     const sceneNormal = sample(uv => normalDecode(scenePassNormal.sample(uv)));
+     const sceneNormal = sample(uv => normalDecode(prePassNormal.sample(uv)));
+     const prePassMetalRough = prePass.getTextureNode('metalrough');
  
-     // metalness in diffuseColor.a, roughness in velocity.z (no separate metalrough MRT)
-@@ -307,18 +319,18 @@ async function init() {
-         'Accumulation Speed (Alpha)': 6,
+@@ -290,11 +304,11 @@ async function init() {
+         'Accumulation Speed': 6,
      };
  
 -    const displayGui = renderer.inspector.createParameters('Display');
@@ -23151,9 +23149,10 @@ index e778e39c8..abc155dbc 100644
  
 -    const ssrGui = renderer.inspector.createParameters('SSR');
 +    const ssrGui = (renderer.inspector as Inspector).createParameters('SSR');
-     ssrGui.add(params.ssr, 'intensity', 0, 4).name('Intensity').onChange(applyParams);
+     ssrGui.add(params.ssr, 'enabled').name('Enabled').onChange(updateOutputNode);
+     ssrGui.add(params.ssr, 'intensity', 0, 1).name('Intensity').onChange(applyParams);
      ssrGui.add(params.ssr, 'quality', 0, 1, 0.01).name('Quality').onChange(applyParams);
-     ssrGui.add(params.ssr, 'binaryRefine').name('Binary refine').onChange(applyParams);
+@@ -302,7 +316,7 @@ async function init() {
      ssrGui.add(params.ssr, 'maxDistance', 0, 5).name('Max distance').onChange(applyParams);
      ssrGui.add(params.ssr, 'thickness', 0, 0.25).name('Thickness').onChange(applyParams);
  
@@ -23162,7 +23161,7 @@ index e778e39c8..abc155dbc 100644
      denoiseGui.add(params.denoise, 'enabled').name('Enabled').onChange(applyParams);
      denoiseGui.add(params.denoise, 'lumaPhi', 0, 3).name('Luma phi').onChange(applyParams);
      denoiseGui.add(params.denoise, 'depthPhi', 0, 50).name('Depth phi').onChange(applyParams);
-@@ -328,7 +340,7 @@ async function init() {
+@@ -312,7 +326,7 @@ async function init() {
      denoiseGui.add(params.denoise, 'strength', 0.5, 0.95).name('Strength').onChange(applyParams);
      denoiseGui.add(params.denoise, 'adapt', 0, 1).name('Adapt').onChange(applyParams);
  
@@ -23171,7 +23170,7 @@ index e778e39c8..abc155dbc 100644
      temporalReprojectGui
          .add(params.temporalReproject, 'maxFrames', 1, 128, 1)
          .name('History frames')
-@@ -346,24 +358,25 @@ async function init() {
+@@ -330,13 +344,14 @@ async function init() {
          .name('Hit point reprojection')
          .onChange(applyParams);
  
@@ -23187,7 +23186,10 @@ index e778e39c8..abc155dbc 100644
 +                    (object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material.roughness = value;
              });
          });
-     sceneGui.add(params.ssr, 'environmentIntensity', 0, 10).name('Environment intensity').onChange(applyParams);
+     sceneGui
+@@ -344,13 +359,13 @@ async function init() {
+         .name('Environment intensity')
+         .onChange(value => (scene.environmentIntensity = value));
  
 -    const advancedGui = renderer.inspector.createParameters('SSR advanced').close();
 +    const advancedGui = (renderer.inspector as Inspector).createParameters('SSR advanced').close();
@@ -23202,8 +23204,8 @@ index e778e39c8..abc155dbc 100644
          lightGui
              .add(directionalLight.position, axis, -30, 30)
              .name(axis.toUpperCase())
-@@ -415,7 +428,7 @@ function applyParams() {
-     }
+@@ -395,7 +410,7 @@ function applyParams() {
+     denoiseNode.adaptiveTrust.value = params.denoise.adaptiveTrust;
  }
  
 -function applyGrading(source) {
@@ -23211,7 +23213,7 @@ index e778e39c8..abc155dbc 100644
      let rgb = source.rgb;
  
      rgb = renderOutput(vec4(rgb, 1), THREE.AgXToneMapping, THREE.SRGBColorSpace).rgb;
-@@ -426,7 +439,7 @@ function applyGrading(source) {
+@@ -406,7 +421,7 @@ function applyGrading(source) {
      return vec4(rgb, 1);
  }
  
@@ -23220,26 +23222,26 @@ index e778e39c8..abc155dbc 100644
      if (!params.post.traa) return applyGrading(source);
      let temporal = temporalOutputs.get(source);
      if (temporal === undefined) {
-@@ -450,7 +463,7 @@ function applyPost() {
- function updateOutputNode() {
-     if (!renderPipeline) return;
+@@ -428,7 +443,7 @@ function applyPost() {
+ }
  
+ function updateOutputNode() {
 -    let node;
 +    let node: THREE.Node;
  
      switch (params.output) {
          case 0:
-@@ -466,7 +479,7 @@ function updateOutputNode() {
-             node = vec4(denoiseNode.aaa, 1);
-             break; // Accumulation Speed (Alpha)
+@@ -444,7 +459,7 @@ function updateOutputNode() {
+             node = vec4(temporalReprojectNode.getFrameWeightNode().rrr, 1);
+             break; // Accumulation Speed
          case 7:
 -            node = vec4(ssrNode.getHitDistanceNode().rrr, 1);
 +            node = vec4(ssrNode.getHitDistanceNode()!.rrr, 1);
              break; // Ray Length
          case 5:
              node = vec4(ssrNode.aaa, 1);
-@@ -483,7 +496,7 @@ function updateOutputNode() {
-     releaseCompareControls();
+@@ -467,7 +482,7 @@ function updateOutputNode() {
+     beautyPass.needsUpdate = true;
  
      renderPipeline.outputColorTransform = params.output === 6 || params.output === 7;
 -    renderPipeline.outputNode = node;
@@ -23247,7 +23249,7 @@ index e778e39c8..abc155dbc 100644
      renderPipeline.needsUpdate = true;
  }
  
-@@ -499,7 +512,7 @@ function releaseCompareControls() {
+@@ -483,7 +498,7 @@ function releaseCompareControls() {
      controls.enabled = true;
  }
  
