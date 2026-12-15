@@ -7,7 +7,7 @@ export type DenoiseAlphaSource = "ao" | "none";
 export interface RecurrentDenoiseNodeOptions {
     depth?: Node<"float"> | Node<"vec4"> | null | undefined;
     normal?: Node<"vec3"> | Node<"vec4"> | null | undefined;
-    metalRoughness?: Node<"vec2"> | null | undefined;
+    metalRoughness?: Node<"vec2"> | Node<"vec4"> | null | undefined;
     diffuse?: Node<"vec4"> | null | undefined;
     raw?: Node<"vec4"> | null | undefined;
     hitDistance?: TextureNode | null | undefined;
@@ -56,7 +56,7 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
     normalNode: Node<"vec3"> | Node<"vec4"> | null;
     rawNode: TextureNode | null;
     hitDistanceNode: TextureNode | null;
-    roughnessMetalnessNode: Node<"vec2"> | null;
+    roughnessMetalnessNode: Node<"vec2"> | Node<"vec4"> | null;
     diffuseNode: Node<"vec4"> | null;
 
     lumaPhi: UniformNode<"float">;
@@ -84,6 +84,8 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
     adaptiveTrust: UniformNode<"float">;
 
     constructor(inputTexture: Node<"vec4">, camera: Camera, options?: RecurrentDenoiseNodeOptions);
+
+    getTextureNode(): TextureNode;
 
     getRenderTarget(): RenderTarget;
 }
