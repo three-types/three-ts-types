@@ -7,7 +7,7 @@ export type DenoiseAlphaSource = "ao" | "none";
 export interface RecurrentDenoiseNodeOptions {
     depth?: Node<"float"> | Node<"vec4"> | null | undefined;
     normal?: Node<"vec3"> | Node<"vec4"> | null | undefined;
-    metalRoughness?: Node<"vec2"> | null | undefined;
+    metalRoughness?: Node<"vec2"> | Node<"vec4"> | null | undefined;
     diffuse?: Node<"vec4"> | null | undefined;
     raw?: Node<"vec4"> | null | undefined;
     hitDistance?: TextureNode | null | undefined;
@@ -38,18 +38,25 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
 
     /**
      * When `true`, apply temporal blending after spatial denoising. When `false`, output spatially
-     * filtered colour only (alpha is passed through from the input temporal pass).
+     * filtered colour only (the frame weight is passed through from the input temporal pass).
      *
      * @type {boolean}
      */
     accumulate: boolean;
 
     textureNode: Node<"vec4">;
+
+    /**
+     * The frame weight of the input, `1 / frame count`, e.g. {@link TemporalReprojectNode#getFrameWeightNode}.
+     *
+     * @type {?Node<float>}
+     */
+    frameWeightNode: TextureNode | null;
     depthNode: Node<"float"> | Node<"vec4"> | null;
     normalNode: Node<"vec3"> | Node<"vec4"> | null;
     rawNode: TextureNode | null;
     hitDistanceNode: TextureNode | null;
-    roughnessMetalnessNode: Node<"vec2"> | null;
+    roughnessMetalnessNode: Node<"vec2"> | Node<"vec4"> | null;
     diffuseNode: Node<"vec4"> | null;
 
     lumaPhi: UniformNode<"float">;
@@ -77,6 +84,8 @@ declare class RecurrentDenoiseNode extends Node<"vec4"> {
     adaptiveTrust: UniformNode<"float">;
 
     constructor(inputTexture: Node<"vec4">, camera: Camera, options?: RecurrentDenoiseNodeOptions);
+
+    getTextureNode(): TextureNode;
 
     getRenderTarget(): RenderTarget;
 }
