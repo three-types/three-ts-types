@@ -8,6 +8,7 @@ export interface VisibilityBufferDrawingPipelineParameters {
     maxRasterSize?: number | undefined;
     debug?: boolean | undefined;
     occlusionCulling?: boolean | undefined;
+    dag?: boolean | undefined;
 }
 
 /**
