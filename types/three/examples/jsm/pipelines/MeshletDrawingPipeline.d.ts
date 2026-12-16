@@ -157,11 +157,12 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
     impostorTransition: number;
     /**
      * The clusters and triangles drawn by the GPU-driven pipeline in the main view, read from the counters of the
-     * culling without waiting for the GPU. The values are updated every interval of frames, the triangles include the degenerate triangles which pad the clusters.
+     * culling without waiting for the GPU. The values are updated once the last read is done, the triangles include the degenerate triangles which pad the clusters.
      * `transitionClusters` are the clusters of the dithered crossfades between levels of detail, included in `clusters`.
      * `impostors` are the camera-facing quads of the impostors drawn instead of the clusters of their objects.
+     * `lodBias` is the factor of `lodThreshold` while the visible clusters exceed the largest buffers of the culling.
      *
-     * @type {{clusters: number, triangles: number, transitionClusters: number, impostors: number}}
+     * @type {{clusters: number, triangles: number, transitionClusters: number, impostors: number, lodBias: number}}
      * @readonly
      */
     readonly info: {
@@ -169,6 +170,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
         triangles: number;
         transitionClusters: number;
         impostors: number;
+        lodBias: number;
     };
     /**
      * Whether the clusters (meshlets) of the objects drawn by the GPU-driven pipeline should be shown
