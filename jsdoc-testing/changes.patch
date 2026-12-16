@@ -2789,7 +2789,7 @@ index c413470a4..db6b3cdf2 100644
  }
 -import { Mesh } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-index 3b8008ad2..c28d57a8e 100644
+index a15151353..ee29ce998 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 @@ -1,3 +1,19 @@
@@ -2852,7 +2852,7 @@ index 3b8008ad2..c28d57a8e 100644
      /**
       * The projected error in pixels below which a simpler level of detail is selected.
       *
-@@ -202,48 +197,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -204,48 +199,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @default false
       */
      depthPrepass: boolean;
@@ -2901,7 +2901,7 @@ index 3b8008ad2..c28d57a8e 100644
      /**
       * The maximum number of objects drawn by the GPU-driven pipeline per render list. The instances of instanced
       * meshes count as objects, once per geometry group. Limited by the maximum size of a storage buffer binding:
-@@ -252,7 +205,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -254,7 +207,7 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @type {number}
       * @readonly
       */
@@ -2910,7 +2910,7 @@ index 3b8008ad2..c28d57a8e 100644
      /**
       * Sets the impostor of a mesh: the mesh, or each instance of an instanced mesh, drawn by the GPU-driven pipeline is
       * replaced by the camera-facing quads of the impostor once its bounding sphere is smaller on the screen than the screen radius of
-@@ -277,13 +230,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -279,13 +232,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @param {?ImpostorAtlas} atlas - The impostor atlas, `null` removes the impostor of the mesh.
       */
      setImpostor(mesh: Mesh, atlas: ImpostorAtlas | null): void;
@@ -2924,7 +2924,7 @@ index 3b8008ad2..c28d57a8e 100644
      /**
       * Returns the impostor of the given mesh.
       *
-@@ -291,31 +237,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -293,31 +239,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @return {?ImpostorAtlas} The impostor atlas, `null` if the mesh has none.
       */
      getImpostor(mesh: Mesh): ImpostorAtlas | null;
@@ -2956,7 +2956,7 @@ index 3b8008ad2..c28d57a8e 100644
      /**
       * Prepares the meshlets and geometry LODs before `Renderer.compileAsync()` projects
       * the scene. Shared geometries are processed once, including meshes outside the frustum.
-@@ -326,935 +247,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -328,932 +249,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @param {Camera} camera - The camera.
       * @return {Promise} Resolves when the meshlets are ready.
       */
@@ -3156,15 +3156,14 @@ index 3b8008ad2..c28d57a8e 100644
 -     */
 -    private _drawBatches;
 -    /**
--     * Reads the counters of the culling of a render list every interval of projections, without waiting for the
--     * GPU. The visible clusters of the last frame which exceeded the budget of the clusters or the queue of a batch
--     * were not drawn: the budgets grow and the culling is resized in the next projection. The first read of a budget
--     * calibrates its estimate.
+-     * Reads the counters of the culling of a render list without waiting for the GPU, in each projection whose last
+-     * read is done. The visible clusters which exceeded the budget of the clusters or the queue of a batch were not
+-     * drawn: the budgets grow and the culling is resized in the next projection, so a jump of the camera doesn't drop
+-     * clusters for many frames. The first read of an entry calibrates the estimate of its budget.
 -     *
 -     * @private
 -     * @param {Object} record - The record of the render list.
 -     * @param {Array<Object>} entries - The entries drawn in this projection.
--     * @param {boolean} occlusionMeasured - Whether the occlusion culling of this projection is measured.
 -     */
 -    private _readCounters;
 -    /**
@@ -3748,7 +3747,6 @@ index 3b8008ad2..c28d57a8e 100644
 -    tableOffset: import("three/webgpu").UniformNode;
 -    geometryOffset: import("three/webgpu").UniformNode;
 -    prepassArgsBase: import("three/webgpu").UniformNode;
--    occludedCounter: import("three/webgpu").UniformNode;
 -    maxClusters: import("three/webgpu").UniformNode;
 -    worldWrite: import("three/webgpu").StorageBufferNode;
 -    boundsWrite: import("three/webgpu").StorageBufferNode;
@@ -3777,7 +3775,6 @@ index 3b8008ad2..c28d57a8e 100644
 -    objectEndNode: import("three/webgpu").UniformNode;
 -    cullNodes: any[];
 -    computeNodes: any[];
--    skipOcclusionNodes: any[];
 -    objectCountNodes: any[] | undefined;
 -    computeCull: any;
 -    argsNodes: any[];
