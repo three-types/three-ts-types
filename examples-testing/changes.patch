@@ -19962,7 +19962,7 @@ index f27712342..bf2dc6c98 100644
      });
  
 diff --git a/examples-testing/examples/webgpu_meshlets_city.ts b/examples-testing/examples/webgpu_meshlets_city.ts
-index b1f9d77d0..186c883d0 100644
+index 18bed0828..c1fa46368 100644
 --- a/examples-testing/examples/webgpu_meshlets_city.ts
 +++ b/examples-testing/examples/webgpu_meshlets_city.ts
 @@ -34,15 +34,34 @@ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three
@@ -20009,7 +20009,7 @@ index b1f9d77d0..186c883d0 100644
  
  const EYE_HEIGHT = 1.7;
  const WALK_SPEED = 6;
-@@ -123,7 +142,7 @@ async function init() {
+@@ -125,7 +144,7 @@ async function init() {
          default: renderer.drawingPipeline,
      };
  
@@ -20018,7 +20018,7 @@ index b1f9d77d0..186c883d0 100644
  
      await renderer.init();
  
-@@ -152,7 +171,7 @@ async function init() {
+@@ -154,7 +173,7 @@ async function init() {
      setCameraMode(parameters.camera);
  
      renderer.domElement.addEventListener('click', () => {
@@ -20027,7 +20027,7 @@ index b1f9d77d0..186c883d0 100644
      });
  
      window.addEventListener('keydown', event => (keys[event.code] = true));
-@@ -233,7 +252,7 @@ async function init() {
+@@ -235,7 +254,7 @@ async function init() {
      // distance d rises by the curvature times d², the rise inside of the sphere of radius r varies by at most
      // the curvature times 2dr + r²
  
@@ -20036,7 +20036,7 @@ index b1f9d77d0..186c883d0 100644
          const d = sphere.xz.sub(viewPosition.xz).length();
          const r = sphere.w;
  
-@@ -252,7 +271,7 @@ async function init() {
+@@ -254,7 +273,7 @@ async function init() {
              [
                  modelViewProjection,
                  builder =>
@@ -20045,7 +20045,7 @@ index b1f9d77d0..186c883d0 100644
                          ? curvedProjection().toVar()
                          : modelViewProjection,
              ],
-@@ -266,13 +285,13 @@ async function init() {
+@@ -268,13 +287,13 @@ async function init() {
  
      // parameters
  
@@ -20062,7 +20062,7 @@ index b1f9d77d0..186c883d0 100644
          sunLight.castShadow = value;
          sunLight.shadow.needsUpdate = true;
      });
-@@ -287,8 +306,8 @@ async function init() {
+@@ -289,8 +308,8 @@ async function init() {
          if (curved !== curvatureNode.value > 0) setupPostProcessing();
      });
      gui.add(parameters, 'camera', ['walk', 'fly']).onChange(setCameraMode);
@@ -20073,7 +20073,7 @@ index b1f9d77d0..186c883d0 100644
          sunLight.shadow.needsUpdate = true;
  
          // the static bundle group is only used by the meshlet drawing pipelines
-@@ -298,20 +317,20 @@ async function init() {
+@@ -300,20 +319,20 @@ async function init() {
      gui.add(parameters, 'static').name('static bundle').onChange(generateCity);
      gui.add(parameters, 'occlusion')
          .name('occlusion culling')
@@ -20097,7 +20097,7 @@ index b1f9d77d0..186c883d0 100644
              pipelines['meshlet'].shadowLodThreshold = value;
              pipelines['visibility-buffer'].shadowLodThreshold = value;
              sunLight.shadow.needsUpdate = true;
-@@ -331,7 +350,7 @@ async function init() {
+@@ -333,7 +352,7 @@ async function init() {
      gui.add(parameters, 'furniture').name('street furniture').onChange(updateProps);
      gui.add(parameters, 'meshlets')
          .name('show meshlets')
@@ -20106,7 +20106,7 @@ index b1f9d77d0..186c883d0 100644
              pipelines['meshlet'].debug = value;
              pipelines['visibility-buffer'].debug = value;
              renderer.toneMapping = value ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-@@ -341,7 +360,7 @@ async function init() {
+@@ -343,7 +362,7 @@ async function init() {
  
      // the geometry of the meshlet drawing pipelines is processed and the pipelines are compiled before the first frame
  
@@ -20115,7 +20115,7 @@ index b1f9d77d0..186c883d0 100644
  
      renderer.setAnimationLoop(animate);
  }
-@@ -355,7 +374,7 @@ function getCurvature() {
+@@ -357,7 +376,7 @@ function getCurvature() {
  function setupPostProcessing() {
      for (const node of postProcessing) node.dispose();
  
@@ -20124,7 +20124,7 @@ index b1f9d77d0..186c883d0 100644
  
      if (parameters.antialiasing === 'traa') {
          // the thin windows of distant towers are resolved over several frames, the velocity
-@@ -388,7 +407,10 @@ function setupPostProcessing() {
+@@ -390,7 +409,10 @@ function setupPostProcessing() {
      renderPipeline.outputNode = colorNode.add(bloomPass);
      renderPipeline.needsUpdate = true;
  
@@ -20136,7 +20136,7 @@ index b1f9d77d0..186c883d0 100644
  }
  
  function updateSun() {
-@@ -462,36 +484,37 @@ function updateBuildingMaterial() {
+@@ -464,36 +486,37 @@ function updateBuildingMaterial() {
      materials.building = createBuildingMaterial(city.layout, city.seedNode, getBuildingOptions());
  
      tilesGroup.traverse(object => {
@@ -20181,7 +20181,7 @@ index b1f9d77d0..186c883d0 100644
  
      sunLight.shadow.needsUpdate = true;
  }
-@@ -509,10 +532,10 @@ function generateCity() {
+@@ -511,10 +534,10 @@ function generateCity() {
      // each tower is the first level of a LOD object, the same geometry with the cheaper material is the second
  
      if (parameters.farMaterial) {
@@ -20194,7 +20194,7 @@ index b1f9d77d0..186c883d0 100644
          });
  
          for (const tower of skyscrapers) {
-@@ -520,7 +543,7 @@ function generateCity() {
+@@ -522,7 +545,7 @@ function generateCity() {
              lod.position.copy(tower.position);
              lod.quaternion.copy(tower.quaternion);
              lod.scale.copy(tower.scale);
@@ -20203,7 +20203,7 @@ index b1f9d77d0..186c883d0 100644
  
              tower.position.set(0, 0, 0);
              tower.quaternion.identity();
-@@ -597,19 +620,19 @@ function generateCity() {
+@@ -599,19 +622,19 @@ function generateCity() {
  
      cityGroup.traverse(child => {
          if (child.name === 'Skyscraper') {
@@ -20226,7 +20226,7 @@ index b1f9d77d0..186c883d0 100644
      if (controls) controls.dispose();
  
      if (mode === 'walk') {
-@@ -644,14 +667,14 @@ function animate() {
+@@ -646,14 +669,14 @@ function animate() {
      if (parameters.camera === 'walk') {
          const distance = (keys.ShiftLeft || keys.ShiftRight ? RUN_SPEED : WALK_SPEED) * delta;
  
@@ -20246,6 +20246,50 @@ index b1f9d77d0..186c883d0 100644
      }
  
      renderPipeline.render();
+diff --git a/examples-testing/examples/webgpu_meshlets_dag.ts b/examples-testing/examples/webgpu_meshlets_dag.ts
+index 0ad1235be..d372c00d4 100644
+--- a/examples-testing/examples/webgpu_meshlets_dag.ts
++++ b/examples-testing/examples/webgpu_meshlets_dag.ts
+@@ -16,8 +16,8 @@ if (WebGPU.isAvailable() === false) {
+     throw new Error('No WebGPU support');
+ }
+ 
+-let camera, scene, renderer, controls;
+-let pipelines;
++let camera: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGPURenderer, controls: OrbitControls;
++let pipelines: { dag: MeshletDrawingPipeline; object: MeshletDrawingPipeline };
+ 
+ const size = 4000;
+ const segments = 1024;
+@@ -110,19 +110,21 @@ async function init() {
+ 
+     scene.add(new THREE.Mesh(geometry, material));
+ 
+-    document.getElementById('triangleCount').innerText = new Intl.NumberFormat().format(geometry.index.count / 3);
++    document.getElementById('triangleCount')!.innerText = new Intl.NumberFormat().format(geometry.index!.count / 3);
+ 
+-    const parameterGroup = renderer.inspector.createParameters('Parameters');
++    const parameterGroup = (renderer.inspector as Inspector).createParameters('Parameters');
+ 
+-    parameterGroup.add(options, 'Mode', { 'Meshlet Debug': 'Meshlet Debug', Material: 'Material' }).onChange(value => {
+-        for (const pipeline of Object.values(pipelines)) pipeline.debug = value === 'Meshlet Debug';
+-    });
++    parameterGroup
++        .add(options, 'Mode', { 'Meshlet Debug': 'Meshlet Debug', Material: 'Material' })
++        .onChange((value: string) => {
++            for (const pipeline of Object.values(pipelines)) pipeline.debug = value === 'Meshlet Debug';
++        });
+ 
+-    parameterGroup.add(options, 'DAG').onChange(value => {
++    parameterGroup.add(options, 'DAG').onChange((value: boolean) => {
+         renderer.drawingPipeline = value ? pipelines.dag : pipelines.object;
+     });
+ 
+-    parameterGroup.add(options, 'LOD Threshold', 1, 15, 0.1).onChange(value => {
++    parameterGroup.add(options, 'LOD Threshold', 1, 15, 0.1).onChange((value: number) => {
+         for (const pipeline of Object.values(pipelines)) pipeline.lodThreshold = value;
+     });
+ 
 diff --git a/examples-testing/examples/webgpu_meshlets_ibl.ts b/examples-testing/examples/webgpu_meshlets_ibl.ts
 index 017fab1d5..b5ece6345 100644
 --- a/examples-testing/examples/webgpu_meshlets_ibl.ts

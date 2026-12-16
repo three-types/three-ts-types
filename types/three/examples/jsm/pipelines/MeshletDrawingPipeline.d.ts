@@ -12,6 +12,7 @@ export interface MeshletDrawingPipelineParameters {
     occlusionCulling?: boolean | undefined;
     depthPrepass?: boolean | undefined;
     impostorTransition?: number | undefined;
+    dag?: boolean | undefined;
 }
 
 /**
@@ -102,6 +103,14 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
      * @default 1
      */
     lodThreshold: number;
+    /**
+     * Whether the levels of detail of the geometries are a DAG of meshlet groups, so the regions of a large geometry
+     * select their own level. Set before the geometries are processed.
+     *
+     * @type {boolean}
+     * @default false
+     */
+    dag: boolean;
     /**
      * The fraction of `lodThreshold` over which adjacent levels of detail crossfade with a complementary
      * screen-door dither mask (`0` disables transitions).
