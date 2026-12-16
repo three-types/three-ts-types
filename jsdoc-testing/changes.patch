@@ -2789,7 +2789,7 @@ index c413470a4..db6b3cdf2 100644
  }
 -import { Mesh } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-index 6d4462e9f..c28d57a8e 100644
+index 3b8008ad2..c28d57a8e 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 @@ -1,3 +1,19 @@
@@ -2924,7 +2924,7 @@ index 6d4462e9f..c28d57a8e 100644
      /**
       * Returns the impostor of the given mesh.
       *
-@@ -291,30 +237,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -291,31 +237,6 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @return {?ImpostorAtlas} The impostor atlas, `null` if the mesh has none.
       */
      getImpostor(mesh: Mesh): ImpostorAtlas | null;
@@ -2951,11 +2951,12 @@ index 6d4462e9f..c28d57a8e 100644
 -     * @private
 -     * @return {number} The maximum size in bytes.
 -     */
--    private _getMaxBindingSize;
+-    private _usesMvp;
+-    _getMaxBindingSize(): number;
      /**
       * Prepares the meshlets and geometry LODs before `Renderer.compileAsync()` projects
       * the scene. Shared geometries are processed once, including meshes outside the frustum.
-@@ -325,930 +247,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -326,935 +247,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @param {Camera} camera - The camera.
       * @return {Promise} Resolves when the meshlets are ready.
       */
@@ -3395,6 +3396,7 @@ index 6d4462e9f..c28d57a8e 100644
 -    computeNodesBefore: any[];
 -    transformNode: any;
 -    transformFrames: number;
+-    transformHistory: import("three/webgpu").UniformNode | null;
 -    unbounded: import("three/webgpu").UniformNode | null;
 -    transformedCount: number;
 -    added: boolean;
@@ -3701,6 +3703,8 @@ index 6d4462e9f..c28d57a8e 100644
 -     * @param {?Object} parameters.occlusion - The occlusion data of the view, if the clusters are occlusion culled.
 -     * @param {?Function} parameters.boundsNode - Returns the bounding sphere of the deformed positions.
 -     * @param {?Object} parameters.view - The view of the render list.
+-     * @param {boolean} [parameters.mvp=false] - Whether the view projections of the world matrices are stored for the batches
+-     * reading them, like the software rasterizer of the visibility buffer.
 -     */
 -    constructor(capacity: {
 -        batches: number;
@@ -3709,11 +3713,12 @@ index 6d4462e9f..c28d57a8e 100644
 -        clusters: number;
 -        visibility: number;
 -        chunks: number;
--    }, { shadow, occlusion, boundsNode, view }: {
+-    }, { shadow, occlusion, boundsNode, view, mvp }: {
 -        shadow: boolean;
 -        occlusion: Object | null;
 -        boundsNode: Function | null;
 -        view: Object | null;
+-        mvp?: boolean | undefined;
 -    });
 -    capacity: {
 -        batches: number;
@@ -3727,6 +3732,7 @@ index 6d4462e9f..c28d57a8e 100644
 -    occlusion: Object | null;
 -    boundsNode: Function | null;
 -    view: Object | null;
+-    mvp: boolean;
 -    batches: any[];
 -    attributes: any[];
 -    objectEnd: number;
@@ -3748,7 +3754,7 @@ index 6d4462e9f..c28d57a8e 100644
 -    boundsWrite: import("three/webgpu").StorageBufferNode;
 -    instanceWorld: import("three/webgpu").StorageBufferNode;
 -    instanceBounds: import("three/webgpu").StorageBufferNode;
--    instanceMvp: import("three/webgpu").StorageBufferNode;
+-    instanceMvp: import("three/webgpu").StorageBufferNode | null;
 -    instanceRecordRead: import("three/webgpu").StorageBufferNode;
 -    countersRead: import("three/webgpu").StorageBufferNode;
 -    workQueue: import("three/webgpu").StorageBufferNode;
@@ -3793,7 +3799,7 @@ index 6d4462e9f..c28d57a8e 100644
 -    worldAttribute: StorageBufferAttribute | undefined;
 -    boundsAttribute: StorageBufferAttribute | undefined;
 -    levelAttribute: StorageBufferAttribute | undefined;
--    mvpAttribute: StorageBufferAttribute | undefined;
+-    mvpAttribute: StorageBufferAttribute | null | undefined;
 -    recordAttribute: StorageBufferAttribute | undefined;
 -    chunkAttribute: StorageBufferAttribute | undefined;
 -    countersAttribute: StorageBufferAttribute | undefined;
@@ -3890,7 +3896,7 @@ index 6d4462e9f..c28d57a8e 100644
 -import { Matrix4 } from 'three/webgpu';
 -export {};
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
-index fa8ddd727..b458781fe 100644
+index 8c84ce60a..b458781fe 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 @@ -1,3 +1,15 @@
@@ -3936,7 +3942,7 @@ index fa8ddd727..b458781fe 100644
      /**
       * The maximum screen-space size in pixels of triangles rasterized in software.
       * Larger triangles are drawn by the hardware rasterizer. The software rasterizer
-@@ -58,38 +53,4 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
+@@ -58,39 +53,4 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
       * @default 8
       */
      maxRasterSize: number;
@@ -3951,6 +3957,7 @@ index fa8ddd727..b458781fe 100644
 -     * @return {Object} The key.
 -     */
 -    _getBatchKey(clusters: Object): Object;
+-    _usesMvp(view: any): boolean;
 -    createBatch(entry: any, capacity: any, view: any, culling: any): MeshletBatch | VisibilityBufferBatch;
 -}
 -import { MeshletDrawingPipeline } from './MeshletDrawingPipeline.js';
