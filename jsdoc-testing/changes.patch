@@ -6065,10 +6065,10 @@ index 2ce0b0986..a807a20e3 100644
  }
 -import { KeyframeTrack } from './KeyframeTrack.js';
 diff --git a/jsdoc-testing/jsdoc/src/animation/AnimationMixer.d.ts b/jsdoc-testing/jsdoc/src/animation/AnimationMixer.d.ts
-index d150f9c27..f2bdb1f7d 100644
+index 2ce36cd99..1210ee98e 100644
 --- a/jsdoc-testing/jsdoc/src/animation/AnimationMixer.d.ts
 +++ b/jsdoc-testing/jsdoc/src/animation/AnimationMixer.d.ts
-@@ -1,24 +1,71 @@
+@@ -1,24 +1,70 @@
 +import { EventDispatcher } from '../core/EventDispatcher.js';
 +import { AnimationClip } from './AnimationClip.js';
 +import { AnimationAction } from './AnimationAction.js';
@@ -6132,20 +6132,19 @@ index d150f9c27..f2bdb1f7d 100644
 +    protected _nActiveBindings: number;
 +    protected _controlInterpolants: MixerControlInterpolant[];
 +    protected _nActiveControlInterpolants: number;
-+    protected _bindingsByRootAndName: {
-+        [rootUuid: string]: { [trackName: string]: PropertyMixer };
-+    };
-+    protected _actionsByClip: {
-+        [clipUuid: string]: {
++    protected _bindingsByRootAndName: Map<string, Map<string, PropertyMixer>>;
++    protected _actionsByClip: Map<
++        string,
++        {
 +            knownActions: AnimationAction[];
-+            actionByRoot: { [rootUuid: string]: AnimationAction };
-+        };
-+    };
++            actionByRoot: Map<string, AnimationAction>;
++        }
++    >;
 +    protected _accuIndex: number;
      /**
       * A scaling factor for the global time.
       *
-@@ -26,48 +73,13 @@ export class AnimationMixer extends EventDispatcher {
+@@ -26,48 +72,13 @@ export class AnimationMixer extends EventDispatcher {
       * possibility to pause/unpause all actions that are controlled by this
       * mixer.
       *
@@ -6159,10 +6158,10 @@ index d150f9c27..f2bdb1f7d 100644
 -    _initMemoryManager(): void;
 -    _actions: any[] | undefined;
 -    _nActiveActions: number | undefined;
--    _actionsByClip: {} | undefined;
+-    _actionsByClip: Map<any, any> | undefined;
 -    _bindings: any[] | undefined;
 -    _nActiveBindings: number | undefined;
--    _bindingsByRootAndName: {} | undefined;
+-    _bindingsByRootAndName: Map<any, any> | undefined;
 -    _controlInterpolants: any[] | undefined;
 -    _nActiveControlInterpolants: number | undefined;
 -    stats: {
@@ -6198,7 +6197,7 @@ index d150f9c27..f2bdb1f7d 100644
      /**
       * Returns an instance of {@link AnimationAction} for the passed clip.
       *
-@@ -80,7 +92,8 @@ export class AnimationMixer extends EventDispatcher {
+@@ -80,7 +91,8 @@ export class AnimationMixer extends EventDispatcher {
       * @param {(NormalAnimationBlendMode|AdditiveAnimationBlendMode)} [blendMode] - The blend mode.
       * @return {?AnimationAction} The animation action.
       */
@@ -6208,7 +6207,7 @@ index d150f9c27..f2bdb1f7d 100644
      /**
       * Returns an existing animation action for the passed clip.
       *
-@@ -88,7 +101,7 @@ export class AnimationMixer extends EventDispatcher {
+@@ -88,7 +100,7 @@ export class AnimationMixer extends EventDispatcher {
       * @param {Object3D} [optionalRoot] - An alternative root object.
       * @return {?AnimationAction} The animation action. Returns `null` if no action was found.
       */
@@ -6217,7 +6216,7 @@ index d150f9c27..f2bdb1f7d 100644
      /**
       * Deactivates all previously scheduled actions on this mixer.
       *
-@@ -120,7 +133,7 @@ export class AnimationMixer extends EventDispatcher {
+@@ -120,7 +132,7 @@ export class AnimationMixer extends EventDispatcher {
       *
       * @return {Object3D} The mixer's root object.
       */
@@ -6226,7 +6225,7 @@ index d150f9c27..f2bdb1f7d 100644
      /**
       * Deallocates all memory resources for a clip. Before using this method make
       * sure to call {@link AnimationAction#stop} for all related actions.
-@@ -136,7 +149,7 @@ export class AnimationMixer extends EventDispatcher {
+@@ -136,7 +148,7 @@ export class AnimationMixer extends EventDispatcher {
       *
       * @param {Object3D} root - The root object to uncache.
       */
@@ -6235,7 +6234,7 @@ index d150f9c27..f2bdb1f7d 100644
      /**
       * Deallocates all memory resources for an action. The action is identified by the
       * given clip and an optional root object. Before using this method make
-@@ -145,8 +158,5 @@ export class AnimationMixer extends EventDispatcher {
+@@ -145,8 +157,5 @@ export class AnimationMixer extends EventDispatcher {
       * @param {AnimationClip|string} clip - An animation clip or alternatively the name of the animation clip.
       * @param {Object3D} [optionalRoot] - An alternative root object.
       */
