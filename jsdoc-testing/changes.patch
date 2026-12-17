@@ -22401,12 +22401,13 @@ index 491e32e08..b25508365 100644
 +
 +export default SpriteNodeMaterial;
 diff --git a/jsdoc-testing/jsdoc/src/materials/nodes/VolumeNodeMaterial.d.ts b/jsdoc-testing/jsdoc/src/materials/nodes/VolumeNodeMaterial.d.ts
-index 89610d61e..291a60dbe 100644
+index cbbb081a3..ac8ba9472 100644
 --- a/jsdoc-testing/jsdoc/src/materials/nodes/VolumeNodeMaterial.d.ts
 +++ b/jsdoc-testing/jsdoc/src/materials/nodes/VolumeNodeMaterial.d.ts
-@@ -1,4 +1,38 @@
+@@ -1,4 +1,40 @@
 -export default VolumeNodeMaterial;
 +import Node from "../../nodes/core/Node.js";
++import NodeBuilder from "../../nodes/core/NodeBuilder.js";
 +import VolumetricLightingModel from "../../nodes/functions/VolumetricLightingModel.js";
 +import { MapColorPropertiesToColorRepresentations, MaterialParameters, MaterialProperties } from "../Material.js";
 +import NodeMaterial, { NodeMaterialNodeProperties } from "./NodeMaterial.js";
@@ -22428,8 +22429,9 @@ index 89610d61e..291a60dbe 100644
 +    offsetNode: Node | null;
 +    /**
 +     * Function used for scattering calculations. It receives `{ positionRay }`,
-+     * the current ray position in world space, and returns the scattering
-+     * density for that raymarching step.
++     * the current ray position in world space, and returns the density of
++     * the volume for that raymarching step. The density defines how much
++     * light is scattered and how much of what is behind is absorbed.
 +     *
 +     * @default null
 +     */
@@ -22444,7 +22446,7 @@ index 89610d61e..291a60dbe 100644
  /**
   * Volume node material. Renders a raymarched volume that is only lit by
   * point, spot and rect area lights; directional, ambient and environment
-@@ -10,8 +44,6 @@ export default VolumeNodeMaterial;
+@@ -10,8 +46,6 @@ export default VolumeNodeMaterial;
   * If {@link NodeMaterial#depthNode} is set, it is interpreted as the scene
   * depth at which the rays end, so that all steps are spent on the visible
   * part of the volume.
@@ -22453,7 +22455,7 @@ index 89610d61e..291a60dbe 100644
   */
  declare class VolumeNodeMaterial extends NodeMaterial {
      /**
-@@ -19,42 +51,18 @@ declare class VolumeNodeMaterial extends NodeMaterial {
+@@ -19,44 +53,19 @@ declare class VolumeNodeMaterial extends NodeMaterial {
       *
       * @param {Object} [parameters] - The configuration parameter.
       */
@@ -22485,8 +22487,9 @@ index 89610d61e..291a60dbe 100644
 -    offsetNode: Node<float> | null;
 -    /**
 -     * Function used for scattering calculations. It receives `{ positionRay }`,
--     * the current ray position in world space, and returns the scattering
--     * density for that raymarching step.
+-     * the current ray position in world space, and returns the density of
+-     * the volume for that raymarching step. The density defines how much
+-     * light is scattered and how much of what is behind is absorbed.
 -     *
 -     * @type {?(Function|FunctionNode)}
 -     * @default null
@@ -22495,6 +22498,8 @@ index 89610d61e..291a60dbe 100644
 -    side: number;
 +    setValues(values?: VolumeNodeMaterialParameters): void;
      setupLightingModel(): VolumetricLightingModel;
+-    setupPremultipliedAlpha(builder: any, outputNode: any): any;
++    setupPremultipliedAlpha(builder: NodeBuilder, outputNode: Node): Node;
  }
 -import NodeMaterial from './NodeMaterial.js';
 -import VolumetricLightingModel from '../../nodes/functions/VolumetricLightingModel.js';
