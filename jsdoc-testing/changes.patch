@@ -2789,7 +2789,7 @@ index c413470a4..db6b3cdf2 100644
  }
 -import { Mesh } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-index bc4361e45..66374d653 100644
+index 9be5c86f2..66374d653 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 @@ -1,3 +1,20 @@
@@ -2959,7 +2959,7 @@ index bc4361e45..66374d653 100644
      /**
       * Prepares the meshlets and geometry LODs before `Renderer.compileAsync()` projects
       * the scene. Shared geometries are processed once, including meshes outside the frustum.
-@@ -338,932 +258,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
+@@ -338,944 +258,10 @@ export class MeshletDrawingPipeline extends StandardDrawingPipeline {
       * @param {Camera} camera - The camera.
       * @return {Promise} Resolves when the meshlets are ready.
       */
@@ -3612,6 +3612,17 @@ index bc4361e45..66374d653 100644
 - * @return {Node<bool>} Whether the pixel is drawn.
 - */
 -export function createDitherMask(transition: Node<any>, coarse: Node<any>): Node<any>;
+-/**
+- * Returns the number of work items of a queue of a batch: the visible clusters of its objects within a budget of
+- * clusters per object and at least the clusters of a number of objects, or the given budget if larger.
+- *
+- * @private
+- * @param {number} objects - The capacity of the batch.
+- * @param {number} maxChunks - The clusters of the most detailed level of the geometry.
+- * @param {number} [budget=0] - The minimum number of work items, after the visible clusters exceeded the queue.
+- * @return {number} The number of work items.
+- */
+-export function getQueueCapacity(objects: number, maxChunks: number, budget?: number): number;
 -export const CULLED: 255;
 -export const LOD_MASK: 255;
 -import { StandardDrawingPipeline } from 'three/webgpu';
@@ -3766,6 +3777,7 @@ index bc4361e45..66374d653 100644
 -    cameraPosition: import("three/webgpu").UniformNode;
 -    cameraZoom: import("three/webgpu").UniformNode;
 -    viewSize: import("three/webgpu").UniformNode;
+-    farDepth: import("three/webgpu").UniformNode;
 -    lodPosition: import("three/webgpu").UniformNode;
 -    lodScale: import("three/webgpu").UniformNode;
 -    lodPerspective: import("three/webgpu").UniformNode;
@@ -3896,7 +3908,7 @@ index bc4361e45..66374d653 100644
 -import { Matrix4 } from 'three/webgpu';
 -export {};
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
-index ea359dbc3..bfc6b6e93 100644
+index a75035a35..975a9bbe3 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.d.ts
 @@ -1,3 +1,16 @@
@@ -3916,7 +3928,7 @@ index ea359dbc3..bfc6b6e93 100644
  /**
   * A meshlet drawing pipeline with a hybrid rasterizer. Like {@link MeshletDrawingPipeline}, compute shaders select the
   * level of detail and cull objects and clusters, but the visible clusters are rasterized into a visibility
-@@ -29,27 +42,8 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
+@@ -27,27 +40,8 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
       * Constructs a new visibility buffer drawing pipeline.
       *
       * @param {Object} [parameters] - The configuration parameter.
@@ -3945,7 +3957,7 @@ index ea359dbc3..bfc6b6e93 100644
      /**
       * The maximum screen-space size in pixels of triangles rasterized in software.
       * Larger triangles are drawn by the hardware rasterizer. The software rasterizer
-@@ -60,39 +54,4 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
+@@ -58,37 +52,4 @@ export class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
       * @default 8
       */
      maxRasterSize: number;
@@ -3974,13 +3986,11 @@ index ea359dbc3..bfc6b6e93 100644
 - * @augments MeshletBatch
 - */
 -declare class VisibilityBufferBatch extends MeshletBatch {
--    triangleBase: import("three/webgpu").UniformNode | undefined;
 -    maxRasterSize: import("three/webgpu").UniformNode | undefined;
--    instanceOffset: import("three/webgpu").UniformNode | undefined;
+-    hardwareCapacity: any;
 -    hwMesh: Mesh | undefined;
--    resolveCount: import("three/webgpu").UniformNode | undefined;
+-    fullscreen: import("three/webgpu").UniformNode | undefined;
 -    resolveMesh: Mesh | undefined;
--    fullscreenMesh: Mesh | undefined;
 -    update(...parameters: any[]): void;
  }
 -import { Mesh } from 'three/webgpu';

@@ -20,11 +20,9 @@ export interface VisibilityBufferDrawingPipelineParameters {
  * analytic derivatives, so custom nodes, lights, shadows and the environment work as usual and the meshes
  * depth test against other objects.
  *
- * The visibility buffer stores the triangle in 16 bits, so only the levels of detail whose triangles fit
- * into this range are used. Geometries whose most detailed level doesn't fit are drawn by the hardware
- * pipeline of {@link MeshletDrawingPipeline}. The instance is stored in 17 bits: the batches of a render list
- * beyond 131072 instances are drawn by the hardware pipeline, like alpha-tested materials ( the software rasterizer
- * doesn't evaluate the material ), double sided materials and impostors. Objects drawn as impostors don't resolve their box. The resolve only writes the color, so render calls with MRT, like the
+ * The visibility buffer stores the visible cluster and the triangle in the cluster, so the geometries and the objects
+ * of any size are drawn. Alpha-tested materials ( the software rasterizer doesn't evaluate the material ), double sided
+ * materials and impostors are drawn by the hardware pipeline of {@link MeshletDrawingPipeline}. Objects drawn as impostors don't resolve their box. The resolve only writes the color, so render calls with MRT, like the
  * velocity of TRAA, draw all clusters with the hardware pipeline. The position node of the material is evaluated
  * per corner of the triangles by the software rasterizer and by the resolve.
  * With `renderer.reversedDepthBuffer` enabled, all clusters are drawn with the hardware pipeline.
