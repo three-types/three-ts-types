@@ -1,4 +1,5 @@
 import Node from "../../nodes/core/Node.js";
+import NodeBuilder from "../../nodes/core/NodeBuilder.js";
 import VolumetricLightingModel from "../../nodes/functions/VolumetricLightingModel.js";
 import { MapColorPropertiesToColorRepresentations, MaterialParameters, MaterialProperties } from "../Material.js";
 import NodeMaterial, { NodeMaterialNodeProperties } from "./NodeMaterial.js";
@@ -20,8 +21,9 @@ export interface VolumeNodeMaterialNodeProperties extends NodeMaterialNodeProper
     offsetNode: Node | null;
     /**
      * Function used for scattering calculations. It receives `{ positionRay }`,
-     * the current ray position in world space, and returns the scattering
-     * density for that raymarching step.
+     * the current ray position in world space, and returns the density of
+     * the volume for that raymarching step. The density defines how much
+     * light is scattered and how much of what is behind is absorbed.
      *
      * @default null
      */
@@ -60,6 +62,7 @@ declare class VolumeNodeMaterial extends NodeMaterial {
     readonly isVolumeNodeMaterial: boolean;
     setValues(values?: VolumeNodeMaterialParameters): void;
     setupLightingModel(): VolumetricLightingModel;
+    setupPremultipliedAlpha(builder: NodeBuilder, outputNode: Node): Node;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
