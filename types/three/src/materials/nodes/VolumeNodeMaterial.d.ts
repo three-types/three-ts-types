@@ -39,7 +39,8 @@ export interface VolumeNodeMaterialParameters
  * lighting are ignored.
  *
  * If {@link NodeMaterial#depthNode} is set, it is interpreted as the scene
- * depth used to occlude the rays.
+ * depth at which the rays end, so that all steps are spent on the visible
+ * part of the volume.
  */
 declare class VolumeNodeMaterial extends NodeMaterial {
     /**
