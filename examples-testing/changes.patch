@@ -16583,10 +16583,10 @@ index b96ba5f42..676326fed 100644
  const colorFolder = gui.addFolder('HDR');
  colorFolder.add(params.intensity, 'value', 0, 10, 0.1).name('Intensity');
 diff --git a/examples-testing/examples/webgpu_impostors.ts b/examples-testing/examples/webgpu_impostors.ts
-index b7c2f2ae6..2d0afa987 100644
+index cbcb76773..b6b970c13 100644
 --- a/examples-testing/examples/webgpu_impostors.ts
 +++ b/examples-testing/examples/webgpu_impostors.ts
-@@ -32,10 +32,15 @@ const QUALITY = {
+@@ -52,10 +52,15 @@ const transitionTint = select(lodTransition.lessThan(1), transitionColor, 0);
  const COUNT = 25; // statues per side
  const SPACING = 6;
  
@@ -16605,7 +16605,7 @@ index b7c2f2ae6..2d0afa987 100644
  
  init();
  
-@@ -90,7 +95,7 @@ async function init() {
+@@ -110,7 +115,7 @@ async function init() {
      geometry.computeVertexNormals();
      geometry.computeBoundingBox();
  
@@ -16614,7 +16614,7 @@ index b7c2f2ae6..2d0afa987 100644
      const size = box.getSize(new THREE.Vector3());
  
      geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
-@@ -129,7 +134,7 @@ async function init() {
+@@ -154,22 +159,23 @@ async function init() {
  function createImpostor() {
      if (atlas !== undefined) atlas.dispose();
  
@@ -16623,8 +16623,20 @@ index b7c2f2ae6..2d0afa987 100644
  
      atlas = new ImpostorAtlas(statue);
      atlas.azimuths = quality.azimuths;
-@@ -137,7 +142,7 @@ function createImpostor() {
+     atlas.elevations = quality.elevations;
      atlas.tileWidth = quality.tileWidth;
+-    atlas.impostorBlendNode = BLEND[parameters.blend];
++    atlas.impostorBlendNode = BLEND[parameters.blend as keyof typeof BLEND];
+ 
+     // the masks of the statue and of its impostor are complementary in the transitions, in the shadows too
+ 
+-    const albedo = atlas.material.colorNode; // the alpha is the coverage of the view
+-    atlas.material.colorNode = vec4(mix(albedo.rgb, color(0x4070d8), transitionTint), albedo.a);
+-    atlas.material.maskNode = lodDither();
++    const material = atlas.material as THREE.MeshStandardNodeMaterial;
++    const albedo = material.colorNode as THREE.Node<'vec4'>; // the alpha is the coverage of the view
++    material.colorNode = vec4(mix(albedo.rgb, color(0x4070d8), transitionTint), albedo.a);
++    material.maskNode = lodDither();
  
      for (const lod of lods) {
 -        if (lod.levels.length > 1) lod.remove(lod.levels.pop().object);
@@ -16632,7 +16644,7 @@ index b7c2f2ae6..2d0afa987 100644
  
          const impostor = new Impostor(atlas);
          impostor.castShadow = impostor.receiveShadow = true;
-@@ -158,7 +163,7 @@ function updateMode() {
+@@ -190,7 +196,7 @@ function updateMode() {
  }
  
  function createGUI() {

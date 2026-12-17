@@ -2700,7 +2700,7 @@ index c413470a4..db6b3cdf2 100644
  }
 -import { Mesh } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
-index 9be5c86f2..66374d653 100644
+index 4fa3d5b28..66374d653 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 @@ -1,3 +1,20 @@
@@ -3514,8 +3514,8 @@ index 9be5c86f2..66374d653 100644
 - */
 -export function createOcclusion(width: number, height: number, reversedDepth?: boolean): Object;
 -/**
-- * Returns the screen-door dither mask of a crossfade: the coverage of the coarser representation is stored in the
-- * transition bits, the finer one draws the complementary pixels. A coverage of zero draws all pixels.
+- * Returns the screen-door dither mask of a crossfade, `lodDither()` of its crossfade state: the coarser
+- * representation and the finer one draw complementary pixels.
 - *
 - * @private
 - * @param {Node<uint>} transition - The packed transition of the work item.
@@ -5139,6 +5139,42 @@ index 93e174587..028411abc 100644
 +    seed: number,
 +    step?: number,
 +): Node<'float'>;
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/ImpostorUtils.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/ImpostorUtils.d.ts
+index d0b0b991f..de1399511 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/ImpostorUtils.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/ImpostorUtils.d.ts
+@@ -1,7 +1,16 @@
++import { Node } from "three/webgpu";
++import { ImpostorAtlas } from "../../utils/ImpostorAtlas.js";
++
+ /**
+  * @module ImpostorUtils
+  * @three_import import { impostorBlendDither, impostorBlendLinear } from 'three/addons/tsl/utils/ImpostorUtils.js';
+  */
++export interface ImpostorBlendInputs {
++    atlas: ImpostorAtlas;
++    name: string;
++    row: Node<"float">;
++    blend: Node<"float">;
++}
+ /**
+  * Blends the views of an impostor with a dither: one of the two nearest elevation rows is picked per pixel, and its
+  * two views nearest to the azimuth of the camera are blended, weighted by their coverage. It samples half the views
+@@ -16,7 +25,7 @@
+  * @param {Node<float>} inputs.blend - The blend of the two views nearest to the azimuth of the camera.
+  * @return {Node<vec4>} The value of the output.
+  */
+-export const impostorBlendDither: () => void;
++export const impostorBlendDither: (inputs: ImpostorBlendInputs) => Node<"vec4">;
+ /**
+  * Blends the views of an impostor linearly: the views of the two nearest elevation rows and of the two nearest
+  * azimuths, weighted by their coverage. The default of {@link ImpostorAtlas#impostorBlendNode}.
+@@ -30,4 +39,4 @@ export const impostorBlendDither: () => void;
+  * @param {Node<float>} inputs.blend - The blend of the two views nearest to the azimuth of the camera.
+  * @return {Node<vec4>} The value of the output.
+  */
+-export const impostorBlendLinear: () => void;
++export const impostorBlendLinear: (inputs: ImpostorBlendInputs) => Node<"vec4">;
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/RNoise.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/RNoise.d.ts
 index c367b0926..f08399a6b 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/tsl/utils/RNoise.d.ts
@@ -5372,16 +5408,17 @@ index 1eec5abd7..21ea89332 100644
 -import { NodeMaterial } from 'three/webgpu';
 -import { RenderTarget } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts b/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
-index 1502d8c62..beb7c26d1 100644
+index 1fb5193fd..6c6c152cb 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/utils/ImpostorAtlas.d.ts
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +import { Material, Node, Object3D, Sphere, Texture, Vector2, Vector3, WebGPURenderer } from "three/webgpu";
++import { ImpostorBlendInputs } from "../tsl/utils/ImpostorUtils.js";
 +
  /**
   * The views of an object baked into atlases, drawn by impostors: `azimuths` views around the y axis of the object for
   * each elevation, one column per azimuth and one row per elevation. Each atlas is one output of the bake, written in one
-@@ -49,7 +51,7 @@ export class ImpostorAtlas {
+@@ -50,7 +53,7 @@ export class ImpostorAtlas {
       * @readonly
       * @default true
       */
@@ -5390,7 +5427,16 @@ index 1502d8c62..beb7c26d1 100644
      /**
       * The object baked into the views.
       *
-@@ -97,9 +99,7 @@ export class ImpostorAtlas {
+@@ -88,7 +91,7 @@ export class ImpostorAtlas {
+      * @type {Function}
+      * @default impostorBlendLinear
+      */
+-    impostorBlendNode: Function;
++    impostorBlendNode: (inputs: ImpostorBlendInputs) => Node<"vec4">;
+     /**
+      * The width of a view in texels, the height follows the aspect of the object.
+      *
+@@ -108,9 +111,7 @@ export class ImpostorAtlas {
       *
       * @type {Object<string, Node<vec4>>}
       */
@@ -5401,7 +5447,7 @@ index 1502d8c62..beb7c26d1 100644
      /**
       * Whether the views are baked again before the atlas is drawn next, by the {@link Impostor} meshes and the meshlet
       * drawing pipelines drawing it. Set it after a change of the object or of the options of the bake, reset by
-@@ -122,9 +122,7 @@ export class ImpostorAtlas {
+@@ -133,9 +134,7 @@ export class ImpostorAtlas {
       * @type {?Object<string, Texture>}
       * @readonly
       */
@@ -5412,7 +5458,7 @@ index 1502d8c62..beb7c26d1 100644
      /**
       * The center of the views in the space of the object. Updated by {@link ImpostorAtlas#bake}.
       *
-@@ -182,36 +180,6 @@ export class ImpostorAtlas {
+@@ -193,36 +192,6 @@ export class ImpostorAtlas {
       * @default 0.5
       */
      alphaTest: number;
@@ -5449,7 +5495,7 @@ index 1502d8c62..beb7c26d1 100644
      /**
       * The material of the impostor, a standard material showing the baked albedo and normals by default, alpha-tested
       * with alpha to coverage. Custom materials read the atlases with {@link ImpostorAtlas#sample}, before or after the
-@@ -219,28 +187,7 @@ export class ImpostorAtlas {
+@@ -230,28 +199,7 @@ export class ImpostorAtlas {
       *
       * @type {Material}
       */
@@ -5477,13 +5523,32 @@ index 1502d8c62..beb7c26d1 100644
 -    private _getRowAnchors;
 +    material: Material;
      /**
-      * Returns the value of an output of the bake for the current fragment of the impostor: the two views nearest to
-      * the azimuth of the camera are blended, weighted by their coverage, the elevation row is dithered per pixel.
-@@ -249,22 +196,7 @@ export class ImpostorAtlas {
+      * Returns the value of an output of the bake for the current fragment of the impostor: the views nearest to the
+      * camera, blended by {@link ImpostorAtlas#impostorBlendNode}. The `albedo` output returns the blended coverage in its
+@@ -260,7 +208,7 @@ export class ImpostorAtlas {
       * @param {string} [name='albedo'] - The name of the output.
       * @return {Node<vec4>} The value.
       */
 -    sample(name?: string): Node<any>;
++    sample(name?: string): Node<"vec4">;
+     /**
+      * Returns the two views of a row nearest to the azimuth of the camera, for the current fragment of the impostor:
+      * the values of an output and the coverage of the views. They are blended by the blend functions, see
+@@ -270,27 +218,12 @@ export class ImpostorAtlas {
+      * @param {Node<float>} row - The row of views.
+      * @return {{valueA: Node<vec4>, valueB: Node<vec4>, alphaA: Node<float>, alphaB: Node<float>}} The two views.
+      */
+-    sampleRow(name: string, row: Node<any>): {
+-        valueA: Node<any>;
+-        valueB: Node<any>;
+-        alphaA: Node<any>;
+-        alphaB: Node<any>;
++    sampleRow(name: string, row: Node<"float">): {
++        valueA: Node<"vec4">;
++        valueB: Node<"vec4">;
++        alphaA: Node<"float">;
++        alphaB: Node<"float">;
+     };
 -    /**
 -     * Returns the texture node of an atlas, which follows the bakes.
 -     *
@@ -5499,11 +5564,10 @@ index 1502d8c62..beb7c26d1 100644
 -     * @return {MeshStandardNodeMaterial} The material.
 -     */
 -    private _createMaterial;
-+    sample(name?: string): Node<"vec4">;
      /**
       * Bakes the views of the object and resets {@link ImpostorAtlas#needsUpdate}. It can be baked again, after a change
       * of the object or of the options: the atlases are replaced, the materials sampling them follow.
-@@ -272,13 +204,9 @@ export class ImpostorAtlas {
+@@ -298,13 +231,9 @@ export class ImpostorAtlas {
       * @param {WebGPURenderer} renderer - The renderer.
       * @return {ImpostorAtlas} A reference to this atlas.
       */
