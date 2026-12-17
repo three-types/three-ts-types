@@ -1,4 +1,5 @@
 import { Material, Node, Object3D, Sphere, Texture, Vector2, Vector3, WebGPURenderer } from "three/webgpu";
+import { ImpostorBlendInputs } from "../tsl/utils/ImpostorUtils.js";
 
 /**
  * The views of an object baked into atlases, drawn by impostors: `azimuths` views around the y axis of the object for
@@ -16,12 +17,13 @@ import { Material, Node, Object3D, Sphere, Texture, Vector2, Vector3, WebGPURend
  * The atlas is shared: by the {@link Impostor} meshes drawing it, alone or as levels of LOD objects, and by the meshlet
  * drawing pipelines, which draw it in place of meshes once they are small on the screen, see
  * `MeshletDrawingPipeline.setImpostor()`. It is baked before it is drawn while {@link ImpostorAtlas#needsUpdate} is
- * set, the first time and after a change of the object, or by {@link ImpostorAtlas#bake}. Its material reads the views with {@link ImpostorAtlas#sample}, which blends the two nearest
- * azimuths and dithers between the two nearest elevations, on a card that turns about the y axis of the object toward
+ * set, the first time and after a change of the object, or by {@link ImpostorAtlas#bake}. Its material reads the views with {@link ImpostorAtlas#sample}, which blends the views
+ * nearest to the camera with {@link ImpostorAtlas#impostorBlendNode}, on a card that turns about the y axis of the object toward
  * the camera and tilts with the elevation of the view.
  *
  * The layout of the views ( {@link ImpostorAtlas#azimuths}, {@link ImpostorAtlas#elevations},
- * {@link ImpostorAtlas#maxElevation} ) is set before the atlas is used, the other options before a bake.
+ * {@link ImpostorAtlas#maxElevation} ) and {@link ImpostorAtlas#impostorBlendNode} are set before the atlas is used, the
+ * other options before a bake.
  *
  * ```js
  * const atlas = new ImpostorAtlas( tree );
@@ -80,6 +82,16 @@ export class ImpostorAtlas {
      * @default 0.8
      */
     maxElevation: number;
+    /**
+     * The TSL function that blends the views nearest to the camera into the value of an output, see
+     * {@link ImpostorAtlas#sample}: `impostorBlendLinear()` or `impostorBlendDither()` of
+     * {@link module:ImpostorUtils}, or a custom function with their inputs, which reads the views with
+     * {@link ImpostorAtlas#sampleRow}. Set before the impostor is used.
+     *
+     * @type {Function}
+     * @default impostorBlendLinear
+     */
+    impostorBlendNode: (inputs: ImpostorBlendInputs) => Node<"vec4">;
     /**
      * The width of a view in texels, the height follows the aspect of the object.
      *
@@ -189,14 +201,29 @@ export class ImpostorAtlas {
      */
     material: Material;
     /**
-     * Returns the value of an output of the bake for the current fragment of the impostor: the two views nearest to
-     * the azimuth of the camera are blended, weighted by their coverage, the elevation row is dithered per pixel.
-     * The `albedo` output returns the blended coverage in its alpha. Only valid in the materials of impostors.
+     * Returns the value of an output of the bake for the current fragment of the impostor: the views nearest to the
+     * camera, blended by {@link ImpostorAtlas#impostorBlendNode}. The `albedo` output returns the blended coverage in its
+     * alpha. Only valid in the materials of impostors.
      *
      * @param {string} [name='albedo'] - The name of the output.
      * @return {Node<vec4>} The value.
      */
     sample(name?: string): Node<"vec4">;
+    /**
+     * Returns the two views of a row nearest to the azimuth of the camera, for the current fragment of the impostor:
+     * the values of an output and the coverage of the views. They are blended by the blend functions, see
+     * {@link ImpostorAtlas#impostorBlendNode}. Only valid in the materials of impostors.
+     *
+     * @param {string} name - The name of the output.
+     * @param {Node<float>} row - The row of views.
+     * @return {{valueA: Node<vec4>, valueB: Node<vec4>, alphaA: Node<float>, alphaB: Node<float>}} The two views.
+     */
+    sampleRow(name: string, row: Node<"float">): {
+        valueA: Node<"vec4">;
+        valueB: Node<"vec4">;
+        alphaA: Node<"float">;
+        alphaB: Node<"float">;
+    };
     /**
      * Bakes the views of the object and resets {@link ImpostorAtlas#needsUpdate}. It can be baked again, after a change
      * of the object or of the options: the atlases are replaced, the materials sampling them follow.
