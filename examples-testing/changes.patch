@@ -26559,7 +26559,7 @@ index 1d46c3543..5f4fdfa36 100644
      gui.add(opacity, 'value', 0, 1, 0.01).name('opacity');
      gui.add(range, 'value', 0, 1, 0.01).name('range');
 diff --git a/examples-testing/examples/webgpu_volume_lighting.ts b/examples-testing/examples/webgpu_volume_lighting.ts
-index 38099c6a5..c9e0380fc 100644
+index b64e7f3cd..70ff00c85 100644
 --- a/examples-testing/examples/webgpu_volume_lighting.ts
 +++ b/examples-testing/examples/webgpu_volume_lighting.ts
 @@ -10,9 +10,9 @@ import { TeapotGeometry } from 'three/addons/geometries/TeapotGeometry.js';
@@ -26590,7 +26590,16 @@ index 38099c6a5..c9e0380fc 100644
              texture3D(noiseTexture3D, positionRay.add(timeScaled.mul(timeScale)).mul(scale).mod(1), 0).r.add(0.5);
  
          let density = sampleGrain(0.1);
-@@ -198,7 +198,7 @@ function init() {
+@@ -187,7 +187,7 @@ function init() {
+ 
+     const blurredVolumetricPass = gaussianBlur(volumetricPass, denoiseStrength);
+ 
+-    const compose = volumetricNode => {
++    const compose = (volumetricNode: THREE.Node<'vec4'>) => {
+         const volumetric = volumetricNode.mul(volumetricLightingIntensity);
+ 
+         // The alpha of the volume is how much of the scene it hides
+@@ -204,7 +204,7 @@ function init() {
          denoise: true,
      };
  
@@ -26600,7 +26609,7 @@ index 38099c6a5..c9e0380fc 100644
      const rayMarching = gui.addFolder('Ray Marching');
      rayMarching.add(params, 'resolution', 0.1, 1).onChange(resolution => {
 diff --git a/examples-testing/examples/webgpu_volume_lighting_rectarea.ts b/examples-testing/examples/webgpu_volume_lighting_rectarea.ts
-index d70dae2eb..a89cb1ba4 100644
+index a591347fb..4c82ec1a5 100644
 --- a/examples-testing/examples/webgpu_volume_lighting_rectarea.ts
 +++ b/examples-testing/examples/webgpu_volume_lighting_rectarea.ts
 @@ -10,11 +10,11 @@ import { Inspector } from 'three/addons/inspector/Inspector.js';
@@ -26644,7 +26653,16 @@ index d70dae2eb..a89cb1ba4 100644
          const geometry = new THREE.PlaneGeometry(4, 10);
          const frontMaterial = new THREE.MeshBasicMaterial({ color: rectLight.color, side: THREE.BackSide });
          const backMaterial = new THREE.MeshStandardMaterial({ color: 0x111111 });
-@@ -212,7 +212,7 @@ function init() {
+@@ -201,7 +201,7 @@ function init() {
+ 
+     const blurredVolumetricPass = gaussianBlur(volumetricPass, denoiseStrength);
+ 
+-    const compose = volumetricNode => {
++    const compose = (volumetricNode: THREE.Node<'vec4'>) => {
+         const volumetric = volumetricNode.mul(volumetricLightingIntensity);
+ 
+         // The alpha of the volume is how much of the scene it hides
+@@ -218,7 +218,7 @@ function init() {
          denoise: true,
      };
  
@@ -26654,7 +26672,7 @@ index d70dae2eb..a89cb1ba4 100644
      const rayMarching = gui.addFolder('Ray Marching');
      rayMarching.add(params, 'resolution', 0.1, 1).onChange(resolution => {
 diff --git a/examples-testing/examples/webgpu_volume_lighting_traa.ts b/examples-testing/examples/webgpu_volume_lighting_traa.ts
-index fbdac8f5d..7f02e0a5d 100644
+index 97234b03a..d165c41cc 100644
 --- a/examples-testing/examples/webgpu_volume_lighting_traa.ts
 +++ b/examples-testing/examples/webgpu_volume_lighting_traa.ts
 @@ -28,11 +28,16 @@ import { haltonSequence } from 'three/addons/math/Halton.js';
@@ -26679,7 +26697,7 @@ index fbdac8f5d..7f02e0a5d 100644
  
  init();
  
-@@ -115,10 +120,10 @@ function init() {
+@@ -114,10 +119,10 @@ function init() {
      volumetricMaterial.offsetNode = fract(
          interleavedGradientNoise(screenCoordinate.add(temporalJitter2D.mul(100))).add(temporalOffset),
      );
@@ -26692,7 +26710,7 @@ index fbdac8f5d..7f02e0a5d 100644
              texture3D(noiseTexture3D, positionRay.add(timeScaled.mul(timeScale)).mul(scale).mod(1), 0).r.add(0.5);
  
          let density = sampleGrain(0.1);
-@@ -219,7 +224,7 @@ function init() {
+@@ -218,7 +223,7 @@ function init() {
          animated: true,
      };
  
