@@ -26559,7 +26559,7 @@ index 1d46c3543..5f4fdfa36 100644
      gui.add(opacity, 'value', 0, 1, 0.01).name('opacity');
      gui.add(range, 'value', 0, 1, 0.01).name('range');
 diff --git a/examples-testing/examples/webgpu_volume_lighting.ts b/examples-testing/examples/webgpu_volume_lighting.ts
-index b64e7f3cd..70ff00c85 100644
+index 2dbd3c169..773eafa7c 100644
 --- a/examples-testing/examples/webgpu_volume_lighting.ts
 +++ b/examples-testing/examples/webgpu_volume_lighting.ts
 @@ -10,9 +10,9 @@ import { TeapotGeometry } from 'three/addons/geometries/TeapotGeometry.js';
@@ -26575,10 +26575,10 @@ index b64e7f3cd..70ff00c85 100644
  
  init();
  
-@@ -86,12 +86,12 @@ function init() {
-     const volumetricMaterial = new THREE.VolumeNodeMaterial();
+@@ -88,12 +88,12 @@ function init() {
      volumetricMaterial.steps = 12;
      volumetricMaterial.offsetNode = bayer16(screenCoordinate); // Add dithering to reduce banding
+     volumetricMaterial.scatteringAnisotropyNode = scatteringAnisotropy;
 -    volumetricMaterial.scatteringNode = Fn(({ positionRay }) => {
 +    volumetricMaterial.scatteringNode = Fn(({ positionRay }: { positionRay: THREE.Node<'vec3'> }) => {
          // Return the amount of fog based on the noise texture
@@ -26590,7 +26590,7 @@ index b64e7f3cd..70ff00c85 100644
              texture3D(noiseTexture3D, positionRay.add(timeScaled.mul(timeScale)).mul(scale).mod(1), 0).r.add(0.5);
  
          let density = sampleGrain(0.1);
-@@ -187,7 +187,7 @@ function init() {
+@@ -189,7 +189,7 @@ function init() {
  
      const blurredVolumetricPass = gaussianBlur(volumetricPass, denoiseStrength);
  
@@ -26599,7 +26599,7 @@ index b64e7f3cd..70ff00c85 100644
          const volumetric = volumetricNode.mul(volumetricLightingIntensity);
  
          // The alpha of the volume is how much of the scene it hides
-@@ -204,7 +204,7 @@ function init() {
+@@ -206,7 +206,7 @@ function init() {
          denoise: true,
      };
  
