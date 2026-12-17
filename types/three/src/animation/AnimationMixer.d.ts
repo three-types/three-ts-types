@@ -58,15 +58,14 @@ export class AnimationMixer<TEventMap extends AnimationMixerEventMap = Animation
     protected _nActiveBindings: number;
     protected _controlInterpolants: MixerControlInterpolant[];
     protected _nActiveControlInterpolants: number;
-    protected _bindingsByRootAndName: {
-        [rootUuid: string]: { [trackName: string]: PropertyMixer };
-    };
-    protected _actionsByClip: {
-        [clipUuid: string]: {
+    protected _bindingsByRootAndName: Map<string, Map<string, PropertyMixer>>;
+    protected _actionsByClip: Map<
+        string,
+        {
             knownActions: AnimationAction[];
-            actionByRoot: { [rootUuid: string]: AnimationAction };
-        };
-    };
+            actionByRoot: Map<string, AnimationAction>;
+        }
+    >;
     protected _accuIndex: number;
     /**
      * A scaling factor for the global time.
