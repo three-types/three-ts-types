@@ -28,6 +28,15 @@ export interface VolumeNodeMaterialNodeProperties extends NodeMaterialNodeProper
      * @default null
      */
     scatteringNode: (params: { positionRay: Node<"vec3"> }) => Node | null;
+    /**
+     * Defines how much light is scattered forward or backward, in the range
+     * `[-1,1]`. The volume looks brighter when looking towards a light with
+     * positive values, and away from it with negative values. By default, light
+     * is scattered equally in all directions. Ignored by rect area lights.
+     *
+     * @default null
+     */
+    scatteringAnisotropyNode: Node | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
