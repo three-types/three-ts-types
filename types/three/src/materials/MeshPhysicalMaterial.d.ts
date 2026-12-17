@@ -94,7 +94,6 @@ export interface MeshPhysicalMaterialProperties extends MeshStandardMaterialProp
      * This models the reflectivity of non-metallic materials. It has no effect
      * when `metalness` is `1.0`
      *
-     * @name MeshPhysicalMaterial#reflectivity
      * @default 0.5
      */
     get reflectivity(): number;
