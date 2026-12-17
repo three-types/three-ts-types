@@ -1,7 +1,7 @@
 import { Renderer } from "three/webgpu";
 
 /**
- * A loading screen for the startup of an app. When shown, it lists the files loaded by the default
+ * A loading screen for the startup of an app. When shown, it follows the files loaded by the default
  * loading manager and the GPU resources created by the renderer until its first frame. Then it fades
  * out and removes itself.
  *
