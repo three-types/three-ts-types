@@ -36,7 +36,6 @@ const exceptionList = [
     'webgl_materials_channels',
     'webgl_materials_matcap',
     'webgl_materials_normalmap',
-    'webgl_materials_subsurface_scattering',
     'webgl_modifier_curve',
     'webgl_modifier_curve_instanced',
     'webgl_modifier_subdivision',
