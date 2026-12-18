@@ -168,12 +168,9 @@ export * from "./objects/GroundedSkybox.js";
 export * from "./objects/Lensflare.js";
 export * from "./objects/MarchingCubes.js";
 export * from "./objects/Reflector.js";
-export * from "./objects/Refractor.js";
 export * from "./objects/ShadowMesh.js";
 export * from "./objects/Sky.js";
 export * from "./objects/Water.js";
-export { Water as Water2 } from "./objects/Water2.js";
-export type { WaterOptions as Water2Options } from "./objects/Water2.js";
 
 export * from "./physics/AmmoPhysics.js";
 export * from "./physics/JoltPhysics.js";
@@ -263,7 +260,6 @@ export * from "./shaders/VerticalBlurShader.js";
 export * from "./shaders/VerticalTiltShiftShader.js";
 export * from "./shaders/VignetteShader.js";
 export * from "./shaders/VolumeShader.js";
-export * from "./shaders/WaterRefractionShader.js";
 
 export * from "./textures/FlakesTexture.js";
 
