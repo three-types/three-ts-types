@@ -29,6 +29,15 @@ export interface VolumeNodeMaterialNodeProperties extends NodeMaterialNodeProper
      */
     scatteringNode: (params: { positionRay: Node<"vec3"> }) => Node | null;
     /**
+     * Function used for emissive calculations. It receives `{ positionRay }`,
+     * the current ray position in world space, and returns the light emitted
+     * by the volume for that raymarching step, regardless of the lights in
+     * the scene.
+     *
+     * @default null
+     */
+    scatteringEmissiveNode: ((params: { positionRay: Node<"vec3"> }) => Node) | null;
+    /**
      * Defines how much light is scattered forward or backward, in the range
      * `[-1,1]`. The volume looks brighter when looking towards a light with
      * positive values, and away from it with negative values. By default, light
