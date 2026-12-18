@@ -26,7 +26,10 @@ declare class LightingModel {
     direct(lightData: LightingModelDirectInput, builder: NodeBuilder): void;
     directRectArea(lightData: LightingModelDirectRectAreaInput, builder: NodeBuilder): void;
     indirect(builder: NodeBuilder): void;
-    indirectRadiance(irradianceAt: (direction: Node<"vec3">) => Node<"vec3">, builder: NodeBuilder): void;
+    indirectRadiance(
+        radianceAt: (direction: Node<"vec3">, roughness: Node<"float">) => Node<"vec3">,
+        builder: NodeBuilder,
+    ): void;
     indirectDiffuse(builder: NodeBuilder): void;
     indirectSpecular(builder: NodeBuilder): void;
     ambientOcclusion(builder: NodeBuilder): void;
