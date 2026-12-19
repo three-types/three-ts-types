@@ -22,6 +22,7 @@ export interface LightProbeGridVoxelBakerBox {
     h: number;
     d: number;
     color: Color;
+    emissive?: Color | null | undefined;
 }
 
 export interface LightProbeGridVoxelBakerStats {
@@ -41,21 +42,21 @@ export interface LightProbeGridVoxelBakerStats {
  * result directly into the target `LightProbeGrid`'s 3D SH atlas with zero CPU readback.
  *
  * Currently supports a single `DirectionalLight` or `SunLight`, sky illumination from a
- * `SkyMesh` or the scene's background, and diffuse surfaces using `material.color`,
- * `material.map`, `alphaTest`, `opacity`, and scalar `metalness`.
+ * `SkyMesh` or the scene's background, emissive surfaces (`emissive`, `emissiveIntensity`,
+ * `emissiveMap`, and unlit `MeshBasicMaterial` / `MeshBasicNodeMaterial`), and diffuse surfaces
+ * using `material.color`, `material.map`, `alphaTest`, `opacity`, and scalar `metalness`.
  *
  * Current limitations (use {@link LightProbeGrid#bake} when these are needed):
  * - No support for `PointLight`, `SpotLight`, `RectAreaLight`, `HemisphereLight`, or multiple directional lights.
- * - No emissive material support (`emissive`, `emissiveMap`, `emissiveNode`).
- * - Procedural TSL `colorNode` shaders and `metalnessMap` are not evaluated by `voxelizeScene()`.
+ * - Procedural TSL `colorNode` and `emissiveNode` shaders and `metalnessMap` are not evaluated by `voxelizeScene()`.
  * - `voxelizeScene()` ignores vertex colors, instance colors and `geometry.drawRange`, voxelizes
  * skinned and morphed meshes in their rest pose, and does not support `BatchedMesh`.
  * - A voxel that a triangle passes through is solid, so geometry thinner than a voxel (window
  * tracery, railings, foliage) blocks light as a wall of voxels would. Leave it out with the
  * `exclude` option of `voxelizeScene()` where that matters.
  *
- * The sky capture, the rays' radiance and the SH coefficients are kept in half floats, so
- * values beyond 65504 cannot be stored.
+ * The sky capture, emissive voxels, the rays' radiance and the SH coefficients are kept in
+ * half floats, so values beyond 65504 cannot be stored.
  *
  * @three_import import { LightProbeGridVoxelBaker } from 'three/addons/lighting/LightProbeGridVoxelBaker.js';
  */
@@ -174,7 +175,7 @@ export class LightProbeGridVoxelBaker {
     updateBounds(): void;
     /**
      * Voxelizes all visible meshes under `root` on the CPU via triangle rasterization,
-     * sampling per-triangle material colors and diffuse maps into the RGBA8 3D voxel texture.
+     * sampling per-triangle material colors, emissive colors and maps into the 3D voxel textures.
      *
      * Every visible mesh under `root` becomes solid, helpers included, so pass the
      * geometry's own subtree or list the others in `exclude`.
@@ -186,9 +187,9 @@ export class LightProbeGridVoxelBaker {
      */
     voxelizeScene(root: Object3D, options?: LightProbeGridVoxelBakerVoxelizeSceneOptions): void;
     /**
-     * Fast-path CPU voxelizer for axis-aligned box arrays `{ x, y, z, w, h, d, color }`.
+     * Fast-path CPU voxelizer for axis-aligned box arrays `{ x, y, z, w, h, d, color, emissive }`.
      *
-     * @param {Array<Object>} boxes - Boxes with center `(x, y, z)`, extents `(w, h, d)`, and linear `Color` `color`.
+     * @param {Array<Object>} boxes - Boxes with center `(x, y, z)`, extents `(w, h, d)`, linear `Color` `color`, and optional linear `Color` `emissive`.
      */
     voxelizeBoxes(boxes: LightProbeGridVoxelBakerBox[]): void;
     /**

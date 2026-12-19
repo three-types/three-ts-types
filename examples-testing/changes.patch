@@ -14366,6 +14366,68 @@ index 8da503971..914a63b46 100644
  
          status.textContent = `Baking: ${bakedRays} / ${rays} rays per texel`;
      } else {
+diff --git a/examples-testing/examples/webgpu_baking_lightprobes.ts b/examples-testing/examples/webgpu_baking_lightprobes.ts
+index a4a6cd043..eb9a788d7 100644
+--- a/examples-testing/examples/webgpu_baking_lightprobes.ts
++++ b/examples-testing/examples/webgpu_baking_lightprobes.ts
+@@ -4,12 +4,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+ import { LightProbeGrid } from 'three/addons/lighting/LightProbeGrid.js';
+ import { LightProbeGridVoxelBaker } from 'three/addons/lighting/LightProbeGridVoxelBaker.js';
+ 
+-let camera, scene, renderer, torusKnot, probeBaker;
++let camera: THREE.PerspectiveCamera,
++    scene: THREE.Scene,
++    renderer: THREE.WebGPURenderer,
++    torusKnot: THREE.Mesh,
++    probeBaker: LightProbeGridVoxelBaker;
+ 
+ // tube, tubularSegments, radialSegments, p, q ( thin enough for light to get between the strands )
+ // the sign of q picks the twist that splits most quads along their short diagonal, which shades smoother
+ 
+-const knots = [
++const knots: [number, number, number, number, number][] = [
+     [0.3, 128, 32, 1, -3],
+     [0.26, 180, 28, 2, -3],
+     [0.2, 224, 20, 2, -5],
+@@ -18,9 +22,9 @@ const knots = [
+     [0.18, 256, 20, 3, -4],
+ ];
+ 
+-const materials = [];
++const materials: (THREE.MeshBasicMaterial | THREE.MeshLambertMaterial)[] = [];
+ 
+-const progressBar = document.getElementById('progressBar');
++const progressBar = document.getElementById('progressBar') as HTMLProgressElement;
+ 
+ init();
+ 
+@@ -78,7 +82,7 @@ async function init() {
+     controls.minDistance = 1;
+     controls.maxDistance = 10;
+ 
+-    document.getElementById('resetButton').addEventListener('click', reset);
++    document.getElementById('resetButton')!.addEventListener('click', reset);
+ 
+     window.addEventListener('resize', onWindowResize);
+ 
+@@ -86,14 +90,15 @@ async function init() {
+ }
+ 
+ function reset() {
+-    const knot = knots.shift();
++    const knot = knots.shift()!;
+     knots.push(knot);
+ 
+     torusKnot.geometry.dispose();
+     torusKnot.geometry = new THREE.TorusKnotGeometry(0.75, ...knot);
+ 
+     for (const material of materials) {
+-        if (material.isMeshLambertMaterial) material.color.setHex(Math.random() * 0xffffff);
++        if ((material as THREE.MeshLambertMaterial).isMeshLambertMaterial)
++            material.color.setHex(Math.random() * 0xffffff);
+         else material.color.setScalar(3);
+     }
+ 
 diff --git a/examples-testing/examples/webgpu_camera.ts b/examples-testing/examples/webgpu_camera.ts
 index 24db9af52..733ece72b 100644
 --- a/examples-testing/examples/webgpu_camera.ts
