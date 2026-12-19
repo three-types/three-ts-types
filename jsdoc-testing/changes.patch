@@ -11355,7 +11355,7 @@ index 26077e10c..8f98328eb 100644
 +    };
  }
 diff --git a/jsdoc-testing/jsdoc/src/extras/PMREMGenerator.d.ts b/jsdoc-testing/jsdoc/src/extras/PMREMGenerator.d.ts
-index b63d4e581..2ac3763a6 100644
+index d693ad84c..2ac3763a6 100644
 --- a/jsdoc-testing/jsdoc/src/extras/PMREMGenerator.d.ts
 +++ b/jsdoc-testing/jsdoc/src/extras/PMREMGenerator.d.ts
 @@ -1,3 +1,15 @@
@@ -11374,464 +11374,21 @@ index b63d4e581..2ac3763a6 100644
  /**
   * Generates a Prefiltered, Mipmapped Radiance Environment Map (PMREM) for
   * image-based lighting. The result is a cube render target whose mip levels
-@@ -26,456 +38,6 @@ export class PMREMGenerator {
+@@ -26,13 +38,6 @@ export class PMREMGenerator {
       * @param {WebGLRenderer} renderer - The renderer.
       */
      constructor(renderer: WebGLRenderer);
 -    _renderer: WebGLRenderer;
 -    _cubeSize: number;
 -    _sourceTarget: any;
--    _cubeCamera: CubeCamera;
--    _boxMesh: Mesh;
--    _cubemapMaterial: {
--        readonly isShaderMaterial: boolean;
--        type: string;
--        defines: Object;
--        uniforms: Object;
--        uniformsGroups: Array<UniformsGroup>;
--        vertexShader: string;
--        fragmentShader: string;
--        linewidth: number;
--        wireframe: boolean;
--        wireframeLinewidth: number;
--        fog: boolean;
--        lights: boolean;
--        clipping: boolean;
--        forceSinglePass: boolean;
--        extensions: {
--            clipCullDistance: false;
--            multiDraw: false;
--        };
--        defaultAttributeValues: Object;
--        index0AttributeName: string | undefined;
--        uniformsNeedUpdate: boolean;
--        glslVersion: (GLSL1 | GLSL3) | null;
--        copy(source: any): /*elided*/ any;
--        toJSON(meta: any): Object;
--        fromJSON(json: Object, textures: {
--            [x: string]: Texture;
--        }): /*elided*/ any;
--        readonly isMaterial: boolean;
--        readonly uuid: string;
--        name: string;
--        blending: (NoBlending | number | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending);
--        side: (number | BackSide | DoubleSide);
--        vertexColors: boolean;
--        opacity: number;
--        transparent: boolean;
--        alphaHash: boolean;
--        blendSrc: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendDst: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendEquation: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation);
--        blendSrcAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendDstAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendEquationAlpha: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation) | null;
--        blendColor: Color;
--        blendAlpha: number;
--        depthFunc: (NeverDepth | AlwaysDepth | LessDepth | number | EqualDepth | GreaterEqualDepth | GreaterDepth | NotEqualDepth);
--        depthTest: boolean;
--        depthWrite: boolean;
--        stencilWriteMask: number;
--        stencilFunc: NeverStencilFunc | LessStencilFunc | EqualStencilFunc | LessEqualStencilFunc | GreaterStencilFunc | NotEqualStencilFunc | GreaterEqualStencilFunc | number;
--        stencilRef: number;
--        stencilFuncMask: number;
--        stencilFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZPass: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilWrite: boolean;
--        clippingPlanes: Array<import("../Three.Core.js").Plane> | null;
--        clipIntersection: boolean;
--        clipShadows: boolean;
--        shadowSide: (number | BackSide | DoubleSide) | null;
--        colorWrite: boolean;
--        precision: ("highp" | "mediump" | "lowp") | null;
--        polygonOffset: boolean;
--        polygonOffsetFactor: number;
--        polygonOffsetUnits: number;
--        dithering: boolean;
--        alphaToCoverage: boolean;
--        premultipliedAlpha: boolean;
--        allowOverride: boolean;
--        visible: boolean;
--        toneMapped: boolean;
--        userData: Object;
--        readonly version: number;
--        _alphaTest: number;
--        get alphaTest(): number;
--        set alphaTest(value: number);
--        onBeforeRender(): void;
--        onBeforeCompile(): void;
--        customProgramCacheKey(): string;
--        setValues(values?: Object): void;
--        clone(): Material;
--        dispose(): void;
--        set needsUpdate(value: boolean);
--        addEventListener(type: string, listener: Function): void;
--        _listeners: {} | undefined;
--        hasEventListener(type: string, listener: Function): boolean;
--        removeEventListener(type: string, listener: Function): void;
--        dispatchEvent(event: Object): void;
--    } | null;
--    _equirectMaterial: {
--        readonly isShaderMaterial: boolean;
--        type: string;
--        defines: Object;
--        uniforms: Object;
--        uniformsGroups: Array<UniformsGroup>;
--        vertexShader: string;
--        fragmentShader: string;
--        linewidth: number;
--        wireframe: boolean;
--        wireframeLinewidth: number;
--        fog: boolean;
--        lights: boolean;
--        clipping: boolean;
--        forceSinglePass: boolean;
--        extensions: {
--            clipCullDistance: false;
--            multiDraw: false;
--        };
--        defaultAttributeValues: Object;
--        index0AttributeName: string | undefined;
--        uniformsNeedUpdate: boolean;
--        glslVersion: (GLSL1 | GLSL3) | null;
--        copy(source: any): /*elided*/ any;
--        toJSON(meta: any): Object;
--        fromJSON(json: Object, textures: {
--            [x: string]: Texture;
--        }): /*elided*/ any;
--        readonly isMaterial: boolean;
--        readonly uuid: string;
--        name: string;
--        blending: (NoBlending | number | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending);
--        side: (number | BackSide | DoubleSide);
--        vertexColors: boolean;
--        opacity: number;
--        transparent: boolean;
--        alphaHash: boolean;
--        blendSrc: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendDst: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendEquation: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation);
--        blendSrcAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendDstAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendEquationAlpha: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation) | null;
--        blendColor: Color;
--        blendAlpha: number;
--        depthFunc: (NeverDepth | AlwaysDepth | LessDepth | number | EqualDepth | GreaterEqualDepth | GreaterDepth | NotEqualDepth);
--        depthTest: boolean;
--        depthWrite: boolean;
--        stencilWriteMask: number;
--        stencilFunc: NeverStencilFunc | LessStencilFunc | EqualStencilFunc | LessEqualStencilFunc | GreaterStencilFunc | NotEqualStencilFunc | GreaterEqualStencilFunc | number;
--        stencilRef: number;
--        stencilFuncMask: number;
--        stencilFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZPass: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilWrite: boolean;
--        clippingPlanes: Array<import("../Three.Core.js").Plane> | null;
--        clipIntersection: boolean;
--        clipShadows: boolean;
--        shadowSide: (number | BackSide | DoubleSide) | null;
--        colorWrite: boolean;
--        precision: ("highp" | "mediump" | "lowp") | null;
--        polygonOffset: boolean;
--        polygonOffsetFactor: number;
--        polygonOffsetUnits: number;
--        dithering: boolean;
--        alphaToCoverage: boolean;
--        premultipliedAlpha: boolean;
--        allowOverride: boolean;
--        visible: boolean;
--        toneMapped: boolean;
--        userData: Object;
--        readonly version: number;
--        _alphaTest: number;
--        get alphaTest(): number;
--        set alphaTest(value: number);
--        onBeforeRender(): void;
--        onBeforeCompile(): void;
--        customProgramCacheKey(): string;
--        setValues(values?: Object): void;
--        clone(): Material;
--        dispose(): void;
--        set needsUpdate(value: boolean);
--        addEventListener(type: string, listener: Function): void;
--        _listeners: {} | undefined;
--        hasEventListener(type: string, listener: Function): boolean;
--        removeEventListener(type: string, listener: Function): void;
--        dispatchEvent(event: Object): void;
--    } | null;
--    _blurMaterial: {
--        readonly isShaderMaterial: boolean;
--        type: string;
--        defines: Object;
--        uniforms: Object;
--        uniformsGroups: Array<UniformsGroup>;
--        vertexShader: string;
--        fragmentShader: string;
--        linewidth: number;
--        wireframe: boolean;
--        wireframeLinewidth: number;
--        fog: boolean;
--        lights: boolean;
--        clipping: boolean;
--        forceSinglePass: boolean;
--        extensions: {
--            clipCullDistance: false;
--            multiDraw: false;
--        };
--        defaultAttributeValues: Object;
--        index0AttributeName: string | undefined;
--        uniformsNeedUpdate: boolean;
--        glslVersion: (GLSL1 | GLSL3) | null;
--        copy(source: any): /*elided*/ any;
--        toJSON(meta: any): Object;
--        fromJSON(json: Object, textures: {
--            [x: string]: Texture;
--        }): /*elided*/ any;
--        readonly isMaterial: boolean;
--        readonly uuid: string;
--        name: string;
--        blending: (NoBlending | number | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending);
--        side: (number | BackSide | DoubleSide);
--        vertexColors: boolean;
--        opacity: number;
--        transparent: boolean;
--        alphaHash: boolean;
--        blendSrc: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendDst: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendEquation: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation);
--        blendSrcAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendDstAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendEquationAlpha: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation) | null;
--        blendColor: Color;
--        blendAlpha: number;
--        depthFunc: (NeverDepth | AlwaysDepth | LessDepth | number | EqualDepth | GreaterEqualDepth | GreaterDepth | NotEqualDepth);
--        depthTest: boolean;
--        depthWrite: boolean;
--        stencilWriteMask: number;
--        stencilFunc: NeverStencilFunc | LessStencilFunc | EqualStencilFunc | LessEqualStencilFunc | GreaterStencilFunc | NotEqualStencilFunc | GreaterEqualStencilFunc | number;
--        stencilRef: number;
--        stencilFuncMask: number;
--        stencilFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZPass: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilWrite: boolean;
--        clippingPlanes: Array<import("../Three.Core.js").Plane> | null;
--        clipIntersection: boolean;
--        clipShadows: boolean;
--        shadowSide: (number | BackSide | DoubleSide) | null;
--        colorWrite: boolean;
--        precision: ("highp" | "mediump" | "lowp") | null;
--        polygonOffset: boolean;
--        polygonOffsetFactor: number;
--        polygonOffsetUnits: number;
--        dithering: boolean;
--        alphaToCoverage: boolean;
--        premultipliedAlpha: boolean;
--        allowOverride: boolean;
--        visible: boolean;
--        toneMapped: boolean;
--        userData: Object;
--        readonly version: number;
--        _alphaTest: number;
--        get alphaTest(): number;
--        set alphaTest(value: number);
--        onBeforeRender(): void;
--        onBeforeCompile(): void;
--        customProgramCacheKey(): string;
--        setValues(values?: Object): void;
--        clone(): Material;
--        dispose(): void;
--        set needsUpdate(value: boolean);
--        addEventListener(type: string, listener: Function): void;
--        _listeners: {} | undefined;
--        hasEventListener(type: string, listener: Function): boolean;
--        removeEventListener(type: string, listener: Function): void;
--        dispatchEvent(event: Object): void;
--    } | null;
--    _ggxMaterial: {
--        readonly isShaderMaterial: boolean;
--        type: string;
--        defines: Object;
--        uniforms: Object;
--        uniformsGroups: Array<UniformsGroup>;
--        vertexShader: string;
--        fragmentShader: string;
--        linewidth: number;
--        wireframe: boolean;
--        wireframeLinewidth: number;
--        fog: boolean;
--        lights: boolean;
--        clipping: boolean;
--        forceSinglePass: boolean;
--        extensions: {
--            clipCullDistance: false;
--            multiDraw: false;
--        };
--        defaultAttributeValues: Object;
--        index0AttributeName: string | undefined;
--        uniformsNeedUpdate: boolean;
--        glslVersion: (GLSL1 | GLSL3) | null;
--        copy(source: any): /*elided*/ any;
--        toJSON(meta: any): Object;
--        fromJSON(json: Object, textures: {
--            [x: string]: Texture;
--        }): /*elided*/ any;
--        readonly isMaterial: boolean;
--        readonly uuid: string;
--        name: string;
--        blending: (NoBlending | number | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending);
--        side: (number | BackSide | DoubleSide);
--        vertexColors: boolean;
--        opacity: number;
--        transparent: boolean;
--        alphaHash: boolean;
--        blendSrc: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendDst: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendEquation: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation);
--        blendSrcAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendDstAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendEquationAlpha: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation) | null;
--        blendColor: Color;
--        blendAlpha: number;
--        depthFunc: (NeverDepth | AlwaysDepth | LessDepth | number | EqualDepth | GreaterEqualDepth | GreaterDepth | NotEqualDepth);
--        depthTest: boolean;
--        depthWrite: boolean;
--        stencilWriteMask: number;
--        stencilFunc: NeverStencilFunc | LessStencilFunc | EqualStencilFunc | LessEqualStencilFunc | GreaterStencilFunc | NotEqualStencilFunc | GreaterEqualStencilFunc | number;
--        stencilRef: number;
--        stencilFuncMask: number;
--        stencilFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZPass: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilWrite: boolean;
--        clippingPlanes: Array<import("../Three.Core.js").Plane> | null;
--        clipIntersection: boolean;
--        clipShadows: boolean;
--        shadowSide: (number | BackSide | DoubleSide) | null;
--        colorWrite: boolean;
--        precision: ("highp" | "mediump" | "lowp") | null;
--        polygonOffset: boolean;
--        polygonOffsetFactor: number;
--        polygonOffsetUnits: number;
--        dithering: boolean;
--        alphaToCoverage: boolean;
--        premultipliedAlpha: boolean;
--        allowOverride: boolean;
--        visible: boolean;
--        toneMapped: boolean;
--        userData: Object;
--        readonly version: number;
--        _alphaTest: number;
--        get alphaTest(): number;
--        set alphaTest(value: number);
--        onBeforeRender(): void;
--        onBeforeCompile(): void;
--        customProgramCacheKey(): string;
--        setValues(values?: Object): void;
--        clone(): Material;
--        dispose(): void;
--        set needsUpdate(value: boolean);
--        addEventListener(type: string, listener: Function): void;
--        _listeners: {} | undefined;
--        hasEventListener(type: string, listener: Function): boolean;
--        removeEventListener(type: string, listener: Function): void;
--        dispatchEvent(event: Object): void;
--    } | null;
--    _integrationMaterial: {
--        readonly isShaderMaterial: boolean;
--        type: string;
--        defines: Object;
--        uniforms: Object;
--        uniformsGroups: Array<UniformsGroup>;
--        vertexShader: string;
--        fragmentShader: string;
--        linewidth: number;
--        wireframe: boolean;
--        wireframeLinewidth: number;
--        fog: boolean;
--        lights: boolean;
--        clipping: boolean;
--        forceSinglePass: boolean;
--        extensions: {
--            clipCullDistance: false;
--            multiDraw: false;
--        };
--        defaultAttributeValues: Object;
--        index0AttributeName: string | undefined;
--        uniformsNeedUpdate: boolean;
--        glslVersion: (GLSL1 | GLSL3) | null;
--        copy(source: any): /*elided*/ any;
--        toJSON(meta: any): Object;
--        fromJSON(json: Object, textures: {
--            [x: string]: Texture;
--        }): /*elided*/ any;
--        readonly isMaterial: boolean;
--        readonly uuid: string;
--        name: string;
--        blending: (NoBlending | number | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending);
--        side: (number | BackSide | DoubleSide);
--        vertexColors: boolean;
--        opacity: number;
--        transparent: boolean;
--        alphaHash: boolean;
--        blendSrc: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendDst: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor);
--        blendEquation: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation);
--        blendSrcAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendDstAlpha: (ZeroFactor | OneFactor | SrcColorFactor | OneMinusSrcColorFactor | number | number | DstAlphaFactor | OneMinusDstAlphaFactor | DstColorFactor | OneMinusDstColorFactor | SrcAlphaSaturateFactor | ConstantColorFactor | OneMinusConstantColorFactor | ConstantAlphaFactor | OneMinusConstantAlphaFactor) | null;
--        blendEquationAlpha: (number | SubtractEquation | ReverseSubtractEquation | MinEquation | MaxEquation) | null;
--        blendColor: Color;
--        blendAlpha: number;
--        depthFunc: (NeverDepth | AlwaysDepth | LessDepth | number | EqualDepth | GreaterEqualDepth | GreaterDepth | NotEqualDepth);
--        depthTest: boolean;
--        depthWrite: boolean;
--        stencilWriteMask: number;
--        stencilFunc: NeverStencilFunc | LessStencilFunc | EqualStencilFunc | LessEqualStencilFunc | GreaterStencilFunc | NotEqualStencilFunc | GreaterEqualStencilFunc | number;
--        stencilRef: number;
--        stencilFuncMask: number;
--        stencilFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZFail: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilZPass: ZeroStencilOp | number | ReplaceStencilOp | IncrementStencilOp | DecrementStencilOp | IncrementWrapStencilOp | DecrementWrapStencilOp | InvertStencilOp;
--        stencilWrite: boolean;
--        clippingPlanes: Array<import("../Three.Core.js").Plane> | null;
--        clipIntersection: boolean;
--        clipShadows: boolean;
--        shadowSide: (number | BackSide | DoubleSide) | null;
--        colorWrite: boolean;
--        precision: ("highp" | "mediump" | "lowp") | null;
--        polygonOffset: boolean;
--        polygonOffsetFactor: number;
--        polygonOffsetUnits: number;
--        dithering: boolean;
--        alphaToCoverage: boolean;
--        premultipliedAlpha: boolean;
--        allowOverride: boolean;
--        visible: boolean;
--        toneMapped: boolean;
--        userData: Object;
--        readonly version: number;
--        _alphaTest: number;
--        get alphaTest(): number;
--        set alphaTest(value: number);
--        onBeforeRender(): void;
--        onBeforeCompile(): void;
--        customProgramCacheKey(): string;
--        setValues(values?: Object): void;
--        clone(): Material;
--        dispose(): void;
--        set needsUpdate(value: boolean);
--        addEventListener(type: string, listener: Function): void;
--        _listeners: {} | undefined;
--        hasEventListener(type: string, listener: Function): boolean;
--        removeEventListener(type: string, listener: Function): void;
--        dispatchEvent(event: Object): void;
--    } | null;
+-    _cubeMapGenerator: CubeMapGenerator;
+-    _blurMaterial: import("../Three.Core.js").ShaderMaterial | null;
+-    _ggxMaterial: import("../Three.Core.js").ShaderMaterial | null;
+-    _integrationMaterial: import("../Three.Core.js").ShaderMaterial | null;
      /**
       * Generates a PMREM from a scene, optionally applying a Gaussian blur before
       * GGX filtering.
-@@ -489,10 +51,7 @@ export class PMREMGenerator {
+@@ -46,10 +51,7 @@ export class PMREMGenerator {
       * @param {Vector3} [options.position=origin] - The position of the internal cube camera that renders the scene.
       * @return {WebGLCubeRenderTarget} The resulting PMREM.
       */
@@ -11843,7 +11400,7 @@ index b63d4e581..2ac3763a6 100644
      /**
       * Generates a PMREM from an LDR or HDR equirectangular texture. The cube face
       * size is one quarter of the image width, rounded down to a power of two and
-@@ -511,7 +70,7 @@ export class PMREMGenerator {
+@@ -68,7 +70,7 @@ export class PMREMGenerator {
       * @param {?WebGLCubeRenderTarget} [renderTarget=null] - A PMREM previously returned by this generator to reuse. Its size must match the PMREM being generated.
       * @return {WebGLCubeRenderTarget} The resulting PMREM.
       */
@@ -11852,25 +11409,14 @@ index b63d4e581..2ac3763a6 100644
      /**
       * Pre-compiles the cubemap shader. You can get faster start-up by invoking this method during
       * your texture's network fetch for increased concurrency.
-@@ -527,43 +86,4 @@ export class PMREMGenerator {
+@@ -84,29 +86,4 @@ export class PMREMGenerator {
       * belong to the caller and are not disposed.
       */
      dispose(): void;
 -    _setSize(cubeSize: any): void;
 -    _fromTexture(texture: any, renderTarget: any): any;
--    _allocateTarget(): WebGLCubeRenderTarget;
--    _getSourceTarget(depthBuffer?: boolean): WebGLCubeRenderTarget | null;
--    _compileMaterial(material: any): void;
--    /**
--     * Renders the box mesh with the given material into all six faces of a cube render target.
--     *
--     * @private
--     * @param {WebGLCubeRenderTarget} target - The render target.
--     * @param {number} lod - The mip level to render into.
--     * @param {ShaderMaterial} material - The material.
--     */
--    private _renderCube;
--    _textureToCubemap(texture: any): void;
+-    _allocateTarget(): import("../Three.js").WebGLCubeRenderTarget;
+-    _getSourceTarget(depthBuffer?: boolean): import("../Three.js").WebGLCubeRenderTarget | null;
 -    /**
 -     * Prefilters the source cubemap into the mip levels of the PMREM. The sharp levels
 -     * integrate the GGX lobe of their roughness with VNDF importance sampling, reading the
@@ -11891,11 +11437,8 @@ index b63d4e581..2ac3763a6 100644
 -     */
 -    private _blur;
  }
--import { CubeCamera } from '../cameras/CubeCamera.js';
--import { Mesh } from '../objects/Mesh.js';
--import { Color } from '../math/Color.js';
+-import { CubeMapGenerator } from './CubeMapGenerator.js';
 -import { Vector3 } from '../math/Vector3.js';
--import { WebGLCubeRenderTarget } from '../renderers/WebGLCubeRenderTarget.js';
 diff --git a/jsdoc-testing/jsdoc/src/extras/ShapeUtils.d.ts b/jsdoc-testing/jsdoc/src/extras/ShapeUtils.d.ts
 index d5c18e918..db00fe784 100644
 --- a/jsdoc-testing/jsdoc/src/extras/ShapeUtils.d.ts
@@ -33307,10 +32850,10 @@ index dbc311e14..d40f048a9 100644
 +
 +export default NodeLibrary;
 diff --git a/jsdoc-testing/jsdoc/src/renderers/common/nodes/NodeManager.d.ts b/jsdoc-testing/jsdoc/src/renderers/common/nodes/NodeManager.d.ts
-index 390ef5797..df02b1eca 100644
+index 4c53d2ea6..14d7de9df 100644
 --- a/jsdoc-testing/jsdoc/src/renderers/common/nodes/NodeManager.d.ts
 +++ b/jsdoc-testing/jsdoc/src/renderers/common/nodes/NodeManager.d.ts
-@@ -1,4 +1,28 @@
+@@ -1,4 +1,29 @@
 -export default NodeManager;
 +import DataMap from '../DataMap.js';
 +import NodeBuilderState from './NodeBuilderState.js';
@@ -33328,6 +32871,7 @@ index 390ef5797..df02b1eca 100644
 +import { Object3D } from '../../../core/Object3D.js';
 +import { Camera } from '../../../cameras/Camera.js';
 +import { Material } from '../../../materials/Material.js';
++import BackgroundBlurGenerator from '../extras/BackgroundBlurGenerator.js';
 +
 +declare module "../../../scenes/Scene.js" {
 +    interface Scene {
@@ -33340,7 +32884,7 @@ index 390ef5797..df02b1eca 100644
  /**
   * This renderer module manages node-related objects and is the
   * primary interface between the renderer and the node system.
-@@ -31,7 +55,7 @@ declare class NodeManager extends DataMap {
+@@ -31,7 +56,7 @@ declare class NodeManager extends DataMap {
       *
       * @type {Renderer}
       */
@@ -33349,7 +32893,7 @@ index 390ef5797..df02b1eca 100644
      /**
       * A cache for managing node builder states.
       *
-@@ -57,7 +81,7 @@ declare class NodeManager extends DataMap {
+@@ -57,7 +82,7 @@ declare class NodeManager extends DataMap {
       * @type {Object<string,WeakMap>}
       */
      cacheLib: {
@@ -33357,8 +32901,8 @@ index 390ef5797..df02b1eca 100644
 +        [x: string]: WeakMap<object, Node | undefined>;
      };
      /**
-      * Returns `true` if the given node uniforms group must be updated or not.
-@@ -73,15 +97,6 @@ declare class NodeManager extends DataMap {
+      * The generator of the blurred backgrounds, created when a scene needs one.
+@@ -80,15 +105,6 @@ declare class NodeManager extends DataMap {
       * @return {number} The cache key.
       */
      getForRenderCacheKey(renderObject: RenderObject): number;
@@ -33374,7 +32918,7 @@ index 390ef5797..df02b1eca 100644
      /**
       * Returns a node builder state for the given render object.
       *
-@@ -95,22 +110,14 @@ declare class NodeManager extends DataMap {
+@@ -102,22 +118,14 @@ declare class NodeManager extends DataMap {
       * @param {any} object - The object to delete.
       * @return {?Object} The deleted dictionary.
       */
@@ -33399,16 +32943,16 @@ index 390ef5797..df02b1eca 100644
      /**
       * Returns an environment node for the current configured
       * scene environment.
-@@ -179,7 +186,7 @@ declare class NodeManager extends DataMap {
-      * @param {boolean} [forceUpdate=false] - Whether an update should be enforced or not.
+@@ -185,7 +193,7 @@ declare class NodeManager extends DataMap {
+      * @param {Function} callback - A callback that produces a node representation for the given object.
       * @return {Node} The node representation.
       */
--    getCacheNode(type: string, object: Object, callback: Function, forceUpdate?: boolean): Node;
-+    getCacheNode(type: string, object: object, callback: () => Node | undefined, forceUpdate?: boolean): Node;
+-    getCacheNode(type: string, object: Object, callback: Function): Node;
++    getCacheNode(type: string, object: object, callback: () => Node | undefined): Node;
      /**
       * If a scene fog is configured, this method makes sure to
       * represent the fog with a corresponding node-based implementation.
-@@ -205,7 +212,7 @@ declare class NodeManager extends DataMap {
+@@ -211,7 +219,7 @@ declare class NodeManager extends DataMap {
       * @param {?Node} [compute=null] - The compute node.
       * @return {NodeFrame} The node frame.
       */
@@ -33417,7 +32961,7 @@ index 390ef5797..df02b1eca 100644
      /**
       * Returns a node frame configured for the given render object.
       *
-@@ -219,7 +226,7 @@ declare class NodeManager extends DataMap {
+@@ -225,7 +233,7 @@ declare class NodeManager extends DataMap {
       * @param {Node} computeNode - The compute node.
       * @return {NodeFrame} The node frame.
       */
@@ -33426,7 +32970,7 @@ index 390ef5797..df02b1eca 100644
      /**
       * Returns the current output cache key.
       *
-@@ -261,21 +268,21 @@ declare class NodeManager extends DataMap {
+@@ -267,21 +275,21 @@ declare class NodeManager extends DataMap {
       *
       * @param {Node} computeNode - The compute node.
       */
@@ -33451,13 +32995,14 @@ index 390ef5797..df02b1eca 100644
      /**
       * Triggers the call of `update()` methods
       * for all nodes of the given render object.
-@@ -291,7 +298,5 @@ declare class NodeManager extends DataMap {
+@@ -297,8 +305,5 @@ declare class NodeManager extends DataMap {
       */
      needsRefresh(renderObject: RenderObject): number;
  }
 -import DataMap from '../DataMap.js';
 -import NodeBuilderState from './NodeBuilderState.js';
 -import ChainMap from '../ChainMap.js';
+-import BackgroundBlurGenerator from '../extras/BackgroundBlurGenerator.js';
 -import { NodeFrame } from '../../../nodes/Nodes.js';
 +
 +export default NodeManager;
