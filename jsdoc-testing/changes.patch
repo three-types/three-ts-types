@@ -1481,7 +1481,7 @@ index 0d1c5779d..8db03635e 100644
 -import { Vector3 } from 'three/webgpu';
 -import { Box3 } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/lighting/LightProbeGridVoxelBaker.d.ts b/jsdoc-testing/jsdoc/examples/jsm/lighting/LightProbeGridVoxelBaker.d.ts
-index e2bee342d..b094ecfd5 100644
+index e2bee342d..93e28c2aa 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/lighting/LightProbeGridVoxelBaker.d.ts
 +++ b/jsdoc-testing/jsdoc/examples/jsm/lighting/LightProbeGridVoxelBaker.d.ts
 @@ -1,3 +1,37 @@
@@ -1611,7 +1611,7 @@ index e2bee342d..b094ecfd5 100644
      /**
       * How far the bake has got, from `0` to `1`: the share of the probe layers of
       * all its passes that are traced. `0` before the first bake and `1` once it is
-@@ -180,7 +168,7 @@ export class LightProbeGridVoxelBaker {
+@@ -180,12 +168,11 @@ export class LightProbeGridVoxelBaker {
       * @type {number}
       * @readonly
       */
@@ -1620,7 +1620,12 @@ index e2bee342d..b094ecfd5 100644
      /**
       * Synchronizes probe and voxel grid bounds with the target `LightProbeGrid`.
       */
-@@ -198,16 +186,13 @@ export class LightProbeGridVoxelBaker {
+     updateBounds(): void;
+-    _ensureEmissiveTexture(): void;
+     /**
+      * Voxelizes all visible meshes under `root` on the CPU via triangle rasterization,
+      * sampling per-triangle material colors, emissive colors and maps into the 3D voxel textures.
+@@ -198,16 +185,13 @@ export class LightProbeGridVoxelBaker {
       * @param {number} [options.minOpacity=0.2] - Materials/texels below this opacity are skipped.
       * @param {?Set<Object3D>} [options.exclude=null] - Meshes to skip.
       */
@@ -1639,7 +1644,7 @@ index e2bee342d..b094ecfd5 100644
      /**
       * Updates which probes are in open air from the voxels and the seeds: those are
       * traced, the others are filled in from their neighbors. `voxelizeScene()` and
-@@ -224,7 +209,6 @@ export class LightProbeGridVoxelBaker {
+@@ -224,7 +208,6 @@ export class LightProbeGridVoxelBaker {
       * @param {Scene} scene - The scene containing the directional light and optional sky.
       */
      startBake(renderer: WebGPURenderer, scene: Scene): void;
@@ -1647,7 +1652,7 @@ index e2bee342d..b094ecfd5 100644
      /**
       * Advances the incremental bake by up to `this.layersPerFrame` Y layers.
       *
-@@ -236,11 +220,3 @@ export class LightProbeGridVoxelBaker {
+@@ -236,11 +219,3 @@ export class LightProbeGridVoxelBaker {
       */
      dispose(): void;
  }
