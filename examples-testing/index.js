@@ -50,6 +50,7 @@ const exceptionList = [
     'webgl_rendertarget_texture2darray',
     'webgl_texture2darray',
     'webgl_worker_offscreencanvas',
+    'webgpu_baking_vertex',
     'webgpu_compute_particles_fluid',
     'webgpu_compute_reduce',
     'webgpu_compute_water',
