@@ -6,7 +6,9 @@ import NodeMaterial, { NodeMaterialNodeProperties } from "./NodeMaterial.js";
 
 export interface VolumeNodeMaterialNodeProperties extends NodeMaterialNodeProperties {
     /**
-     * Number of steps used for raymarching.
+     * Number of steps used for raymarching, taken by the longest ray through the
+     * volume, the diagonal of its bounding box. Shorter rays take fewer steps at
+     * the same distance between samples.
      *
      * @default 25
      */
