@@ -173,7 +173,6 @@ export class LightProbeGridVoxelBaker {
      * Synchronizes probe and voxel grid bounds with the target `LightProbeGrid`.
      */
     updateBounds(): void;
-    _ensureEmissiveTexture(): void;
     /**
      * Voxelizes all visible meshes under `root` on the CPU via triangle rasterization,
      * sampling per-triangle material colors, emissive colors and maps into the 3D voxel textures.
