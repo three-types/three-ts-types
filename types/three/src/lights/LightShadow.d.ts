@@ -74,7 +74,7 @@ export abstract class LightShadow<TCamera extends Camera = Camera> {
     filterNode:
         | ((inputs: {
             depthTexture: Texture;
-            shadowCoord: Node;
+            shadowCoord: Node<"vec3">;
             shadow: LightShadow;
             depthLayer: number;
         }) => Node)
