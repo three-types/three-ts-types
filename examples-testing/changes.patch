@@ -16213,6 +16213,1020 @@ index 71538bc7c..c9f55eaf2 100644
          renderPipeline.outputNode = value === 'forward' ? forwardPass : deferredNode;
          renderPipeline.needsUpdate = true;
      });
+diff --git a/examples-testing/examples/webgpu_demo_hall.ts b/examples-testing/examples/webgpu_demo_hall.ts
+index c44eff24e..2e863b2ca 100644
+--- a/examples-testing/examples/webgpu_demo_hall.ts
++++ b/examples-testing/examples/webgpu_demo_hall.ts
+@@ -123,14 +123,21 @@ const params = {
+     bounces: 2,
+ };
+ 
+-let renderer, scene, camera, controls, renderPipeline;
+-let sun, hazeMesh, hazePass, water;
+-let hallProbes = null,
+-    yardProbes = null,
+-    poolProbes = null;
+-let pendingBake = null;
+-let temporalOffset, temporalRotation;
+-let outputTRAA, outputRaw;
++let renderer: THREE.WebGPURenderer,
++    scene: THREE.Scene,
++    camera: THREE.PerspectiveCamera,
++    controls: PointerLockControls,
++    renderPipeline: THREE.RenderPipeline;
++let sun: THREE.SpotLight,
++    hazeMesh: THREE.Mesh<THREE.BoxGeometry, THREE.VolumeNodeMaterial>,
++    hazePass: THREE.PassNode,
++    water: THREE.Mesh;
++let hallProbes: LightProbeGrid | null = null,
++    yardProbes: LightProbeGrid | null = null,
++    poolProbes: LightProbeGrid | null = null;
++let pendingBake: boolean | null = null;
++let temporalOffset: THREE.UniformNode<'float'>, temporalRotation: THREE.UniformNode<'float'>;
++let outputTRAA: THREE.Node<'vec4'>, outputRaw: THREE.Node<'vec4'>;
+ 
+ const sunDirection = uniform(new THREE.Vector3());
+ const sunIrradiance = uniform(new THREE.Color()); // sun colour x intensity
+@@ -148,10 +155,10 @@ const bloomStrength = uniform(params.bloom);
+ const grainAmount = uniform(params.grain);
+ const vignetteAmount = uniform(params.vignette);
+ 
+-const colliders = []; // axis-aligned boxes on the XZ plane: [ minX, minZ, maxX, maxZ ]
+-const keys = {};
+-const viewOnly = new Set(); // materials of what is too fine for the probes to see,
+-const bakeOnly = new Set(); // and of what stands in for it while they are baked
++const colliders: number[][] = []; // axis-aligned boxes on the XZ plane: [ minX, minZ, maxX, maxZ ]
++const keys: Record<string, boolean> = {};
++const viewOnly = new Set<THREE.Material | THREE.Material[]>(); // materials of what is too fine for the probes to see,
++const bakeOnly = new Set<THREE.Material | THREE.Material[]>(); // and of what stands in for it while they are baked
+ const moveVelocity = new THREE.Vector3();
+ const timer = new THREE.Timer();
+ let frame = 0;
+@@ -177,9 +184,9 @@ init();
+ // One tileable 3D noise texture shared by the haze and the materials:
+ // a single fetch replaces a multi-octave procedural noise.
+ 
+-let noise3D = null;
++let noise3D: THREE.Data3DTexture | null = null;
+ 
+-function sharedNoise(coord) {
++function sharedNoise(coord: THREE.Node<'vec3'>) {
+     if (noise3D === null) noise3D = createNoiseTexture3D();
+ 
+     return texture3D(noise3D, coord, 0).r;
+@@ -190,14 +197,14 @@ function sharedNoise(coord) {
+ // size (a tile holds 8 lattice cells) and contrast (standard deviation):
+ // one or two fetches instead of one to four procedural octaves.
+ 
+-function noise01(p) {
++function noise01(p: THREE.Node<'vec3'>) {
+     return sharedNoise(p.mul(1 / 8))
+         .sub(0.5)
+         .mul(0.82)
+         .add(0.5);
+ }
+ 
+-function fractal01(p) {
++function fractal01(p: THREE.Node<'vec3'>) {
+     const coarse = sharedNoise(p.mul(1 / 8))
+         .sub(0.5)
+         .mul(0.85);
+@@ -208,8 +215,8 @@ function fractal01(p) {
+     return coarse.add(fine).add(0.5);
+ }
+ 
+-function aaStep(edge, x) {
+-    const d = float(x).sub(edge);
++function aaStep(edge: THREE.Node<'float'> | number, x: THREE.Node<'float'> | number) {
++    const d = float(x as THREE.Node<'float'>).sub(edge);
+     const w = fwidth(d).max(1e-5);
+ 
+     return smoothstep(w.negate(), w, d);
+@@ -218,7 +225,7 @@ function aaStep(edge, x) {
+ // Thin lines every `period` metres along `coord`, `width` wide, fading
+ // to their average coverage once they get smaller than a pixel.
+ 
+-function lines(coord, period, width) {
++function lines(coord: THREE.Node<'float'>, period: THREE.Node<'float'> | number, width: number) {
+     const d = abs(fract(coord.div(period).add(0.5)).sub(0.5)).mul(period);
+     const w = fwidth(coord).max(1e-5);
+     const hw = width / 2;
+@@ -233,7 +240,7 @@ function lines(coord, period, width) {
+ // so world-space relief needs no UVs. Fine relief (`fine`) is flattened
+ // as the pixel footprint grows: below a few pixels it only sparkles.
+ 
+-function bumpNormal(height, fine = true) {
++function bumpNormal(height: THREE.Node<'float'>, fine = true) {
+     if (fine) height = float(height).mul(smoothstep(0.004, 0.012, fwidth(positionWorld).length()).oneMinus());
+ 
+     const dpdx = dFdx(positionView),
+@@ -255,7 +262,7 @@ function bumpNormal(height, fine = true) {
+ // Scattered bug holes: a few cells of a fine grid hold a small round
+ // pit. Returns 0..1 depth; fades out before the pits alias.
+ 
+-function pits(a, b, cellSize, density) {
++function pits(a: THREE.Node<'float'>, b: THREE.Node<'float'>, cellSize: number, density: number) {
+     const cell = vec2(a, b).div(cellSize);
+     const id = floor(cell);
+     const h = hash(id.x.add(id.y.mul(57.3)));
+@@ -276,7 +283,7 @@ function pits(a, b, cellSize, density) {
+ // `glow` fakes concealed warm lighting: 'wall' for a cove at the top
+ // of the wall, 'ceiling' for its spill onto the beams near the walls.
+ 
+-function concreteMaterial({ tint = 0xb4b6b5, glow = null } = {}) {
++function concreteMaterial({ tint = 0xb4b6b5, glow = null }: { tint?: number; glow?: string | null } = {}) {
+     const material = new THREE.MeshStandardNodeMaterial();
+ 
+     const p = positionWorld;
+@@ -429,7 +436,12 @@ function columnMaterial() {
+         .pow(2)
+         .mul(smoothstep(0, 0.08, p.y));
+ 
+-    material.emissiveNode = color(AMBER).mul(base).mul(cone).mul(fall).mul(interiorLights).mul(3.2);
++    material.emissiveNode = (color(AMBER) as unknown as THREE.Node<'vec3'>)
++        .mul(base)
++        .mul(cone)
++        .mul(fall)
++        .mul(interiorLights)
++        .mul(3.2);
+ 
+     return material;
+ }
+@@ -533,7 +545,7 @@ function ceilingMaterial() {
+ // rounded outline, and `damp` how wet the tiles around are. There is more
+ // of it near the pool. The floor and its reflections both read it.
+ 
+-function deckWater(xz) {
++function deckWater(xz: THREE.Node<'vec2'>) {
+     const toPool = max(abs(xz.x).sub(CHANNEL.x + 0.3), abs(xz.y).sub(CHANNEL.z + 0.3));
+     const splashed = smoothstep(0.3, 2.4, toPool).oneMinus().mul(0.16);
+ 
+@@ -651,12 +663,16 @@ function encausticFloorMaterial() {
+         .mul(-40)
+         .exp()
+         .mul(step(abs(p.y), 15.5));
+-    material.emissiveNode = color(AMBER).mul(base).mul(pool).mul(interiorLights).mul(1.2);
++    material.emissiveNode = (color(AMBER) as unknown as THREE.Node<'vec3'>)
++        .mul(base)
++        .mul(pool)
++        .mul(interiorLights)
++        .mul(1.2);
+ 
+     return material;
+ }
+ 
+-function plasterMaterial(tint) {
++function plasterMaterial(tint: number) {
+     const material = new THREE.MeshStandardNodeMaterial();
+ 
+     const p = positionWorld;
+@@ -671,7 +687,7 @@ function plasterMaterial(tint) {
+     // Wall-washer: grazing light from the top cove and from a floor slot.
+     const top = smoothstep(HALL.height - 2.2, HALL.height - 0.9, p.y).pow(4);
+     const bottom = smoothstep(0, 1.2, p.y).oneMinus().pow(3).mul(0.6);
+-    material.emissiveNode = color(AMBER)
++    material.emissiveNode = (color(AMBER) as unknown as THREE.Node<'vec3'>)
+         .mul(base)
+         .mul(top.add(bottom).add(ringGlow().mul(1.8)))
+         .mul(interiorLights)
+@@ -680,7 +696,7 @@ function plasterMaterial(tint) {
+     return material;
+ }
+ 
+-function stoneMaterial(tint, roughness, scale = 1) {
++function stoneMaterial(tint: number, roughness: number, scale = 1) {
+     const material = new THREE.MeshStandardNodeMaterial();
+ 
+     const p = positionWorld.mul(scale);
+@@ -744,7 +760,7 @@ const WAVE_TILE = 6;
+ const WAVE_COUNT = 16;
+ const WAVE_STEEPNESS = 2.2;
+ 
+-const waterSlope = Fn(([xz]) => {
++const waterSlope = Fn(([xz]: [THREE.Node<'vec2'>]) => {
+     const slope = vec2(0).toVar();
+ 
+     for (let i = 0; i < WAVE_COUNT; i++) {
+@@ -771,8 +787,8 @@ const waterSlope = Fn(([xz]) => {
+ // Where the sun, refracted by the waves, lands at the depth of the floor,
+ // relative to where a flat surface would send it.
+ 
+-function refractedOffset(slope, ior) {
+-    const land = normal => {
++function refractedOffset(slope: THREE.Node<'vec2'>, ior: THREE.Node<'float'> | number) {
++    const land = (normal: THREE.Node<'vec3'>) => {
+         const ray = refract(sunDirection.negate(), normal, float(1).div(ior));
+ 
+         return ray.xz.div(ray.y.negate()).mul(WATER_DEPTH);
+@@ -787,7 +803,7 @@ function refractedOffset(slope, ior) {
+ // waves onto the floor. It folds over itself, and what it gains in
+ // brightness is what it loses in area.
+ 
+-let caustics, causticsMap;
++let caustics: THREE.InstancedMesh, causticsMap: THREE.RenderTarget;
+ 
+ function createCaustics() {
+     causticsMap = new THREE.RenderTarget(1024, 1024, {
+@@ -842,7 +858,7 @@ function renderCaustics() {
+ // it got: the web comes into focus towards the floor. An intensity of 6 is
+ // what the waves give; more or less only changes the contrast.
+ 
+-function causticLight(entry, depth) {
++function causticLight(entry: THREE.Node<'vec2'>, depth: THREE.Node<'float'>) {
+     const focus = depth.div(WATER_DEPTH).clamp(0, 1);
+     const web = texture(causticsMap.texture, entry.div(WAVE_TILE).add(0.5)).bias(focus.oneMinus().mul(4)).rgb;
+ 
+@@ -880,7 +896,7 @@ function poolSunlight() {
+     );
+ 
+     // Openings: 2 m wide every 5 m from z = -17.5, one mullion, two transoms.
+-    const throughWindow = x => {
++    const throughWindow = (x: number) => {
+         const t = float(x).sub(s.x).div(L.x);
+         const y = s.y.add(L.y.mul(t));
+         const z = s.z.add(L.z.mul(t));
+@@ -962,7 +978,7 @@ function mosaicMaterial() {
+ 
+     // Refracted sun, focused into caustics, and the glow the underwater
+     // lamps throw on the tiles around them.
+-    const sunlit = sunIrradiance
++    const sunlit = (sunIrradiance as unknown as THREE.Node<'vec3'>)
+         .mul(poolSunlight())
+         .mul(WATER_TRANSMISSION)
+         .mul(0.6 / Math.PI);
+@@ -988,7 +1004,7 @@ function mosaicMaterial() {
+     return material;
+ }
+ 
+-function waterMaterial(reflection) {
++function waterMaterial(reflection: THREE.ReflectorNode) {
+     const material = new THREE.MeshStandardNodeMaterial();
+ 
+     // The waves, and the finer ripples of two normal maps drifting across
+@@ -1054,7 +1070,7 @@ function waterMaterial(reflection) {
+ // Where the mirror, which lies at the level of the deck, shows the point
+ // that a ray reflected by this fragment reaches after `distance`.
+ 
+-function deckMirrorUV(ray, distance) {
++function deckMirrorUV(ray: THREE.Node<'vec3'>, distance: THREE.Node<'float'>) {
+     const hit = positionWorld.add(ray.mul(distance));
+ 
+     return getScreenPosition(
+@@ -1063,7 +1079,7 @@ function deckMirrorUV(ray, distance) {
+     ).flipX();
+ }
+ 
+-function toHallBounds(ray) {
++function toHallBounds(ray: THREE.Node<'vec3'>) {
+     const reach = sign(ray)
+         .mul(vec3(HALL.x, HALL.height, HALL.z))
+         .sub(positionWorld)
+@@ -1076,7 +1092,12 @@ function toHallBounds(ray) {
+ // mirror, blurred by the roughness of the tiles, sharper where they are
+ // wet and perfect in the puddles. The stone rim of the pool shares it.
+ 
+-function filmMaterial(reflection, slope, gloss, wet) {
++function filmMaterial(
++    reflection: THREE.ReflectorNode,
++    slope: THREE.Node<'vec2'>,
++    gloss: THREE.Node<'float'>,
++    wet: THREE.Node<'float'>,
++) {
+     const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+ 
+     // The near plane of the mirror is the deck, so its depth is the height
+@@ -1136,7 +1157,7 @@ function filmMaterial(reflection, slope, gloss, wet) {
+     return material;
+ }
+ 
+-function deckFilmMaterial(reflection) {
++function deckFilmMaterial(reflection: THREE.ReflectorNode) {
+     const p = positionWorld.xz;
+     const { damp, puddle } = deckWater(p);
+ 
+@@ -1162,7 +1183,7 @@ function deckFilmMaterial(reflection) {
+     const gloss = mix(tileRoughness, float(0.02), puddle).toVar();
+ 
+     const material = filmMaterial(reflection, slope, gloss, damp.mul(0.6).add(puddle.mul(0.4)));
+-    material.opacityNode = material.opacityNode.mul(joints.mul(-0.6).add(1));
++    material.opacityNode = (material.opacityNode as THREE.Node<'float'>).mul(joints.mul(-0.6).add(1));
+ 
+     return material;
+ }
+@@ -1171,11 +1192,20 @@ function deckFilmMaterial(reflection) {
+ // Scene
+ // ------------------------------------------------------------------
+ 
+-function addBox(material, minX, minY, minZ, maxX, maxY, maxZ, options = {}) {
++function addBox(
++    material: THREE.Material,
++    minX: number,
++    minY: number,
++    minZ: number,
++    maxX: number,
++    maxY: number,
++    maxZ: number,
++    options: { cast?: boolean; receive?: boolean; collide?: boolean; face?: number | null } = {},
++) {
+     const { cast = true, receive = true, collide = false, face = null } = options;
+ 
+     const geometry = new THREE.BoxGeometry(maxX - minX, maxY - minY, maxZ - minZ);
+-    if (face !== null) geometry.setIndex(Array.from(geometry.index.array.slice(face * 6, face * 6 + 6))); // the only side ever seen
++    if (face !== null) geometry.setIndex(Array.from(geometry.index!.array.slice(face * 6, face * 6 + 6))); // the only side ever seen
+ 
+     const mesh = new THREE.Mesh(geometry, material);
+     mesh.position.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+@@ -1449,8 +1479,15 @@ function addDoor() {
+     addBox(steel, -W, 0, L + 0.1, W, H, L + 0.14); // keeps the daylight out of the gaps
+ 
+     for (const side of [-1, 1]) {
+-        const add = (material, x0, y0, z0, x1, y1, z1) =>
+-            addBox(material, side > 0 ? x0 : -x1, y0, L + z0, side > 0 ? x1 : -x0, y1, L + z1);
++        const add = (
++            material: THREE.Material,
++            x0: number,
++            y0: number,
++            z0: number,
++            x1: number,
++            y1: number,
++            z1: number,
++        ) => addBox(material, side > 0 ? x0 : -x1, y0, L + z0, side > 0 ? x1 : -x0, y1, L + z1);
+ 
+         add(steel, W - 0.05, 0, -0.03, W + 0.05, H - 0.05, 0.2);
+ 
+@@ -1504,11 +1541,20 @@ function ringGlow() {
+ const teak = new THREE.MeshStandardNodeMaterial({ color: 0x8a5a36, roughness: 0.55 });
+ const linen = new THREE.MeshStandardNodeMaterial({ color: 0xebe6dc, roughness: 0.9 });
+ 
+-function addLounger(x, z) {
++function addLounger(x: number, z: number) {
+     const group = new THREE.Group();
+     group.position.set(x, 0, z);
+ 
+-    const part = (material, w, h, d, px, py, pz, rx = 0) => {
++    const part = (
++        material: THREE.Material,
++        w: number,
++        h: number,
++        d: number,
++        px: number,
++        py: number,
++        pz: number,
++        rx = 0,
++    ) => {
+         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+         mesh.position.set(px, py, pz);
+         mesh.rotation.x = rx;
+@@ -1548,13 +1594,15 @@ const LEAFLET = 0,
+     SWORD = 2,
+     STALK = 3;
+ 
++type Spine = { p: THREE.Vector3; d: THREE.Vector3 }[];
++
+ function createPlantBuilder() {
+-    const positions = [],
+-        uvs = [],
+-        traits = [],
+-        indices = [];
++    const positions: number[] = [],
++        uvs: number[] = [],
++        traits: number[] = [],
++        indices: number[] = [];
+ 
+-    const vertex = (point, u, v, trait) => {
++    const vertex = (point: THREE.Vector3, u: number, v: number, trait: number[]) => {
+         positions.push(point.x, point.y, point.z);
+         uvs.push(u, v);
+         traits.push(...trait);
+@@ -1562,7 +1610,7 @@ function createPlantBuilder() {
+ 
+     // Joins consecutive rows of `columns` vertices, appended last.
+ 
+-    const grid = (rows, columns, flip = false, wrap = false) => {
++    const grid = (rows: number, columns: number, flip = false, wrap = false) => {
+         const first = positions.length / 3 - rows * columns;
+ 
+         for (let i = 0; i < rows - 1; i++) {
+@@ -1580,11 +1628,11 @@ function createPlantBuilder() {
+         // A stalk as a list of points and directions. Gravity pulls it
+         // down in proportion to how far it leans, more towards the tip.
+ 
+-        grow(origin, direction, length, sag, segments) {
++        grow(origin: THREE.Vector3, direction: THREE.Vector3, length: number, sag: number, segments: number) {
+             const p = origin.clone(),
+                 d = direction.clone().normalize();
+             const delta = length / segments;
+-            const spine = [];
++            const spine: Spine = [];
+ 
+             for (let i = 0; i <= segments; i++) {
+                 spine.push({ p: p.clone(), d: d.clone() });
+@@ -1596,7 +1644,7 @@ function createPlantBuilder() {
+             return spine;
+         },
+ 
+-        at(spine, t) {
++        at(spine: Spine, t: number) {
+             const f = THREE.MathUtils.clamp(t, 0, 1) * (spine.length - 1);
+             const i = Math.min(Math.floor(f), spine.length - 2);
+ 
+@@ -1609,7 +1657,7 @@ function createPlantBuilder() {
+             };
+         },
+ 
+-        tube(spine, from, to, trait, sides = 5) {
++        tube(spine: Spine, from: number, to: number, trait: number[], sides = 5) {
+             const side = new THREE.Vector3(0.31, 0.12, 0.94).cross(spine[0].d).normalize();
+             const up = new THREE.Vector3();
+ 
+@@ -1639,7 +1687,17 @@ function createPlantBuilder() {
+ 
+         // A leaf blade centred on its spine, `up` being its upper side.
+ 
+-        ribbon(spine, up, { halfWidth, fold = 0, twist = 0, columns = 1 }, trait) {
++        ribbon(
++            spine: Spine,
++            up: THREE.Vector3,
++            {
++                halfWidth,
++                fold = 0,
++                twist = 0,
++                columns = 1,
++            }: { halfWidth: (t: number) => number; fold?: number; twist?: number; columns?: number },
++            trait: number[],
++        ) {
+             const side = new THREE.Vector3(),
+                 normal = new THREE.Vector3();
+ 
+@@ -1671,7 +1729,19 @@ function createPlantBuilder() {
+         // One half of a broad blade, torn between its veins into flaps
+         // that open at the margin and hang each at its own angle.
+ 
+-        flaps(spine, up, sign, { halfWidth, rise, droop, tears, random }, trait) {
++        flaps(
++            spine: Spine,
++            up: THREE.Vector3,
++            sign: number,
++            {
++                halfWidth,
++                rise,
++                droop,
++                tears,
++                random,
++            }: { halfWidth: (t: number) => number; rise: number; droop: number; tears: number; random: () => number },
++            trait: number[],
++        ) {
+             const cuts = [0, 1];
+             for (let i = 0; i < tears; i++) cuts.push(0.12 + 0.8 * random());
+             cuts.sort((a, b) => a - b);
+@@ -1726,7 +1796,7 @@ function createPlantBuilder() {
+         // Visits the vertices added since `first`: the callback may move
+         // them, and returns how open to the light they are.
+ 
+-        adjust(first, callback) {
++        adjust(first: number, callback: (p: THREE.Vector3) => number) {
+             const p = new THREE.Vector3();
+ 
+             for (let i = first; i < positions.length / 3; i++) {
+@@ -1751,14 +1821,16 @@ function createPlantBuilder() {
+ 
+ // Unit vector leaning `tilt` away from the vertical.
+ 
+-function leaning(azimuth, tilt) {
++function leaning(azimuth: number, tilt: number) {
+     return new THREE.Vector3(Math.sin(tilt) * Math.cos(azimuth), Math.cos(tilt), Math.sin(tilt) * Math.sin(azimuth));
+ }
+ 
++type PlantBuilder = ReturnType<typeof createPlantBuilder>;
++
+ const PLANT_SPECIES = {
+     // Kentia palm: long arching fronds, the old ones low and wide.
+ 
+-    palm(plant, soil, random) {
++    palm(plant: PlantBuilder, soil: THREE.Vector3, random: () => number) {
+         const count = 12;
+ 
+         for (let i = 0; i < count; i++) {
+@@ -1825,7 +1897,7 @@ const PLANT_SPECIES = {
+ 
+     // Giant bird of paradise: paddles on long stalks, torn by the years.
+ 
+-    paddle(plant, soil, random) {
++    paddle(plant: PlantBuilder, soil: THREE.Vector3, random: () => number) {
+         const count = 10;
+ 
+         for (let i = 0; i < count; i++) {
+@@ -1889,7 +1961,7 @@ const PLANT_SPECIES = {
+ 
+     // Snake plant: stiff upright swords, banded and slightly twisted.
+ 
+-    sword(plant, soil, random) {
++    sword(plant: PlantBuilder, soil: THREE.Vector3, random: () => number) {
+         const count = 22;
+ 
+         for (let i = 0; i < count; i++) {
+@@ -1925,22 +1997,36 @@ const PLANT_SPECIES = {
+ // yellower, on the other.
+ 
+ class LeafLightingModel extends THREE.PhysicalLightingModel {
+-    constructor(transmittance) {
++    transmittance: THREE.Node<'vec3'>;
++
++    constructor(transmittance: THREE.Node<'vec3'>) {
+         super();
+         this.transmittance = transmittance;
+     }
+ 
+-    direct(light, builder) {
+-        const behind = normalView.dot(light.lightDirection).negate().max(0);
+-        light.reflectedLight.directDiffuse.addAssign(behind.mul(light.lightColor).mul(this.transmittance).div(Math.PI));
++    direct(light: THREE.LightingModelDirectInput, builder: THREE.NodeBuilder) {
++        const behind = normalView
++            .dot(light.lightDirection as THREE.Node<'vec3'>)
++            .negate()
++            .max(0);
++        (light.reflectedLight.directDiffuse as THREE.Node<'vec3'>).addAssign(
++            behind
++                .mul(light.lightColor as THREE.Node<'vec3'>)
++                .mul(this.transmittance)
++                .div(Math.PI),
++        );
+ 
+         super.direct(light, builder);
+     }
+ 
+     // The room is about as bright on both sides of a leaf.
+ 
+-    indirectDiffuse(builder) {
+-        const { irradiance, reflectedLight, ambientOcclusion } = builder.context;
++    indirectDiffuse(builder: THREE.NodeBuilder) {
++        const { irradiance, reflectedLight, ambientOcclusion } = builder.context as {
++            irradiance: THREE.Node<'vec3'>;
++            reflectedLight: { indirectDiffuse: THREE.Node<'vec3'> };
++            ambientOcclusion: THREE.Node<'float'>;
++        };
+         reflectedLight.indirectDiffuse.addAssign(irradiance.mul(this.transmittance).mul(ambientOcclusion).div(Math.PI));
+ 
+         super.indirectDiffuse(builder);
+@@ -1955,7 +2041,7 @@ class LeafLightingModel extends THREE.PhysicalLightingModel {
+ // at the hall: next to the floor or a wall, a surface that faces it
+ // would fall out of the grid and turn black. Turn it just short of that.
+ 
+-function facingProbes(normal) {
++function facingProbes(normal: THREE.Node<'vec3'>) {
+     const reach = vec3(HALL.x / 7, HALL.height / 10, HALL.z / 20).mul(1.05); // see createProbes()
+     const low = vec3(-HALL.x, 0, -HALL.z).sub(positionWorld).div(reach).min(0);
+     const high = vec3(HALL.x, HALL.height, HALL.z).sub(positionWorld).div(reach).max(0);
+@@ -1974,7 +2060,7 @@ function facingProbes(normal) {
+ // What a glossy surface mirrors of the tall windows, blurred by its
+ // roughness: the garden below, the sky above.
+ 
+-function windowGlare(direction, spread) {
++function windowGlare(direction: THREE.Node<'vec3'>, spread: number) {
+     const t = float(HALL.x).sub(positionWorld.x).div(direction.x.max(0.02));
+     const y = positionWorld.y.add(direction.y.mul(t));
+     const z = positionWorld.z.add(direction.z.mul(t));
+@@ -2001,7 +2087,7 @@ function leafMaterial() {
+     const tone = trait.y,
+         openness = trait.z,
+         dryness = trait.w;
+-    const is = kind => step(abs(trait.x.sub(kind)), 0.5);
++    const is = (kind: number) => step(abs(trait.x.sub(kind)), 0.5);
+     const u = uv().x,
+         v = uv().y,
+         across = abs(u);
+@@ -2146,10 +2232,10 @@ function potGeometry() {
+     );
+ }
+ 
+-function soilGeometry(random) {
+-    const parts = [];
++function soilGeometry(random: () => number) {
++    const parts: THREE.BufferGeometry[] = [];
+ 
+-    const add = (geometry, trait) => {
++    const add = (geometry: THREE.BufferGeometry, trait: number[]) => {
+         const traits = new Float32Array(geometry.attributes.position.count * 4);
+         for (let i = 0; i < traits.length; i++) traits[i] = trait[i % 4];
+         geometry.setAttribute('leaf', new THREE.BufferAttribute(traits, 4));
+@@ -2182,7 +2268,7 @@ function soilGeometry(random) {
+     return mergeGeometries(parts);
+ }
+ 
+-function addPlants(plants) {
++function addPlants(plants: [number, number, string][]) {
+     const random = THREE.MathUtils.seededRandom;
+     random(11);
+ 
+@@ -2195,7 +2281,7 @@ function addPlants(plants) {
+     for (const [x, z, kind] of plants) {
+         const first = builder.count();
+         soil.set(x, 0.49, z);
+-        PLANT_SPECIES[kind](builder, soil, random);
++        PLANT_SPECIES[kind as keyof typeof PLANT_SPECIES](builder, soil, random);
+ 
+         // Leaves that reach the wall or the glass lean against it, and the
+         // heart of the plant gets less light than its crown.
+@@ -2241,13 +2327,13 @@ function createTwigTexture() {
+ 
+     const canvas = document.createElement('canvas');
+     canvas.width = canvas.height = size * count;
+-    const g = canvas.getContext('2d', { willReadFrequently: true });
++    const g = canvas.getContext('2d', { willReadFrequently: true })!;
+ 
+     const shadow = g.createRadialGradient(0, 0, 0.45, 0, 0, 1);
+     shadow.addColorStop(0, 'hsl( 100 40% 6% / 0.6 )');
+     shadow.addColorStop(1, 'hsl( 100 40% 6% / 0 )');
+ 
+-    const leaf = (x, y, angle, length, width, shade, hue = 86) => {
++    const leaf = (x: number, y: number, angle: number, length: number, width: number, shade: number, hue = 86) => {
+         // Only whole leaves: one cut by the edge would show a straight line.
+         const tipX = x + Math.cos(angle) * length,
+             tipY = y + Math.sin(angle) * length;
+@@ -2308,13 +2394,22 @@ function createTwigTexture() {
+ 
+     // A curved stem; calls back along it with the position and heading.
+ 
+-    const stem = (x, y, angle, length, bend, width, steps, callback) => {
++    const stem = (
++        x: number,
++        y: number,
++        angle: number,
++        length: number,
++        bend: number,
++        width: number,
++        steps: number,
++        callback: (x: number, y: number, angle: number, t: number) => void,
++    ) => {
+         g.strokeStyle = 'hsl( 60 25% 24% )';
+         g.lineWidth = width;
+         g.beginPath();
+         g.moveTo(x, y);
+ 
+-        const nodes = [];
++        const nodes: [number, number, number, number][] = [];
+ 
+         for (let i = 1; i <= steps; i++) {
+             x += (Math.cos(angle) * length) / steps;
+@@ -2486,7 +2581,7 @@ const BROAD = 0,
+ 
+ const _perlin = new ImprovedNoise();
+ 
+-function crownLumps(x, y, z) {
++function crownLumps(x: number, y: number, z: number) {
+     return 1 + _perlin.noise(x * 2.2, y * 2.2, z * 2.2) * 0.22 + _perlin.noise(x * 5 + 7, y * 5, z * 5) * 0.08;
+ }
+ 
+@@ -2494,15 +2589,24 @@ function crownLumps(x, y, z) {
+ // outer shell of each crown. `crown` holds where a point is inside its
+ // crown, in radii, which is what lights it, and a tone.
+ 
+-function foliageGeometry(crowns) {
++interface Crown {
++    position: THREE.Vector3;
++    radii: THREE.Vector3;
++    kind: number;
++    card: number;
++    count: number;
++    tone?: number;
++}
++
++function foliageGeometry(crowns: Crown[]) {
+     const random = THREE.MathUtils.seededRandom;
+     random(23);
+ 
+-    const positions = [],
+-        normals = [],
+-        uvs = [],
+-        inside = [],
+-        indices = [];
++    const positions: number[] = [],
++        normals: number[] = [],
++        uvs: number[] = [],
++        inside: number[] = [],
++        indices: number[] = [];
+ 
+     const outward = new THREE.Vector3(),
+         facing = new THREE.Vector3(),
+@@ -2572,7 +2676,7 @@ function foliageGeometry(crowns) {
+ 
+ // The far garden fades towards the bright sky.
+ 
+-function aerialHaze(lit) {
++function aerialHaze(lit: THREE.Node<'vec3'>) {
+     const amount = smoothstep(6, 34, positionWorld.sub(cameraPosition).length()).mul(0.3);
+ 
+     return mix(lit, color(0xe6e6c4).mul(1.3), amount);
+@@ -2652,9 +2756,16 @@ function buildYard() {
+     // The garden stays out of the sun's shadow map: at this low sun it
+     // would otherwise eclipse every sun patch on the deck and the pool.
+ 
+-    const crowns = [];
+-    const plant = (x, y, z, rx, ry, rz, options) =>
+-        crowns.push({ position: new THREE.Vector3(x, y, z), radii: new THREE.Vector3(rx, ry, rz), ...options });
++    const crowns: Crown[] = [];
++    const plant = (
++        x: number,
++        y: number,
++        z: number,
++        rx: number,
++        ry: number,
++        rz: number,
++        options: { kind: number; card: number; count: number; tone?: number },
++    ) => crowns.push({ position: new THREE.Vector3(x, y, z), radii: new THREE.Vector3(rx, ry, rz), ...options });
+ 
+     // Cypresses.
+ 
+@@ -2820,7 +2931,7 @@ function createNoiseTexture3D() {
+ 
+ // Sunlit dust and the steam over the pool, down to the water.
+ 
+-function buildHaze(sceneDepth) {
++function buildHaze(sceneDepth: THREE.TextureNode) {
+     const STEAM_HEIGHT = 1.8;
+ 
+     temporalOffset = uniform(0);
+@@ -2840,7 +2951,7 @@ function buildHaze(sceneDepth) {
+ 
+     // What the sun lights up.
+ 
+-    material.scatteringNode = Fn(({ positionRay: p }) => {
++    material.scatteringNode = Fn(({ positionRay: p }: { positionRay: THREE.Node<'vec3'> }) => {
+         // Drifting wisps; the coarse ones bend the fine ones into curls.
+         const drift = vec3(time.mul(0.012), time.mul(0.004), time.mul(0.007));
+ 
+@@ -2917,7 +3028,7 @@ function buildWater() {
+ 
+     // The deck shares its mirror, around the grate.
+ 
+-    const addFilm = (material, y, inner, outerX, outerZ) => {
++    const addFilm = (material: THREE.Material, y: number, inner: number, outerX: number, outerZ: number) => {
+         const ix = CHANNEL.x + inner,
+             iz = CHANNEL.z + inner;
+         const shape = new THREE.Shape()
+@@ -2969,18 +3080,28 @@ function buildSun() {
+     // Five taps on a disk that turns from pixel to pixel and, unlike
+     // PCFShadowFilter's, from frame to frame, so TRAA dissolves the pattern
+     // in the penumbrae.
+-    sun.shadow.filterNode = Fn(({ depthTexture, shadowCoord, shadow }) => {
+-        const turn = interleavedGradientNoise(screenCoordinate)
+-            .add(temporalOffset)
+-            .mul(Math.PI * 2);
+-        const tap = i =>
+-            texture(
+-                depthTexture,
+-                shadowCoord.xy.add(vogelDiskSample(i, 5, turn).mul(shadow.radius / shadow.mapSize.x)),
+-            ).compare(shadowCoord.z);
+-
+-        return tap(0).add(tap(1), tap(2), tap(3), tap(4)).div(5);
+-    });
++    sun.shadow.filterNode = Fn(
++        ({
++            depthTexture,
++            shadowCoord,
++            shadow,
++        }: {
++            depthTexture: THREE.Texture;
++            shadowCoord: THREE.Node<'vec3'>;
++            shadow: THREE.LightShadow;
++        }) => {
++            const turn = interleavedGradientNoise(screenCoordinate)
++                .add(temporalOffset)
++                .mul(Math.PI * 2);
++            const tap = (i: number) =>
++                texture(
++                    depthTexture,
++                    shadowCoord.xy.add(vogelDiskSample(i, 5, turn).mul(shadow.radius / shadow.mapSize.x)),
++                ).compare(shadowCoord.z);
++
++            return tap(0).add(tap(1), tap(2), tap(3), tap(4)).div(5);
++        },
++    );
+ 
+     // Pin the shadow camera to the solid world plus the water, so every
+     // view (main, mirror, probe bake) shares the same caustic shadow map.
+@@ -2991,7 +3112,7 @@ function buildSun() {
+     // Cast from the faces the sun sees. The default, the back faces, meet
+     // the floor behind a column or the next wall in a corner, and the
+     // shadow bias then opens a bright gap along the joint.
+-    scene.traverse(({ material, castShadow }) => {
++    scene.traverse(({ material, castShadow }: THREE.Object3D & { material?: THREE.Material }) => {
+         if (castShadow && material && material.side === THREE.FrontSide) material.shadowSide = THREE.FrontSide;
+     });
+ 
+@@ -3031,10 +3152,10 @@ function updateSun() {
+ 
+ function createProbes() {
+     if (hallProbes) {
+-        scene.remove(hallProbes, yardProbes, poolProbes);
++        scene.remove(hallProbes, yardProbes!, poolProbes!);
+         hallProbes.dispose();
+-        yardProbes.dispose();
+-        poolProbes.dispose();
++        yardProbes!.dispose();
++        poolProbes!.dispose();
+     }
+ 
+     hallProbes = new LightProbeGrid(HALL.x * 2, HALL.height, HALL.z * 2, 7, 5, 20); // probe columns clear the pillars
+@@ -3059,7 +3180,7 @@ function createProbes() {
+ // will be lit by; otherwise the first frame after the bake compiles them
+ // one by one and the page stays frozen for seconds after it is ready.
+ 
+-async function compileViews(scenePass, target) {
++async function compileViews(scenePass: THREE.PassNode, target: THREE.RenderTarget) {
+     // The mirror renders the scene into a half-float target, no MRT.
+     renderer.setRenderTarget(target);
+     const mirror = renderer.compileAsync(scene, camera);
+@@ -3078,7 +3199,7 @@ async function compileViews(scenePass, target) {
+ // ArrayCamera into a half-float target, and the camera count is part
+ // of the shaders, so this camera mirrors it. It halves the load time.
+ 
+-async function compileBake(target) {
++async function compileBake(target: THREE.RenderTarget) {
+     const directions = [
+         [1, 0, 0],
+         [-1, 0, 0],
+@@ -3109,10 +3230,10 @@ async function compileBake(target) {
+ 
+ // The probes see solid crowns instead of leaves.
+ 
+-function showBakeProxies(baking) {
++function showBakeProxies(baking: boolean) {
+     scene.traverse(object => {
+-        if (viewOnly.has(object.material)) object.visible = !baking;
+-        if (bakeOnly.has(object.material)) object.visible = baking;
++        if (viewOnly.has((object as THREE.Mesh).material)) object.visible = !baking;
++        if (bakeOnly.has((object as THREE.Mesh).material)) object.visible = baking;
+     });
+ }
+ 
+@@ -3124,14 +3245,14 @@ function bake() {
+     // Both grids see each other's light from the second pass on.
+ 
+     for (let pass = 0; pass <= params.bounces; pass++) {
+-        hallProbes.bake(renderer, scene, { ...options, pass });
+-        yardProbes.bake(renderer, scene, { ...options, pass });
+-        poolProbes.bake(renderer, scene, { ...options, pass });
++        hallProbes!.bake(renderer, scene, { ...options, pass });
++        yardProbes!.bake(renderer, scene, { ...options, pass });
++        poolProbes!.bake(renderer, scene, { ...options, pass });
+ 
+-        if (pass === 0) hallProbes.intensity = yardProbes.intensity = poolProbes.intensity = 1;
++        if (pass === 0) hallProbes!.intensity = yardProbes!.intensity = poolProbes!.intensity = 1;
+     }
+ 
+-    hallProbes.visible = yardProbes.visible = poolProbes.visible = params.bouncedLight;
++    hallProbes!.visible = yardProbes!.visible = poolProbes!.visible = params.bouncedLight;
+     showBakeProxies(false);
+ }
+ 
+@@ -3152,15 +3273,15 @@ function requestBake() {
+ // (positionLocal, ...) are left alone, since baking the transform
+ // would change what they see.
+ 
+-const LOCAL_SPACE_NODES = new Set([positionLocal, positionGeometry, normalLocal, normalGeometry]);
++const LOCAL_SPACE_NODES = new Set<THREE.Node>([positionLocal, positionGeometry, normalLocal, normalGeometry]);
+ 
+-function usesLocalSpace(material) {
++function usesLocalSpace(material: THREE.Material) {
+     if (material.userData.localSpace !== undefined) return material.userData.localSpace;
+ 
+     let found = false;
+ 
+     for (const key in material) {
+-        const node = material[key];
++        const node = material[key as keyof THREE.Material] as THREE.Node | undefined;
+ 
+         if (node && node.isNode === true) {
+             node.traverse(child => {
+@@ -3174,8 +3295,8 @@ function usesLocalSpace(material) {
+     return found;
+ }
+ 
+-function isStatic(object) {
+-    for (let o = object; o !== null; o = o.parent) if (o.userData.dynamic === true) return false;
++function isStatic(object: THREE.Object3D) {
++    for (let o: THREE.Object3D | null = object; o !== null; o = o.parent) if (o.userData.dynamic === true) return false;
+ 
+     return true;
+ }
+@@ -3183,9 +3304,15 @@ function isStatic(object) {
+ function optimizeStatics() {
+     scene.updateMatrixWorld(true);
+ 
+-    const groups = new Map();
++    const groups = new Map<string, THREE.Mesh[]>();
++
++    scene.traverse(child => {
++        const object = child as THREE.Mesh & {
++            isInstancedMesh?: boolean;
++            isBatchedMesh?: boolean;
++            isSkinnedMesh?: boolean;
++        };
+ 
+-    scene.traverse(object => {
+         if (
+             object.isMesh !== true ||
+             object.isInstancedMesh === true ||
+@@ -3217,7 +3344,7 @@ function optimizeStatics() {
+         ].join('|');
+ 
+         if (groups.has(key) === false) groups.set(key, []);
+-        groups.get(key).push(object);
++        groups.get(key)!.push(object);
+     });
+ 
+     for (const meshes of groups.values()) {
+@@ -3243,9 +3370,9 @@ function optimizeStatics() {
+             mesh.removeFromParent();
+ 
+             // Drop the groups that held only merged meshes.
+-            while (parent !== scene && parent.children.length === 0 && isStatic(parent)) {
+-                const next = parent.parent;
+-                parent.removeFromParent();
++            while (parent !== scene && parent!.children.length === 0 && isStatic(parent!)) {
++                const next = parent!.parent;
++                parent!.removeFromParent();
+                 parent = next;
+             }
+         }
+@@ -3305,7 +3432,7 @@ async function init() {
+     const sceneDepth = scenePass.getTextureNode('depth');
+ 
+     // The texture rather than the node of the pass, or compiling the haze would render it.
+-    buildHaze(texture(scenePass.renderTarget.depthTexture));
++    buildHaze(texture(scenePass.renderTarget.depthTexture!));
+ 
+     // The haze marches at a lower resolution in a pass of its own (also out of
+     // the mirror, which renders from inside the scene pass) and is added
+@@ -3317,7 +3444,7 @@ async function init() {
+ 
+     // Lights are filtered by layers too; the volume needs the same ones.
+     scene.traverse(object => {
+-        if (object.isLight) object.layers.enable(LAYER_HAZE);
++        if ((object as THREE.Light).isLight) object.layers.enable(LAYER_HAZE);
+     });
+ 
+     const solidLayers = new THREE.Layers();
+@@ -3342,7 +3469,8 @@ async function init() {
+     const hazeColor = hazePass.getTextureNode();
+ 
+     // These run in full-screen passes, whose own camera is not the view's.
+-    const viewDistance = depth => perspectiveDepthToViewZ(depth, camera.near, camera.far).negate();
++    const viewDistance = (depth: THREE.Node<'float'>) =>
++        perspectiveDepthToViewZ(depth, camera.near, camera.far).negate();
+ 
+     const upsampledHaze = Fn(() => {
+         const lowSize = vec2(textureSize(hazeColor, 0));
+@@ -3380,7 +3508,7 @@ async function init() {
+ 
+     const traaPass = traa(sceneColor, sceneDepth, scenePass.getTextureNode('velocity'), camera);
+ 
+-    const finish = input => {
++    const finish = (input: THREE.Node<'vec4'>) => {
+         const bloomPass = bloom(input, bloomStrength, 0.55, 0.9);
+ 
+         let hdr = input.rgb.add(bloomPass.rgb);
+@@ -3440,10 +3568,10 @@ async function init() {
+ }
+ 
+ function buildGUI() {
+-    const gui = renderer.inspector.createParameters('Sunlit Hall');
++    const gui = (renderer.inspector as Inspector).createParameters('Sunlit Hall');
+ 
+     // A feature's settings show only while it is enabled.
+-    const showWhen = (enabled, controllers) => {
++    const showWhen = (enabled: boolean, controllers: { show(): unknown; hide(): unknown }[]) => {
+         for (const controller of controllers) enabled ? controller.show() : controller.hide();
+     };
+ 
+@@ -3498,7 +3626,7 @@ function buildGUI() {
+         .add(params, 'bouncedLight')
+         .name('bounced light')
+         .onChange(v => {
+-            hallProbes.visible = yardProbes.visible = poolProbes.visible = v;
++            hallProbes!.visible = yardProbes!.visible = poolProbes!.visible = v;
+             showWhen(v, bouncedSettings);
+         });
+     const bouncedSettings = [
+@@ -3533,7 +3661,7 @@ function onWindowResize() {
+ // Walking
+ // ------------------------------------------------------------------
+ 
+-function blocked(x, z) {
++function blocked(x: number, z: number) {
+     const r = 0.25;
+ 
+     if (x < -HALL.x + r || x > HALL.x - r || z < -HALL.z + r || z > HALL.z - r) return true;
+@@ -3549,7 +3677,7 @@ const _forward = new THREE.Vector3();
+ const _right = new THREE.Vector3();
+ const _input = new THREE.Vector2();
+ 
+-function walk(delta) {
++function walk(delta: number) {
+     const input = _input.set(
+         (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0),
+         (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0),
 diff --git a/examples-testing/examples/webgpu_depth_texture.ts b/examples-testing/examples/webgpu_depth_texture.ts
 index 252314590..0f4780f4f 100644
 --- a/examples-testing/examples/webgpu_depth_texture.ts
@@ -19932,7 +20946,7 @@ index f27712342..bf2dc6c98 100644
      });
  
 diff --git a/examples-testing/examples/webgpu_meshlets_city.ts b/examples-testing/examples/webgpu_meshlets_city.ts
-index 18bed0828..c1fa46368 100644
+index 31ad86a5e..4a9ca3f64 100644
 --- a/examples-testing/examples/webgpu_meshlets_city.ts
 +++ b/examples-testing/examples/webgpu_meshlets_city.ts
 @@ -34,15 +34,34 @@ import { CityGenerator, createBuildingMaterial, createRoadMaterial } from 'three
@@ -20094,7 +21108,7 @@ index 18bed0828..c1fa46368 100644
  
      if (parameters.antialiasing === 'traa') {
          // the thin windows of distant towers are resolved over several frames, the velocity
-@@ -390,7 +409,10 @@ function setupPostProcessing() {
+@@ -393,7 +412,10 @@ function setupPostProcessing() {
      renderPipeline.outputNode = colorNode.add(bloomPass);
      renderPipeline.needsUpdate = true;
  
@@ -20106,7 +21120,7 @@ index 18bed0828..c1fa46368 100644
  }
  
  function updateSun() {
-@@ -464,36 +486,37 @@ function updateBuildingMaterial() {
+@@ -467,36 +489,37 @@ function updateBuildingMaterial() {
      materials.building = createBuildingMaterial(city.layout, city.seedNode, getBuildingOptions());
  
      tilesGroup.traverse(object => {
@@ -20151,7 +21165,7 @@ index 18bed0828..c1fa46368 100644
  
      sunLight.shadow.needsUpdate = true;
  }
-@@ -511,10 +534,10 @@ function generateCity() {
+@@ -514,10 +537,10 @@ function generateCity() {
      // each tower is the first level of a LOD object, the same geometry with the cheaper material is the second
  
      if (parameters.farMaterial) {
@@ -20164,7 +21178,7 @@ index 18bed0828..c1fa46368 100644
          });
  
          for (const tower of skyscrapers) {
-@@ -522,7 +545,7 @@ function generateCity() {
+@@ -525,7 +548,7 @@ function generateCity() {
              lod.position.copy(tower.position);
              lod.quaternion.copy(tower.quaternion);
              lod.scale.copy(tower.scale);
@@ -20173,7 +21187,7 @@ index 18bed0828..c1fa46368 100644
  
              tower.position.set(0, 0, 0);
              tower.quaternion.identity();
-@@ -599,19 +622,19 @@ function generateCity() {
+@@ -602,19 +625,19 @@ function generateCity() {
  
      cityGroup.traverse(child => {
          if (child.name === 'Skyscraper') {
@@ -20196,7 +21210,7 @@ index 18bed0828..c1fa46368 100644
      if (controls) controls.dispose();
  
      if (mode === 'walk') {
-@@ -646,14 +669,14 @@ function animate() {
+@@ -649,14 +672,14 @@ function animate() {
      if (parameters.camera === 'walk') {
          const distance = (keys.ShiftLeft || keys.ShiftRight ? RUN_SPEED : WALK_SPEED) * delta;
  
@@ -21867,7 +22881,7 @@ index 7f6382130..0c8f65e1b 100644
      gui.add(threshold, 'value', 0, 0.9).name('threshold');
      gui.add(samples, 'value', 2, 128, 1).name('samples');
 diff --git a/examples-testing/examples/webgpu_postprocessing_ao.ts b/examples-testing/examples/webgpu_postprocessing_ao.ts
-index cdb22dd05..d89e04b23 100644
+index 9235035d7..008006464 100644
 --- a/examples-testing/examples/webgpu_postprocessing_ao.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_ao.ts
 @@ -13,9 +13,9 @@ import {
@@ -21901,7 +22915,7 @@ index cdb22dd05..d89e04b23 100644
  
  const params = {
      aoType: 'GTAO',
-@@ -168,7 +174,7 @@ async function init() {
+@@ -170,7 +176,7 @@ async function init() {
  
      // wall-mounted spotlights
  
@@ -21910,7 +22924,7 @@ index cdb22dd05..d89e04b23 100644
          const light = new THREE.SpotLight(0xffe09e, 40);
          light.position.copy(position);
          light.angle = 0.6;
-@@ -191,7 +197,7 @@ async function init() {
+@@ -193,7 +199,7 @@ async function init() {
      const floorCanvas = document.createElement('canvas');
      floorCanvas.width = tilesX * 32;
      floorCanvas.height = tilesZ * 32;
@@ -21919,7 +22933,7 @@ index cdb22dd05..d89e04b23 100644
  
      for (let x = 0; x < tilesX; x++) {
          for (let z = 0; z < tilesZ; z++) {
-@@ -251,7 +257,7 @@ async function init() {
+@@ -253,7 +259,7 @@ async function init() {
  
      const columnMat = new THREE.MeshStandardMaterial({ color: '#e8e4de', roughness: 0.5, metalness: 0 });
  
@@ -21928,7 +22942,7 @@ index cdb22dd05..d89e04b23 100644
          const columnGroup = new THREE.Group();
  
          const base = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), columnMat);
-@@ -392,7 +398,7 @@ async function init() {
+@@ -394,7 +400,7 @@ async function init() {
  
      // picture frames
  
@@ -21937,7 +22951,7 @@ index cdb22dd05..d89e04b23 100644
          const frameGroup = new THREE.Group();
          const t = 0.1;
  
-@@ -493,7 +499,7 @@ async function init() {
+@@ -495,7 +501,7 @@ async function init() {
  
      // GUI
  
@@ -21946,7 +22960,7 @@ index cdb22dd05..d89e04b23 100644
      gui.add(params, 'aoType', ['GTAO', 'SSAO'])
          .name('AO type')
          .onChange(() => {
-@@ -553,14 +559,14 @@ function updateParameters() {
+@@ -555,14 +561,14 @@ function updateParameters() {
      aoPass.resolutionScale = params.resolutionScale;
  
      if (params.aoType === 'SSAO') {
@@ -22548,7 +23562,7 @@ index 11a067c9a..fcc309745 100644
      compose = sceneMask2.mix(compose, texture(texture2));
  
 diff --git a/examples-testing/examples/webgpu_postprocessing_motion_blur.ts b/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
-index 502d04c0e..556bca1b5 100644
+index 34eeb5f1b..62a223f7c 100644
 --- a/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_motion_blur.ts
 @@ -8,10 +8,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -22590,7 +23604,7 @@ index 502d04c0e..556bca1b5 100644
      morphRight.position.set(3.5, 1.5, 4);
      scene.add(morphRight);
  
-@@ -188,7 +194,7 @@ function init() {
+@@ -191,7 +197,7 @@ function init() {
  
      //
  
@@ -22599,7 +23613,7 @@ index 502d04c0e..556bca1b5 100644
      gui.add(controls, 'autoRotate');
      gui.add(blurAmount, 'value', 0, 3).name('blur amount');
      gui.add(params, 'speed', 0, 2);
-@@ -217,7 +223,7 @@ function animate() {
+@@ -220,7 +226,7 @@ function animate() {
      boxLeft.scale.setScalar(1 + Math.sin(timer.getElapsed() * 10 * speed) * 0.2);
  
      morphRight.rotation.y += delta * 4 * speed;
@@ -23468,7 +24482,7 @@ index 8c1a883f8..ace7e27ca 100644
  
      controls.enabled = !event.shiftKey;
 diff --git a/examples-testing/examples/webgpu_postprocessing_sss.ts b/examples-testing/examples/webgpu_postprocessing_sss.ts
-index b79e94375..46e6acb01 100644
+index 3f2c70d01..833256f81 100644
 --- a/examples-testing/examples/webgpu_postprocessing_sss.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_sss.ts
 @@ -8,7 +8,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -23497,7 +24511,7 @@ index b79e94375..46e6acb01 100644
              }
          });
      });
-@@ -145,7 +149,7 @@ async function init() {
+@@ -144,7 +148,7 @@ async function init() {
  
      const types = { 'Scene with Shadow Maps + SSS': 0, 'Scene with Shadow Maps': 1, SSS: 2 };
  
@@ -23507,7 +24521,7 @@ index b79e94375..46e6acb01 100644
      gui.add(sssPass.shadowIntensity, 'value', 0, 1).name('shadow intensity');
      gui.add(sssPass.maxDistance, 'value', 0.01, 1).name('max ray distance');
 diff --git a/examples-testing/examples/webgpu_postprocessing_traa.ts b/examples-testing/examples/webgpu_postprocessing_traa.ts
-index bb62837b9..0aa8ce3ef 100644
+index 8af698e78..4c2ee59ec 100644
 --- a/examples-testing/examples/webgpu_postprocessing_traa.ts
 +++ b/examples-testing/examples/webgpu_postprocessing_traa.ts
 @@ -4,7 +4,10 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
@@ -26282,7 +27296,7 @@ index c4a749307..1440d8b72 100644
      gui.add(params, 'resolutionScale', 0.25, 1.0, 0.25).onChange(value => {
          scenePass.setResolutionScale(value);
 diff --git a/examples-testing/examples/webgpu_upscaling_taau.ts b/examples-testing/examples/webgpu_upscaling_taau.ts
-index d4169bafa..55a7d33fc 100644
+index 6f8904f9d..b3803d322 100644
 --- a/examples-testing/examples/webgpu_upscaling_taau.ts
 +++ b/examples-testing/examples/webgpu_upscaling_taau.ts
 @@ -16,7 +16,13 @@ const params = {
@@ -26300,7 +27314,7 @@ index d4169bafa..55a7d33fc 100644
  
  init();
  
-@@ -100,14 +106,14 @@ async function init() {
+@@ -103,14 +109,14 @@ async function init() {
  
      // gui
  
@@ -26641,7 +27655,7 @@ index a591347fb..4c82ec1a5 100644
      const rayMarching = gui.addFolder('Ray Marching');
      rayMarching.add(params, 'resolution', 0.1, 1).onChange(resolution => {
 diff --git a/examples-testing/examples/webgpu_volume_lighting_traa.ts b/examples-testing/examples/webgpu_volume_lighting_traa.ts
-index 97234b03a..d165c41cc 100644
+index 1eba018e4..94ffffb49 100644
 --- a/examples-testing/examples/webgpu_volume_lighting_traa.ts
 +++ b/examples-testing/examples/webgpu_volume_lighting_traa.ts
 @@ -28,11 +28,16 @@ import { haltonSequence } from 'three/addons/math/Halton.js';
@@ -26679,7 +27693,7 @@ index 97234b03a..d165c41cc 100644
              texture3D(noiseTexture3D, positionRay.add(timeScaled.mul(timeScale)).mul(scale).mod(1), 0).r.add(0.5);
  
          let density = sampleGrain(0.1);
-@@ -218,7 +223,7 @@ function init() {
+@@ -221,7 +226,7 @@ function init() {
          animated: true,
      };
  
@@ -26810,7 +27824,7 @@ index eed45c392..43e80abca 100644
      gui.add(steps, 'value', 0, 300, 1).name('steps');
      gui.add(refine, 'value').name('refine');
 diff --git a/examples-testing/examples/webgpu_vxgi.ts b/examples-testing/examples/webgpu_vxgi.ts
-index d7c30131c..b3c315781 100644
+index 87363b633..264a5f3e4 100644
 --- a/examples-testing/examples/webgpu_vxgi.ts
 +++ b/examples-testing/examples/webgpu_vxgi.ts
 @@ -25,7 +25,11 @@ if (WebGPU.isAvailable() === false) {
@@ -26826,7 +27840,7 @@ index d7c30131c..b3c315781 100644
  
  init();
  
-@@ -198,7 +202,7 @@ async function init() {
+@@ -197,7 +201,7 @@ async function init() {
      const types = { Combined: 0, Direct: 3, AO: 1, GI: 2 };
      const debugTypes = { Off: 0, Radiance: 1, Opacity: 2 };
  
@@ -26836,7 +27850,7 @@ index d7c30131c..b3c315781 100644
      gui.add(params, 'debug', debugTypes).name('voxel view').onChange(updatePostprocessing);
      gui.add(giPass.debugLevel, 'value', 0, 4, 1).name('voxel view level');
 diff --git a/examples-testing/examples/webgpu_vxgi_sponza.ts b/examples-testing/examples/webgpu_vxgi_sponza.ts
-index b8425274d..47cd69f74 100644
+index 3af37722e..83d1b790c 100644
 --- a/examples-testing/examples/webgpu_vxgi_sponza.ts
 +++ b/examples-testing/examples/webgpu_vxgi_sponza.ts
 @@ -26,9 +26,14 @@ const MODEL_INDEX_URL =
@@ -26878,7 +27892,7 @@ index b8425274d..47cd69f74 100644
          }
      });
  
-@@ -190,11 +195,11 @@ async function init() {
+@@ -189,11 +194,11 @@ async function init() {
          const azimuth = THREE.MathUtils.degToRad(params.lightAzimuth);
  
          sun.setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
@@ -26894,7 +27908,7 @@ index b8425274d..47cd69f74 100644
      }
  
      updateLightPosition();
-@@ -202,7 +207,7 @@ async function init() {
+@@ -201,7 +206,7 @@ async function init() {
      const types = { Combined: 0, Direct: 3, AO: 1, GI: 2 };
      const debugTypes = { Off: 0, Radiance: 1, Opacity: 2 };
  
@@ -26903,7 +27917,7 @@ index b8425274d..47cd69f74 100644
  
      const effectFolder = gui.addFolder('Effect Settings');
      effectFolder.add(params, 'output', types).onChange(updatePostprocessing);
-@@ -227,8 +232,8 @@ async function init() {
+@@ -226,8 +231,8 @@ async function init() {
      lightingFolder
          .add(params, 'lightIntensity', 0, 100, 0.1)
          .name('Light Intensity')
@@ -26914,7 +27928,7 @@ index b8425274d..47cd69f74 100644
          });
      lightingFolder.add(ambientLight, 'intensity', 0, 1, 0.01).name('Ambient Intensity');
  
-@@ -258,9 +263,17 @@ async function init() {
+@@ -257,9 +262,17 @@ async function init() {
      window.addEventListener('resize', onWindowResize);
  }
  
@@ -26933,7 +27947,7 @@ index b8425274d..47cd69f74 100644
      const sponzaInfo = models.find(model => model.name === 'Sponza');
  
      if (!sponzaInfo) {
-@@ -286,7 +299,7 @@ function onWindowResize() {
+@@ -285,7 +298,7 @@ function onWindowResize() {
      renderer.setSize(window.innerWidth, window.innerHeight);
  }
  
