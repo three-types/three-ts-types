@@ -87,4 +87,8 @@ export const interleavedGradientNoise: (position: Node) => Node<"float">;
 
 export const clampHalfFloat: (color: Node<"vec4">) => Node<"vec4">;
 
-export const vogelDiskSample: (sampleIndex: Node, samplesCount: Node, phi: Node) => Node<"vec2">;
+export const vogelDiskSample: (
+    sampleIndex: Node | number,
+    samplesCount: Node | number,
+    phi: Node | number,
+) => Node<"vec2">;
