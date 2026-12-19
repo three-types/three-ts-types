@@ -16,8 +16,8 @@ if (WebGPU.isAvailable() === false) {
     throw new Error('No WebGPU support');
 }
 
-let camera, scene, renderer, controls;
-let pipelines;
+let camera: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGPURenderer, controls: OrbitControls;
+let pipelines: { dag: MeshletDrawingPipeline; object: MeshletDrawingPipeline };
 
 const size = 4000;
 const segments = 1024;
@@ -110,19 +110,21 @@ async function init() {
 
     scene.add(new THREE.Mesh(geometry, material));
 
-    document.getElementById('triangleCount').innerText = new Intl.NumberFormat().format(geometry.index.count / 3);
+    document.getElementById('triangleCount')!.innerText = new Intl.NumberFormat().format(geometry.index!.count / 3);
 
-    const parameterGroup = renderer.inspector.createParameters('Parameters');
+    const parameterGroup = (renderer.inspector as Inspector).createParameters('Parameters');
 
-    parameterGroup.add(options, 'Mode', { 'Meshlet Debug': 'Meshlet Debug', Material: 'Material' }).onChange(value => {
-        for (const pipeline of Object.values(pipelines)) pipeline.debug = value === 'Meshlet Debug';
-    });
+    parameterGroup
+        .add(options, 'Mode', { 'Meshlet Debug': 'Meshlet Debug', Material: 'Material' })
+        .onChange((value: string) => {
+            for (const pipeline of Object.values(pipelines)) pipeline.debug = value === 'Meshlet Debug';
+        });
 
-    parameterGroup.add(options, 'DAG').onChange(value => {
+    parameterGroup.add(options, 'DAG').onChange((value: boolean) => {
         renderer.drawingPipeline = value ? pipelines.dag : pipelines.object;
     });
 
-    parameterGroup.add(options, 'LOD Threshold', 1, 15, 0.1).onChange(value => {
+    parameterGroup.add(options, 'LOD Threshold', 1, 15, 0.1).onChange((value: number) => {
         for (const pipeline of Object.values(pipelines)) pipeline.lodThreshold = value;
     });
 

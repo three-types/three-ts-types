@@ -25,14 +25,14 @@ const parameters = {
 const COUNT = 25; // statues per side
 const SPACING = 6;
 
-const stats = document.getElementById('stats');
+const stats = document.getElementById('stats')!;
 
 // colors the levels to show which one draws each pixel in the transitions
 
 const tint = uniform(parameters.tint ? 1 : 0);
 
-let renderer, scene, camera, controls;
-const lods = [];
+let renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, controls: OrbitControls;
+const lods: THREE.LOD[] = [];
 
 init();
 
@@ -87,7 +87,7 @@ async function init() {
     geometry.computeVertexNormals();
     geometry.computeBoundingBox();
 
-    const box = geometry.boundingBox;
+    const box = geometry.boundingBox!;
     const size = box.getSize(new THREE.Vector3());
 
     geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
@@ -103,8 +103,8 @@ async function init() {
 
     const atlas = new ImpostorAtlas(statue);
 
-    const impostorMaterial = atlas.material;
-    const albedo = impostorMaterial.colorNode; // the alpha is the coverage of the view
+    const impostorMaterial = atlas.material as THREE.MeshStandardNodeMaterial;
+    const albedo = impostorMaterial.colorNode as THREE.Node<'vec4'>; // the alpha is the coverage of the view
     impostorMaterial.colorNode = vec4(mix(albedo.rgb, color(0x4070d8), tint), albedo.a);
 
     // the masks of the statue and of its impostor are complementary in the transitions, in the shadows too
@@ -149,13 +149,13 @@ function updateLevels() {
 }
 
 function createGUI() {
-    const gui = renderer.inspector.createParameters('Settings');
+    const gui = (renderer.inspector as Inspector).createParameters('Settings');
 
     gui.add(parameters, 'distance', 5, 100, 1).name('LOD distance').onChange(updateLevels);
     gui.add(parameters, 'hysteresis', 0, 1, 0.01).name('Transition band').onChange(updateLevels);
     gui.add(parameters, 'tint')
         .name('Tint levels')
-        .onChange(value => (tint.value = value ? 1 : 0));
+        .onChange((value: boolean) => (tint.value = value ? 1 : 0));
 }
 
 function onWindowResize() {

@@ -28,11 +28,16 @@ import { haltonSequence } from 'three/addons/math/Halton.js';
 // Halton(2, 3) offsets, the same 32 as TRAA's jitter
 const _haltonOffsets = haltonSequence(2, 3, 32);
 
-let renderer, scene, camera;
-let volumetricMesh, teapot, pointLight, spotLight;
-let renderPipeline;
-let temporalOffset, temporalRotation, shaderTime;
-let params;
+let renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera;
+let volumetricMesh: THREE.Mesh<THREE.BoxGeometry, THREE.VolumeNodeMaterial>,
+    teapot: THREE.Mesh<TeapotGeometry, THREE.MeshStandardMaterial>,
+    pointLight: THREE.PointLight,
+    spotLight: THREE.SpotLight;
+let renderPipeline: THREE.RenderPipeline;
+let temporalOffset: THREE.UniformNode<'float'>,
+    temporalRotation: THREE.UniformNode<'float'>,
+    shaderTime: THREE.UniformNode<'float'>;
+let params: { traa: boolean; animated: boolean };
 
 init();
 
@@ -114,10 +119,10 @@ function init() {
     volumetricMaterial.offsetNode = fract(
         interleavedGradientNoise(screenCoordinate.add(temporalJitter2D.mul(100))).add(temporalOffset),
     );
-    volumetricMaterial.scatteringNode = Fn(({ positionRay }) => {
+    volumetricMaterial.scatteringNode = Fn(({ positionRay }: { positionRay: THREE.Node<'vec3'> }) => {
         const timeScaled = vec3(shaderTime, 0, shaderTime.mul(0.3));
 
-        const sampleGrain = (scale, timeScale = 1) =>
+        const sampleGrain = (scale: number, timeScale = 1) =>
             texture3D(noiseTexture3D, positionRay.add(timeScaled.mul(timeScale)).mul(scale).mod(1), 0).r.add(0.5);
 
         let density = sampleGrain(0.1);
@@ -218,7 +223,7 @@ function init() {
         animated: true,
     };
 
-    const gui = renderer.inspector.createParameters('Volumetric Lighting');
+    const gui = (renderer.inspector as Inspector).createParameters('Volumetric Lighting');
 
     gui.add(params, 'animated');
     gui.add(params, 'traa').name('TRAA').onChange(updatePostProcessing);

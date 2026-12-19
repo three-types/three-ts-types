@@ -26,14 +26,23 @@ const parameters = {
     rotate: true,
 };
 
-const status = document.getElementById('status');
-const stats = document.getElementById('stats');
+const status = document.getElementById('status')!;
+const stats = document.getElementById('stats')!;
 const timer = new THREE.Timer();
 
-let renderer, scene, camera, controls, pipelines, sunLight;
-let geometry,
-    material,
-    statues = null;
+let renderer: THREE.WebGPURenderer,
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    controls: OrbitControls,
+    pipelines: {
+        Meshlet: MeshletDrawingPipeline;
+        'Visibility Buffer': VisibilityBufferDrawingPipeline;
+        [key: string]: THREE.StandardDrawingPipeline;
+    },
+    sunLight: THREE.DirectionalLight;
+let geometry: THREE.BufferGeometry,
+    material: THREE.MeshStandardNodeMaterial,
+    statues: THREE.InstancedMesh | null = null;
 
 init().catch(error => {
     status.textContent = error.message;
@@ -118,7 +127,7 @@ async function init() {
     // stand the statue on the ground with a height of 4 units
 
     geometry.computeBoundingBox();
-    const box = geometry.boundingBox;
+    const box = geometry.boundingBox!;
     const size = box.getSize(new THREE.Vector3());
     geometry.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
     geometry.scale(4 / size.y, 4 / size.y, 4 / size.y);
@@ -195,7 +204,7 @@ async function prepare() {
         await renderer.compileAsync(scene, camera);
         status.textContent = '';
     } catch (error) {
-        status.textContent = error.message;
+        status.textContent = (error as Error).message;
         console.error(error);
     } finally {
         renderer.setAnimationLoop(animate);
@@ -207,7 +216,7 @@ function createGUI() {
 
     const meshletPipelines = [pipelines['Meshlet'], pipelines['Visibility Buffer']];
 
-    const gui = renderer.inspector.createParameters('Settings');
+    const gui = (renderer.inspector as Inspector).createParameters('Settings');
     gui.add(parameters, 'pipeline', Object.keys(pipelines))
         .name('Pipeline')
         .onChange(() => {
@@ -281,22 +290,22 @@ function onWindowResize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-function formatCount(value) {
+function formatCount(value: number) {
     if (value >= 1e9) return (value / 1e9).toFixed(1) + 'B';
     if (value >= 1e6) return (value / 1e6).toFixed(1) + 'M';
     if (value >= 1e3) return (value / 1e3).toFixed(0) + 'k';
     return value.toString();
 }
 
-function animate(time) {
+function animate(time: number) {
     timer.update(time);
     controls.update(timer.getDelta());
     renderer.render(scene, camera);
 
-    let text = `${formatCount((parameters.statues * geometry.index.count) / 3)} triangles in the scene`;
+    let text = `${formatCount((parameters.statues * geometry.index!.count) / 3)} triangles in the scene`;
 
     if (renderer.drawingPipeline !== pipelines['Default (slow)']) {
-        const info = renderer.drawingPipeline.info;
+        const info = (renderer.drawingPipeline as MeshletDrawingPipeline).info;
         text += ` | ${formatCount(info.triangles)} drawn in ${formatCount(info.clusters)} clusters`;
         if (info.transitionClusters > 0) text += ` (${formatCount(info.transitionClusters)} in transitions)`;
     }

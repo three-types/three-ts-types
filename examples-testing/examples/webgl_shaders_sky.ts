@@ -4,11 +4,11 @@ import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 
-let camera, scene, renderer;
+let camera: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGLRenderer;
 
-let sky, sun;
+let sky: Sky, sun: THREE.Vector3;
 
-let sphere, cubeCamera;
+let sphere: THREE.Mesh, cubeCamera: THREE.CubeCamera;
 
 init();
 
@@ -24,7 +24,22 @@ function initSky() {
 
     // Earth is the base, the other planets override it
 
-    const presets = {
+    interface SkyPreset {
+        rayleigh: number;
+        mieCoefficient: number;
+        mieDirectionalG: number;
+        mieDirectionalGSpread: number;
+        mieColor: THREE.Color;
+        mieAlbedo: THREE.Color;
+        absorptionScale: number;
+        absorptionColor: THREE.Color;
+        sunSize: number;
+        cloudCoverage: number;
+        cloudDensity: number;
+        cloudElevation: number;
+    }
+
+    const presets: { Earth: SkyPreset; [planet: string]: Partial<SkyPreset> } = {
         Earth: {
             rayleigh: 3,
             mieCoefficient: 0.025,
@@ -72,16 +87,16 @@ function initSky() {
         azimuth: -150,
         exposure: 0.05,
         showSunDisc: true,
-    };
+    } as { planet: string; elevation: number; azimuth: number; exposure: number; showSunDisc: boolean } & SkyPreset;
 
-    const copy = value => (value.isColor ? value.clone() : value);
+    const copy = (value: any) => (value.isColor ? value.clone() : value);
 
-    for (const key in presets.Earth) effectController[key] = copy(presets.Earth[key]);
+    for (const key in presets.Earth) (effectController as any)[key] = copy(presets.Earth[key as keyof SkyPreset]);
 
     function applyPreset() {
         const preset = { ...presets.Earth, ...presets[effectController.planet] };
 
-        for (const key in preset) controllers[key].setValue(copy(preset[key]));
+        for (const key in preset) controllers[key].setValue(copy(preset[key as keyof SkyPreset]));
 
         guiChanged();
     }
@@ -113,7 +128,7 @@ function initSky() {
     }
 
     const gui = new GUI();
-    const controllers = {};
+    const controllers: Record<string, { setValue(value: unknown): unknown }> = {};
 
     gui.add(effectController, 'planet', Object.keys(presets)).onChange(applyPreset);
     controllers.rayleigh = gui.add(effectController, 'rayleigh', 0.0, 4, 0.001).onChange(guiChanged);

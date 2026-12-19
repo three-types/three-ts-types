@@ -8,10 +8,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { Inspector } from 'three/addons/inspector/Inspector.js';
 
-let camera, scene, renderer;
-let boxLeft, boxRight, morphLeft, morphRight, model, mixer, timer;
-let renderPipeline;
-let controls;
+let camera: THREE.PerspectiveCamera, scene: THREE.Scene, renderer: THREE.WebGPURenderer;
+let boxLeft: THREE.Mesh,
+    boxRight: THREE.Mesh,
+    morphLeft: THREE.Mesh,
+    morphRight: THREE.Mesh,
+    model: THREE.Group,
+    mixer: THREE.AnimationMixer,
+    timer: THREE.Timer;
+let renderPipeline: THREE.RenderPipeline;
+let controls: OrbitControls;
 
 const params = {
     speed: 1.0,
@@ -57,7 +63,7 @@ function init() {
         model.rotation.y = Math.PI / 2;
 
         model.traverse(function (child) {
-            if (child.isMesh) {
+            if ((child as THREE.Mesh).isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true;
             }
@@ -134,7 +140,7 @@ function init() {
     morphGeometry.morphAttributes.position = [new THREE.Float32BufferAttribute(spherePositions, 3)];
 
     morphRight = new THREE.Mesh(morphGeometry, material);
-    morphRight.morphTargetInfluences[0] = 0.5;
+    morphRight.morphTargetInfluences![0] = 0.5;
     morphRight.position.set(3.5, 1.5, 4);
     scene.add(morphRight);
 
@@ -188,7 +194,7 @@ function init() {
 
     //
 
-    const gui = renderer.inspector.createParameters('Motion Blur Settings');
+    const gui = (renderer.inspector as Inspector).createParameters('Motion Blur Settings');
     gui.add(controls, 'autoRotate');
     gui.add(blurAmount, 'value', 0, 3).name('blur amount');
     gui.add(params, 'speed', 0, 2);
@@ -217,7 +223,7 @@ function animate() {
     boxLeft.scale.setScalar(1 + Math.sin(timer.getElapsed() * 10 * speed) * 0.2);
 
     morphRight.rotation.y += delta * 4 * speed;
-    morphLeft.morphTargetInfluences[0] = 0.5 + Math.sin(timer.getElapsed() * 10 * speed) * 0.5;
+    morphLeft.morphTargetInfluences![0] = 0.5 + Math.sin(timer.getElapsed() * 10 * speed) * 0.5;
 
     if (model) {
         mixer.update(delta * speed);

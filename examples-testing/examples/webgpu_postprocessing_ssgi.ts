@@ -23,7 +23,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { Inspector } from 'three/addons/inspector/Inspector.js';
 
-let camera, scene, renderer, renderPipeline, controls;
+let camera: THREE.PerspectiveCamera,
+    scene: THREE.Scene,
+    renderer: THREE.WebGPURenderer,
+    renderPipeline: THREE.RenderPipeline,
+    controls: OrbitControls;
 
 init();
 
@@ -208,7 +212,7 @@ async function init() {
 
     const types = { Combined: 0, Direct: 3, AO: 1, Coverage: 4, GI: 2 };
 
-    const gui = renderer.inspector.createParameters('SSGI settings');
+    const gui = (renderer.inspector as Inspector).createParameters('SSGI settings');
     gui.add(params, 'output', types).onChange(updatePostprocessing);
     gui.add(giPass.sliceCount, 'value', 1, 4, 1).name('slice count');
     gui.add(giPass.stepCount, 'value', 1, 32, 1).name('step count');

@@ -34,7 +34,11 @@ import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 
 const LAYER_REFLECTION = 1;
 
-let camera, scene, renderer, renderPipeline, controls;
+let camera: THREE.PerspectiveCamera,
+    scene: THREE.Scene,
+    renderer: THREE.WebGPURenderer,
+    renderPipeline: THREE.RenderPipeline,
+    controls: OrbitControls;
 
 init();
 
@@ -48,7 +52,7 @@ async function init() {
     noiseTexture.wrapS = THREE.RepeatWrapping;
     noiseTexture.wrapT = THREE.RepeatWrapping;
 
-    const noise = position => texture(noiseTexture, position, 0).rgb;
+    const noise = (position: THREE.Node<'vec2'>) => texture(noiseTexture, position, 0).rgb;
 
     // Sky
 
@@ -91,7 +95,7 @@ async function init() {
 
     auroraMaterial.scatteringNode = () => float(0);
 
-    auroraMaterial.scatteringEmissiveNode = Fn(({ positionRay }) => {
+    auroraMaterial.scatteringEmissiveNode = Fn(({ positionRay }: { positionRay: THREE.Node<'vec3'> }) => {
         const drift = time.mul(speed).mul(0.004);
 
         // Parallel arcs, bent into folds
@@ -157,7 +161,7 @@ async function init() {
         .rg.add(noise(positionWorld.xz.mul(0.11).sub(time.mul(0.01))).gb)
         .sub(1);
 
-    reflection.uvNode = reflection.uvNode.add(ripples.mul(vec2(0.012, 0.05)));
+    reflection.uvNode = reflection.uvNode!.add(ripples.mul(vec2(0.012, 0.05)));
 
     const fresnel = view.normalize().y.oneMinus().pow(4);
 
@@ -211,11 +215,11 @@ async function init() {
 
     // GUI
 
-    const gui = renderer.inspector.createParameters('Aurora');
+    const gui = (renderer.inspector as Inspector).createParameters('Aurora');
     gui.add(intensity, 'value', 0, 3).name('intensity');
     gui.add(speed, 'value', 0, 5).name('speed');
     gui.add(auroraMaterial, 'steps', 10, 80, 1);
-    gui.add({ resolution: auroraPass.getResolutionScale() }, 'resolution', 0.1, 1).onChange(value =>
+    gui.add({ resolution: auroraPass.getResolutionScale() }, 'resolution', 0.1, 1).onChange((value: number) =>
         auroraPass.setResolutionScale(value),
     );
 

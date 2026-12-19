@@ -16,14 +16,18 @@ const MODEL_INDEX_URL =
     'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json';
 const SAMPLE_ASSETS_BASE_URL = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/';
 
-let camera, scene, renderer, controls, timer;
-let model = null,
-    probes = null,
-    probeBaker = null,
-    probesHelper = null;
-let sunLight = null,
-    sky = null;
-let pipelines;
+let camera: THREE.PerspectiveCamera,
+    scene: THREE.Scene,
+    renderer: THREE.WebGPURenderer,
+    controls: FirstPersonControls,
+    timer: THREE.Timer;
+let model: THREE.Group | null = null,
+    probes: LightProbeGrid | null = null,
+    probeBaker: LightProbeGridVoxelBaker | null = null,
+    probesHelper: LightProbeGridHelper | null = null;
+let sunLight: SunLight | null = null,
+    sky: SkyMesh | null = null;
+let pipelines: Record<string, THREE.StandardDrawingPipeline>;
 
 const params = {
     pipeline: 'Meshlet',
@@ -96,14 +100,14 @@ async function init() {
     const modelURL = await getSponzaModelURL();
     const gltf = await loader.loadAsync(modelURL);
     model = gltf.scene;
-    const embeddedLights = [];
+    const embeddedLights: THREE.Light[] = [];
 
     model.traverse(child => {
-        if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-        } else if (child.isLight) {
-            embeddedLights.push(child);
+        if ((child as THREE.Mesh).isMesh) {
+            (child as THREE.Mesh).castShadow = true;
+            (child as THREE.Mesh).receiveShadow = true;
+        } else if ((child as THREE.Light).isLight) {
+            embeddedLights.push(child as THREE.Light);
         }
     });
 
@@ -123,13 +127,13 @@ async function init() {
         const elevation = THREE.MathUtils.degToRad(params.lightElevation);
         const azimuth = THREE.MathUtils.degToRad(params.lightAzimuth);
 
-        sunLight.position.setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
-        sky.sunPosition.value.copy(sunLight.position);
+        sunLight!.position.setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
+        sky!.sunPosition.value.copy(sunLight!.position);
     }
 
     updateLightPosition();
 
-    const gui = renderer.inspector.createParameters('Light Probes');
+    const gui = (renderer.inspector as Inspector).createParameters('Light Probes');
     gui.add(params, 'pipeline', Object.keys(pipelines))
         .name('Pipeline')
         .onChange(value => {
@@ -156,7 +160,7 @@ async function init() {
     gui.add(params, 'lightIntensity', 0, 100, 0.1)
         .name('Light Intensity')
         .onChange(value => {
-            sunLight.intensity = value;
+            sunLight!.intensity = value;
             resetProbeBake();
         });
     gui.add(params, 'shadows')
@@ -182,7 +186,7 @@ async function init() {
             if (probesHelper) {
                 scene.remove(probesHelper);
                 probesHelper.dispose();
-                probesHelper = new LightProbeGridHelper(probes, value);
+                probesHelper = new LightProbeGridHelper(probes!, value);
                 probesHelper.visible = params.showProbes;
                 scene.add(probesHelper);
             }
@@ -241,7 +245,7 @@ function createProbes() {
         bounces: params.bounces,
         seeds: [[params.boundsX, 4.0, params.boundsZ]],
     });
-    probeBaker.voxelizeScene(model);
+    probeBaker.voxelizeScene(model!);
 
     probesHelper = new LightProbeGridHelper(probes, params.probeSize);
     probesHelper.visible = params.showProbes;
@@ -257,9 +261,17 @@ function resetProbeBake() {
     probeBaker.startBake(renderer, scene);
 }
 
+interface Model {
+    label: string;
+    name: string;
+    screenshot: string;
+    tags: string[];
+    variants: Record<string, string>;
+}
+
 async function getSponzaModelURL() {
     const response = await fetch(MODEL_INDEX_URL);
-    const models = await response.json();
+    const models = (await response.json()) as Model[];
     const sponzaInfo = models.find(model => model.name === 'Sponza');
 
     if (!sponzaInfo) {
@@ -278,7 +290,7 @@ async function getSponzaModelURL() {
     return `${SAMPLE_ASSETS_BASE_URL}${sponzaInfo.name}/${variantFolder}/${variantName}`;
 }
 
-function setShadowsEnabled(enabled) {
+function setShadowsEnabled(enabled: boolean) {
     if (!renderer || !sunLight) return;
 
     renderer.shadowMap.enabled = enabled;
@@ -292,7 +304,7 @@ function onWindowResize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-function animate(timestamp) {
+function animate(timestamp: number) {
     timer.update(timestamp);
     controls.update(timer.getDelta());
     if (probeBaker) probeBaker.step(renderer);
