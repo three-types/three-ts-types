@@ -7,8 +7,6 @@ declare class BackgroundBlurGenerator {
 
     fromTexture(texture: Texture, blurriness: number, renderTarget?: CubeRenderTarget | null): CubeRenderTarget;
 
-    release(texture: Texture): void;
-
     dispose(): void;
 }
 
