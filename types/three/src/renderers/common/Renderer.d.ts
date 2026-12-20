@@ -23,6 +23,8 @@ import { Texture } from "../../textures/Texture.js";
 import Backend from "./Backend.js";
 import CanvasTarget from "./CanvasTarget.js";
 import ClippingContext from "./ClippingContext.js";
+import BackgroundBlurGenerator from "./extras/BackgroundBlurGenerator.js";
+import PMREMGenerator from "./extras/PMREMGenerator.js";
 import IndirectStorageBufferAttribute from "./IndirectStorageBufferAttribute.js";
 import Info from "./Info.js";
 import InspectorBase from "./InspectorBase.js";
@@ -1202,6 +1204,18 @@ declare class Renderer {
      * @return {boolean} Whether the compatibility is supported or not.
      */
     hasCompatibility(name: string): boolean;
+    /**
+     * Returns the PMREM generator of this renderer. It is disposed together with the renderer.
+     *
+     * @return {PMREMGenerator} The PMREM generator.
+     */
+    getPMREMGenerator(): PMREMGenerator;
+    /**
+     * Returns the background blur generator of this renderer. It is disposed together with the renderer.
+     *
+     * @return {BackgroundBlurGenerator} The background blur generator.
+     */
+    getBackgroundBlurGenerator(): BackgroundBlurGenerator;
     /**
      * Alias for `compileAsync()`.
      *
