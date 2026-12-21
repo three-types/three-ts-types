@@ -30873,10 +30873,10 @@ index 70218d55a..21a89871b 100644
 +
 +export default ReadbackBuffer;
 diff --git a/jsdoc-testing/jsdoc/src/renderers/common/Renderer.d.ts b/jsdoc-testing/jsdoc/src/renderers/common/Renderer.d.ts
-index f9bae952f..b9c4cffa2 100644
+index 4a7504523..189592eee 100644
 --- a/jsdoc-testing/jsdoc/src/renderers/common/Renderer.d.ts
 +++ b/jsdoc-testing/jsdoc/src/renderers/common/Renderer.d.ts
-@@ -1,8 +1,79 @@
+@@ -1,8 +1,84 @@
 -export default Renderer;
 -/**
 - * Animation loop parameter of `renderer.setAnimationLoop()`.
@@ -30946,6 +30946,11 @@ index f9bae952f..b9c4cffa2 100644
 +    multiview?: boolean | undefined;
 +}
 +
++export interface CompileOptions {
++    onProgress?: ((event: ProgressEvent) => void) | null | undefined;
++    yieldInterval?: number | undefined;
++}
++
 +export interface RenderItem {
 +    id: number | null;
 +    object: Object3D | null;
@@ -30961,7 +30966,7 @@ index f9bae952f..b9c4cffa2 100644
  /**
   * Base class for renderers.
   */
-@@ -31,7 +102,7 @@ declare class Renderer {
+@@ -31,7 +107,7 @@ declare class Renderer {
       * @param {Renderer~Options} [parameters] - The configuration parameter.
  
       */
@@ -30970,7 +30975,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * This flag can be used for type testing.
       *
-@@ -116,7 +187,7 @@ declare class Renderer {
+@@ -116,7 +192,7 @@ declare class Renderer {
       * @type {number}
       * @default NoToneMapping
       */
@@ -30979,7 +30984,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Defines the tone mapping exposure.
       *
-@@ -180,7 +251,7 @@ declare class Renderer {
+@@ -180,7 +256,7 @@ declare class Renderer {
       * @type {ContextNode}
       * @property {Object} value - The context value object.
       */
@@ -30988,7 +30993,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * The node library defines how certain library objects like materials, lights
       * or tone mapping functions are mapped to node types. This is required since
-@@ -197,13 +268,6 @@ declare class Renderer {
+@@ -197,13 +273,6 @@ declare class Renderer {
       * @type {Lighting}
       */
      lighting: Lighting;
@@ -31002,7 +31007,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Decides which objects of a scene are rendered and how they are submitted
       * to the render list. Assigning a drawing pipeline binds it to this renderer.
-@@ -213,316 +277,12 @@ declare class Renderer {
+@@ -213,316 +282,12 @@ declare class Renderer {
       */
      set drawingPipeline(pipeline: StandardDrawingPipeline);
      get drawingPipeline(): StandardDrawingPipeline;
@@ -31320,7 +31325,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * A callback function that defines what should happen when an uncaptured
       * backend error is reported (e.g. a WebGPU validation/out-of-memory/internal
-@@ -532,83 +292,7 @@ declare class Renderer {
+@@ -532,83 +297,7 @@ declare class Renderer {
       *
       * @type {Function}
       */
@@ -31405,7 +31410,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Whether the renderer should render transparent render objects or not.
       *
-@@ -647,7 +331,7 @@ declare class Renderer {
+@@ -647,7 +336,7 @@ declare class Renderer {
          /**
           * - The shadow map type.
           */
@@ -31414,7 +31419,7 @@ index f9bae952f..b9c4cffa2 100644
      };
      /**
       * XR configuration.
-@@ -689,15 +373,23 @@ declare class Renderer {
+@@ -689,15 +378,23 @@ declare class Renderer {
          /**
           * - A callback function that is executed after a node builder has been created and before it is built.
           */
@@ -31441,7 +31446,7 @@ index f9bae952f..b9c4cffa2 100644
      };
      /**
       * Initializes the renderer so it is ready for usage.
-@@ -712,7 +404,7 @@ declare class Renderer {
+@@ -712,7 +409,7 @@ declare class Renderer {
       *
       * @type {HTMLCanvasElement|OffscreenCanvas}
       */
@@ -31450,20 +31455,20 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * The coordinate system of the renderer. The value of this property
       * depends on the selected backend. Either `THREE.WebGLCoordinateSystem` or
-@@ -721,7 +413,7 @@ declare class Renderer {
+@@ -721,7 +418,7 @@ declare class Renderer {
       * @readonly
       * @type {number}
       */
 -    readonly get coordinateSystem(): number;
 +    get coordinateSystem(): CoordinateSystem;
      /**
-      * Compiles all materials in the given scene. This can be useful to avoid a
-      * phenomenon which is called "shader compilation stutter", which occurs when
-@@ -739,29 +431,12 @@ declare class Renderer {
-      * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+      * Compile options.
+      *
+@@ -747,29 +444,12 @@ declare class Renderer {
+      * @param {Renderer~CompileOptions} [options] - The compile options.
       * @return {Promise} A Promise that resolves when the compile has been finished.
       */
--    compileAsync(scene: Object3D, camera: Camera, targetScene?: Scene | null, onProgress?: onProgressCallback): Promise<any>;
+-    compileAsync(scene: Object3D, camera: Camera, targetScene?: Scene | null, options?: {}): Promise<any>;
 -    /**
 -     * Returns the renderer state a precompilation depends on.
 -     *
@@ -31490,16 +31495,16 @@ index f9bae952f..b9c4cffa2 100644
 +        scene: Object3D,
 +        camera: Camera,
 +        targetScene?: Scene | null,
-+        onProgress?: ((event: ProgressEvent) => void) | null,
++        options?: CompileOptions,
 +    ): Promise<void>;
      /**
       * Compile compute programs. This can be useful to avoid a
       * phenomenon which is called "shader compilation stutter", which occurs when
-@@ -772,17 +447,10 @@ declare class Renderer {
-      * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+@@ -780,18 +460,7 @@ declare class Renderer {
+      * @param {Renderer~CompileOptions} [options] - The compile options.
       * @return {Promise} A Promise that resolves when the compile has been finished.
       */
--    compileComputeAsync(computeNodes: Node | Array<Node>, onProgress?: onProgressCallback): Promise<any>;
+-    compileComputeAsync(computeNodes: Node | Array<Node>, options?: {}): Promise<any>;
 -    /**
 -     * Compiles the given compute nodes, see `compileComputeAsync()`.
 -     *
@@ -31507,17 +31512,15 @@ index f9bae952f..b9c4cffa2 100644
 -     * @async
 -     * @param {Array<Node>} computeList - The compute nodes.
 -     * @param {Function} onLoaded - Executed each time a compute node has been compiled.
+-     * @param {number} [yieldInterval] - The time in milliseconds the compilation works before it yields to the main thread.
 -     * @return {Promise} A Promise that resolves when the compile has been finished.
 -     */
 -    private _compileComputeAsync;
-+    compileComputeAsync(
-+        computeNodes: ComputeNode | ComputeNode[],
-+        onProgress?: ((event: ProgressEvent) => void) | null,
-+    ): Promise<void>;
++    compileComputeAsync(computeNodes: ComputeNode | ComputeNode[], options?: CompileOptions): Promise<void>;
      /**
       * Renders the scene in an async fashion.
       *
-@@ -792,7 +460,7 @@ declare class Renderer {
+@@ -801,7 +470,7 @@ declare class Renderer {
       * @param {Camera} camera - The camera.
       * @return {Promise} A Promise that resolves when the render has been finished.
       */
@@ -31526,7 +31529,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Can be used to synchronize CPU operations with GPU tasks. So when this method is called,
       * the CPU waits for the GPU to complete its operation (e.g. a compute task).
-@@ -801,7 +469,7 @@ declare class Renderer {
+@@ -810,7 +479,7 @@ declare class Renderer {
       * @deprecated
       * @return {Promise} A Promise that resolves when synchronization has been finished.
       */
@@ -31535,7 +31538,7 @@ index f9bae952f..b9c4cffa2 100644
      set inspector(value: InspectorBase);
      /**
       * The inspector instance. The inspector can be any class that extends from `InspectorBase`.
-@@ -832,7 +500,7 @@ declare class Renderer {
+@@ -841,7 +510,7 @@ declare class Renderer {
       * @param {MRTNode} mrt - The MRT node to set.
       * @return {Renderer} A reference to this renderer.
       */
@@ -31544,7 +31547,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the MRT configuration.
       *
-@@ -844,48 +512,14 @@ declare class Renderer {
+@@ -853,48 +522,14 @@ declare class Renderer {
       *
       * @return {number} The output buffer type.
       */
@@ -31595,7 +31598,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Renders the scene or 3D object with the given camera. This method can only be called
       * if the renderer has been initialized. When using `render()` inside an animation loop,
-@@ -908,35 +542,7 @@ declare class Renderer {
+@@ -917,35 +552,7 @@ declare class Renderer {
       * @readonly
       * @return {boolean} Whether the renderer has been initialized or not.
       */
@@ -31632,7 +31635,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the maximum available anisotropy for texture filtering. The renderer
       * must be initialized via {@link Renderer#init} before.
-@@ -965,13 +571,13 @@ declare class Renderer {
+@@ -974,13 +581,13 @@ declare class Renderer {
       * @param {?onAnimationCallback} callback - The application's animation loop.
       * @return {Promise} A Promise that resolves when the set has been executed.
       */
@@ -31648,7 +31651,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Finishes the current frame and starts a new one. Call this method once per frame
       * when {@link Renderer#frameAutoUpdate} is set to `false`.
-@@ -994,13 +600,14 @@ declare class Renderer {
+@@ -1003,13 +610,14 @@ declare class Renderer {
       * @param {number} [count=-1] - The number of bytes to read. Must be a multiple of 4, or `-1` to read to the end of the buffer.
       * @return {Promise<ArrayBuffer|ReadbackBuffer>} A promise that resolves with the buffer data when the data are ready.
       */
@@ -31665,7 +31668,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the pixel ratio.
       *
-@@ -1055,14 +662,14 @@ declare class Renderer {
+@@ -1064,14 +672,14 @@ declare class Renderer {
       *
       * @param {Function} method - The sort function.
       */
@@ -31682,7 +31685,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the scissor rectangle.
       *
-@@ -1070,17 +677,21 @@ declare class Renderer {
+@@ -1079,17 +687,21 @@ declare class Renderer {
       * @return {Vector4} The scissor rectangle.
       */
      getScissor(target: Vector4): Vector4;
@@ -31707,7 +31710,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the scissor test value.
       *
-@@ -1106,18 +717,23 @@ declare class Renderer {
+@@ -1115,18 +727,23 @@ declare class Renderer {
       * @return {Vector4} The viewport definition.
       */
      getViewport(target: Vector4): Vector4;
@@ -31733,7 +31736,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the clear color.
       *
-@@ -1131,7 +747,7 @@ declare class Renderer {
+@@ -1140,7 +757,7 @@ declare class Renderer {
       * @param {(number|Color|string)} color - The clear color.
       * @param {number} [alpha=1] - The clear alpha.
       */
@@ -31742,7 +31745,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the clear alpha.
       *
-@@ -1181,7 +797,7 @@ declare class Renderer {
+@@ -1190,7 +807,7 @@ declare class Renderer {
       * @param {Object3D} object - The 3D object to test.
       * @return {(boolean|null|undefined)} Whether the 3D object is fully occluded or not.
       */
@@ -31751,7 +31754,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Performs a manual clear operation. This method ignores `autoClear` properties.
       *
-@@ -1212,7 +828,7 @@ declare class Renderer {
+@@ -1221,7 +838,7 @@ declare class Renderer {
       * @param {boolean} [stencil=true] - Whether the stencil buffer should be cleared or not.
       * @return {Promise} A Promise that resolves when the clear operation has been executed.
       */
@@ -31760,7 +31763,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Async version of {@link Renderer#clearColor}.
       *
-@@ -1220,7 +836,7 @@ declare class Renderer {
+@@ -1229,7 +846,7 @@ declare class Renderer {
       * @deprecated
       * @return {Promise} A Promise that resolves when the clear operation has been executed.
       */
@@ -31769,7 +31772,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Async version of {@link Renderer#clearDepth}.
       *
-@@ -1228,7 +844,7 @@ declare class Renderer {
+@@ -1237,7 +854,7 @@ declare class Renderer {
       * @deprecated
       * @return {Promise} A Promise that resolves when the clear operation has been executed.
       */
@@ -31778,7 +31781,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Async version of {@link Renderer#clearStencil}.
       *
-@@ -1236,7 +852,7 @@ declare class Renderer {
+@@ -1245,7 +862,7 @@ declare class Renderer {
       * @deprecated
       * @return {Promise} A Promise that resolves when the clear operation has been executed.
       */
@@ -31787,7 +31790,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns `true` if a framebuffer target is needed to perform tone mapping, color space conversion or dithering.
       * If this is the case, the renderer allocates an internal render target for that purpose.
-@@ -1267,7 +883,7 @@ declare class Renderer {
+@@ -1276,7 +893,7 @@ declare class Renderer {
       *
       * @type {number}
       */
@@ -31796,7 +31799,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * The current color space of the renderer. When not producing screen output,
       * the color space is always the working color space.
-@@ -1295,7 +911,7 @@ declare class Renderer {
+@@ -1304,7 +921,7 @@ declare class Renderer {
       * @async
       * @return {Promise} A Promise that resolves when all resources have been freed.
       */
@@ -31805,7 +31808,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Sets the given render target. Calling this method means the renderer does not
       * target the default framebuffer (meaning the canvas) anymore but a custom framebuffer.
-@@ -1311,7 +927,7 @@ declare class Renderer {
+@@ -1320,7 +937,7 @@ declare class Renderer {
       *
       * @return {?RenderTarget} The render target. Returns `null` if no render target is set.
       */
@@ -31814,7 +31817,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Sets the output render target for the renderer.
       *
-@@ -1323,7 +939,7 @@ declare class Renderer {
+@@ -1332,7 +949,7 @@ declare class Renderer {
       *
       * @return {?RenderTarget} The current output render target. Returns `null` if no output target is set.
       */
@@ -31823,7 +31826,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Sets the canvas target. The canvas target manages the HTML canvas
       * or the offscreen canvas the renderer draws into.
-@@ -1337,12 +953,6 @@ declare class Renderer {
+@@ -1346,12 +963,6 @@ declare class Renderer {
       * @return {CanvasTarget} The current canvas target.
       */
      getCanvasTarget(): CanvasTarget;
@@ -31836,7 +31839,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Callback for {@link Renderer#setRenderObjectFunction}.
       *
-@@ -1368,13 +978,13 @@ declare class Renderer {
+@@ -1377,13 +988,13 @@ declare class Renderer {
       *
       * @param {?renderObjectFunction} renderObjectFunction - The render object function.
       */
@@ -31852,7 +31855,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Execute a single or an array of compute nodes. This method can only be called
       * if the renderer has been initialized.
-@@ -1394,7 +1004,7 @@ declare class Renderer {
+@@ -1403,7 +1014,7 @@ declare class Renderer {
       *   stored in the IndirectStorageBufferAttribute. WebGPU backend only.
       * @return {Promise|undefined} A Promise that resolve when the compute has finished. Only returned when the renderer has not been initialized.
       */
@@ -31861,7 +31864,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Execute a single or an array of compute nodes.
       *
-@@ -1414,7 +1024,7 @@ declare class Renderer {
+@@ -1423,7 +1034,7 @@ declare class Renderer {
       *   stored in the IndirectStorageBufferAttribute. WebGPU backend only.
       * @return {Promise} A Promise that resolve when the compute has finished.
       */
@@ -31870,7 +31873,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Checks if the given feature is supported by the selected backend.
       *
-@@ -1453,7 +1063,7 @@ declare class Renderer {
+@@ -1462,7 +1073,7 @@ declare class Renderer {
       * @param {Texture} texture - The texture.
       * @return {Promise} A Promise that resolves when the texture has been initialized.
       */
@@ -31879,7 +31882,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Initializes the given texture. Useful for preloading a texture rather than waiting until first render
       * (which can cause noticeable lags due to decode and GPU upload overhead).
-@@ -1486,7 +1096,7 @@ declare class Renderer {
+@@ -1495,7 +1106,7 @@ declare class Renderer {
       * @param {number} [srcLevel=0] - The source mip level to copy from.
       * @param {number} [dstLevel=0] - The destination mip level to copy to.
       */
@@ -31888,7 +31891,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Reads pixel data from the given render target.
       *
-@@ -1503,64 +1113,6 @@ declare class Renderer {
+@@ -1512,64 +1123,6 @@ declare class Renderer {
       * @return {Promise<TypedArray>} A Promise that resolves when the read has been finished. The resolve provides the read data as a typed array.
       */
      readRenderTargetPixelsAsync(renderTarget: RenderTarget, x: number, y: number, width: number, height: number, textureIndex?: number, faceIndex?: number): Promise<TypedArray>;
@@ -31953,7 +31956,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * This method represents the default render object function that manages the render lifecycle
       * of the object.
-@@ -1575,7 +1127,7 @@ declare class Renderer {
+@@ -1584,7 +1137,7 @@ declare class Renderer {
       * @param {?ClippingContext} clippingContext - The clipping context.
       * @param {?string} [passId=null] - An optional ID for identifying the pass.
       */
@@ -31962,7 +31965,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Checks if the given compatibility is supported by the selected backend. The renderer
       * must be initialized via {@link Renderer#init} before, otherwise this method throws.
-@@ -1584,35 +1136,6 @@ declare class Renderer {
+@@ -1593,35 +1146,6 @@ declare class Renderer {
       * @return {boolean} Whether the compatibility is supported or not.
       */
      hasCompatibility(name: string): boolean;
@@ -31998,7 +32001,7 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Returns the PMREM generator of this renderer. It is disposed together with the renderer.
       *
-@@ -1625,13 +1148,6 @@ declare class Renderer {
+@@ -1634,13 +1158,6 @@ declare class Renderer {
       * @return {BackgroundBlurGenerator} The background blur generator.
       */
      getBackgroundBlurGenerator(): BackgroundBlurGenerator;
@@ -32012,16 +32015,16 @@ index f9bae952f..b9c4cffa2 100644
      /**
       * Alias for `compileAsync()`.
       *
-@@ -1642,19 +1158,12 @@ declare class Renderer {
-      * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
-      * @return {function(Object3D, Camera, ?Scene, ?onProgressCallback): Promise|undefined} A Promise that resolves when the compile has been finished.
+@@ -1651,19 +1168,12 @@ declare class Renderer {
+      * @param {Renderer~CompileOptions} [options] - The compile options.
+      * @return {function(Object3D, Camera, ?Scene, Renderer~CompileOptions): Promise|undefined} A Promise that resolves when the compile has been finished.
       */
--    get compile(): (arg0: Object3D, arg1: Camera, arg2: Scene | null, arg3: onProgressCallback | null) => Promise<any> | undefined;
+-    get compile(): (arg0: Object3D, arg1: Camera, arg2: Scene | null, arg3: Renderer) => any;
 +    get compile(): (
 +        scene: Object3D,
 +        camera: Camera,
 +        targetScene?: Scene | null,
-+        onProgress?: ((event: ProgressEvent) => void) | null,
++        options?: CompileOptions,
 +    ) => Promise<void>;
  }
 -import Info from './Info.js';
