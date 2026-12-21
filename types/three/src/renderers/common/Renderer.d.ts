@@ -62,6 +62,11 @@ export interface RendererParameters {
     multiview?: boolean | undefined;
 }
 
+export interface CompileOptions {
+    onProgress?: ((event: ProgressEvent) => void) | null | undefined;
+    yieldInterval?: number | undefined;
+}
+
 export interface RenderItem {
     id: number | null;
     object: Object3D | null;
@@ -416,6 +421,14 @@ declare class Renderer {
      */
     get coordinateSystem(): CoordinateSystem;
     /**
+     * Compile options.
+     *
+     * @typedef {Object} Renderer~CompileOptions
+     * @property {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+     * @property {number} [yieldInterval=8] - The time in milliseconds the compilation works before it yields
+     * to the main thread. Higher values shorten the compilation but lower the frame rate in the meantime.
+     */
+    /**
      * Compiles all materials in the given scene. This can be useful to avoid a
      * phenomenon which is called "shader compilation stutter", which occurs when
      * rendering an object with a new shader for the first time.
@@ -429,14 +442,14 @@ declare class Renderer {
      * @param {Object3D} scene - The scene or 3D object to precompile.
      * @param {Camera} camera - The camera that is used to render the scene.
      * @param {?Scene} [targetScene=null] - If the first argument is a 3D object, this parameter must represent the scene the 3D object is going to be added.
-     * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+     * @param {Renderer~CompileOptions} [options] - The compile options.
      * @return {Promise} A Promise that resolves when the compile has been finished.
      */
     compileAsync(
         scene: Object3D,
         camera: Camera,
         targetScene?: Scene | null,
-        onProgress?: ((event: ProgressEvent) => void) | null,
+        options?: CompileOptions,
     ): Promise<void>;
     /**
      * Compile compute programs. This can be useful to avoid a
@@ -445,13 +458,10 @@ declare class Renderer {
      *
      * @async
      * @param {Node|Array<Node>} computeNodes - The compute node(s).
-     * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+     * @param {Renderer~CompileOptions} [options] - The compile options.
      * @return {Promise} A Promise that resolves when the compile has been finished.
      */
-    compileComputeAsync(
-        computeNodes: ComputeNode | ComputeNode[],
-        onProgress?: ((event: ProgressEvent) => void) | null,
-    ): Promise<void>;
+    compileComputeAsync(computeNodes: ComputeNode | ComputeNode[], options?: CompileOptions): Promise<void>;
     /**
      * Renders the scene in an async fashion.
      *
@@ -1223,14 +1233,14 @@ declare class Renderer {
      * @param {Object3D} scene - The scene or 3D object to precompile.
      * @param {Camera} camera - The camera that is used to render the scene.
      * @param {?Scene} [targetScene=null] - If the first argument is a 3D object, this parameter must represent the scene the 3D object is going to be added.
-     * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
-     * @return {function(Object3D, Camera, ?Scene, ?onProgressCallback): Promise|undefined} A Promise that resolves when the compile has been finished.
+     * @param {Renderer~CompileOptions} [options] - The compile options.
+     * @return {function(Object3D, Camera, ?Scene, Renderer~CompileOptions): Promise|undefined} A Promise that resolves when the compile has been finished.
      */
     get compile(): (
         scene: Object3D,
         camera: Camera,
         targetScene?: Scene | null,
-        onProgress?: ((event: ProgressEvent) => void) | null,
+        options?: CompileOptions,
     ) => Promise<void>;
 }
 

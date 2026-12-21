@@ -5,7 +5,7 @@ import { RenderTarget, RenderTargetOptions } from "../../core/RenderTarget.js";
 import { Material } from "../../materials/Material.js";
 import { Vector4 } from "../../math/Vector4.js";
 import Lighting from "../../renderers/common/Lighting.js";
-import Renderer from "../../renderers/common/Renderer.js";
+import Renderer, { CompileOptions } from "../../renderers/common/Renderer.js";
 import { Texture } from "../../textures/Texture.js";
 import TextureNode from "../accessors/TextureNode.js";
 import ContextNode from "../core/ContextNode.js";
@@ -98,7 +98,7 @@ declare class PassNode extends Node<"vec4"> {
 
     getLinearDepthNode(name?: string): Node<"float">;
 
-    compileAsync(renderer: Renderer): Promise<void>;
+    compileAsync(renderer: Renderer, options?: CompileOptions): Promise<void>;
 
     setSize(width: number, height: number): void;
 
