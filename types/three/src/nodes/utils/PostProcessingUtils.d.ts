@@ -85,7 +85,7 @@ export const getNormalFromDepth: (
 
 export const interleavedGradientNoise: (position: Node) => Node<"float">;
 
-export const clampHalfFloat: (color: Node<"vec4">) => Node<"vec4">;
+export const safeHalfFloat: (color: Node<"vec4">) => Node<"vec4">;
 
 export const vogelDiskSample: (
     sampleIndex: Node | number,
