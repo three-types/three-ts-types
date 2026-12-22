@@ -24472,6 +24472,61 @@ index 8af698e78..4c2ee59ec 100644
  let index = 0;
  
  init();
+diff --git a/examples-testing/examples/webgpu_postprocessing_traa_motion.ts b/examples-testing/examples/webgpu_postprocessing_traa_motion.ts
+index d38112c11..ca14c25ee 100644
+--- a/examples-testing/examples/webgpu_postprocessing_traa_motion.ts
++++ b/examples-testing/examples/webgpu_postprocessing_traa_motion.ts
+@@ -10,7 +10,14 @@ import { Inspector } from 'three/addons/inspector/Inspector.js';
+ 
+ const LENGTH = 2000; // of the road, in meters
+ 
+-let camera, scene, renderer, renderPipeline, timer, controls, car, wheels;
++let camera: THREE.PerspectiveCamera,
++    scene: THREE.Scene,
++    renderer: THREE.WebGPURenderer,
++    renderPipeline: THREE.RenderPipeline,
++    timer: THREE.Timer,
++    controls: OrbitControls,
++    car: THREE.Group,
++    wheels: THREE.Object3D[];
+ 
+ init();
+ 
+@@ -75,14 +82,14 @@ async function init() {
+     const gltf = await loader.loadAsync('models/gltf/ferrari.glb');
+     car = gltf.scene;
+     car.position.z = -300;
+-    car.getObjectByName('body').material = new THREE.MeshPhysicalMaterial({
++    (car.getObjectByName('body') as THREE.Mesh).material = new THREE.MeshPhysicalMaterial({
+         color: 0xc80903,
+         metalness: 0.6,
+         roughness: 0.3,
+         clearcoat: 1,
+         clearcoatRoughness: 0.03,
+     });
+-    car.getObjectByName('glass').material = new THREE.MeshStandardMaterial({
++    (car.getObjectByName('glass') as THREE.Mesh).material = new THREE.MeshStandardMaterial({
+         color: 0x101418,
+         metalness: 1,
+         roughness: 0.05,
+@@ -103,7 +110,7 @@ async function init() {
+     shadow.position.y = 0.02;
+     car.add(shadow);
+ 
+-    wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map(name => car.getObjectByName(name));
++    wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map(name => car.getObjectByName(name)!);
+ 
+     // the camera orbits the car and is carried along with it, see animate()
+ 
+@@ -135,7 +142,7 @@ async function init() {
+ 
+     renderPipeline = new THREE.RenderPipeline(renderer, traaNode);
+ 
+-    const gui = renderer.inspector.createParameters('Settings');
++    const gui = (renderer.inspector as Inspector).createParameters('Settings');
+     gui.add(traaNode, 'useMotionDepthTest')
+         .name('Motion depth test')
+         .onChange(() => {
 diff --git a/examples-testing/examples/webgpu_postprocessing_transition.ts b/examples-testing/examples/webgpu_postprocessing_transition.ts
 index a613a96c2..e896944e8 100644
 --- a/examples-testing/examples/webgpu_postprocessing_transition.ts
