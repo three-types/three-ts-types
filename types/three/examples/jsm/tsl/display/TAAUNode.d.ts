@@ -12,6 +12,7 @@ declare class TAAUNode extends Node<"vec4"> {
     edgeDepthDiff: number;
     maxVelocityLength: number;
     currentFrameWeight: number;
+    useMotionDepthTest: boolean;
 
     constructor(beautyNode: TextureNode, depthNode: TextureNode, velocityNode: TextureNode, camera: Camera);
 
