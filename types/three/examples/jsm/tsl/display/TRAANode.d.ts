@@ -12,6 +12,7 @@ declare class TRAANode extends Node<"vec4"> {
     edgeDepthDiff: number;
     maxVelocityLength: number;
     useSubpixelCorrection: boolean;
+    useMotionDepthTest: boolean;
 
     constructor(beautyNode: TextureNode, depthNode: TextureNode, velocityNode: TextureNode, camera: Camera);
 }
