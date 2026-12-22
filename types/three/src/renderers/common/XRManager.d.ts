@@ -92,9 +92,9 @@ declare class XRManager<TEventMap extends XRManagerEventMap = XRManagerEventMap>
     /**
      * Returns the foveation value.
      *
-     * @return {number|undefined} The foveation value.
+     * @return {number} The foveation value.
      */
-    getFoveation(): number | undefined;
+    getFoveation(): number;
     /**
      * Sets the foveation value.
      *
