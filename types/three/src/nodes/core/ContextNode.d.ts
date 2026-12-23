@@ -47,19 +47,9 @@ export function builtinIndirectDiffuseContext(diffuseNode: Node, node?: Node | n
  */
 export function builtinIndirectSpecularContext(specularNode: Node, node?: Node | null): ContextNode<unknown>;
 
-/**
- * @deprecated "label()" has been deprecated. Use "setName()" instead.
- */
-export function label<TNodeType>(node: Node<TNodeType>, label: string): Node<TNodeType>;
-
 declare module "./Node.js" {
     interface NodeExtensions<TNodeType> {
         context: (context?: unknown) => ContextNode<TNodeType>;
-
-        /**
-         * @deprecated "label()" has been deprecated. Use "setName()" instead.
-         */
-        label: (label: string) => Node<TNodeType>;
 
         uniformFlow: () => ContextNode<TNodeType>;
 
