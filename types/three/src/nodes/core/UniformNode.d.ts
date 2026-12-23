@@ -43,14 +43,6 @@ declare class UniformNodeClass<TValue> extends InputNode<unknown, TValue> {
      */
     setName(name: string): this;
     /**
-     * Sets the {@link UniformNode#name} property.
-     *
-     * @deprecated
-     * @param {string} name - The name of the uniform.
-     * @return {UniformNode} A reference to this node.
-     */
-    label(name: string): this;
-    /**
      * Sets the {@link UniformNode#groupNode} property.
      *
      * @param {UniformGroupNode} group - The uniform group.
