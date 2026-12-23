@@ -27,6 +27,8 @@ export interface ColorManagement {
     getTransfer: (colorSpace: string) => ColorSpaceTransfer;
     getToneMappingMode: (colorSpace: string) => "extended" | "standard";
     getLuminanceCoefficients: (target: Vector3, colorSpace?: string) => Vector3;
+    equals: (a: string, b: string) => boolean;
+    equalsGamut: (a: string, b: string) => boolean;
     define: (colorSpaces: Record<string, ColorSpaceDefinition>) => void;
 }
 export const ColorManagement: ColorManagement;
