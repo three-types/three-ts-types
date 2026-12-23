@@ -497,16 +497,6 @@ export class Texture<TImage = unknown, TEventMap extends TextureEventMap = Textu
      */
     copy(source: Texture<TImage>): this;
     /**
-     * Setting this property to `true` indicates the engine the texture
-     * must be updated in the next render. This triggers a texture upload
-     * to the GPU and ensures correct texture parameter configuration.
-     *
-     * @type {boolean}
-     * @default false
-     * @param {boolean} value
-     */
-    set needsUpdate(value: boolean);
-    /**
      * Sets this texture's properties based on `values`.
      * @param {Object} values - A container with texture parameters.
      */
@@ -537,6 +527,16 @@ export class Texture<TImage = unknown, TEventMap extends TextureEventMap = Textu
      * @return {Vector2} The transformed uv vector.
      */
     transformUv(uv: Vector2): Vector2;
+    /**
+     * Setting this property to `true` indicates the engine the texture
+     * must be updated in the next render. This triggers a texture upload
+     * to the GPU and ensures correct texture parameter configuration.
+     *
+     * @type {boolean}
+     * @default false
+     * @param {boolean} value
+     */
+    set needsUpdate(value: boolean);
     /**
      * Setting this property to `true` indicates the engine the PMREM
      * must be regenerated. Note that `WebGLRenderer` only honors this
