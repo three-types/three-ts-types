@@ -50,6 +50,7 @@ const files = [
     'examples/jsm/tsl/utils/GroundedSkybox',
     'examples/jsm/tsl/utils/HierarchicalHashedWeyl',
     'examples/jsm/tsl/utils/ImpostorUtils',
+    'examples/jsm/tsl/utils/parallaxOcclusionMapping',
     'examples/jsm/tsl/utils/RNoise',
     'examples/jsm/tsl/utils/SoftParticles',
     'examples/jsm/tsl/utils/SpecularHelpers',
