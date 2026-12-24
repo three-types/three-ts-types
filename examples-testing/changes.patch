@@ -22173,6 +22173,81 @@ index 3818d8a00..e25885a52 100644
          for (const material of transparentMaterials) {
              material.opacity = value;
          }
+diff --git a/examples-testing/examples/webgpu_parallax_occlusion_mapping.ts b/examples-testing/examples/webgpu_parallax_occlusion_mapping.ts
+index 39f245a24..4471935ab 100644
+--- a/examples-testing/examples/webgpu_parallax_occlusion_mapping.ts
++++ b/examples-testing/examples/webgpu_parallax_occlusion_mapping.ts
+@@ -89,9 +89,9 @@ const coords = uv();
+ 
+ // Use the same material maps and height-derived normals for all techniques.
+ 
+-function createMaterial(p) {
++function createMaterial(p: THREE.Node<'vec2'>) {
+     const material = new THREE.MeshStandardNodeMaterial();
+-    const sample = point => heightMap.sample(point).grad(coords.dFdx(), coords.dFdy());
++    const sample = (point: THREE.Node<'vec2'>) => heightMap.sample(point).grad(coords.dFdx(), coords.dFdy());
+ 
+     const surface = sample(p);
+     const palette = cos(
+@@ -107,10 +107,10 @@ function createMaterial(p) {
+     material.colorNode = mix(vec3(0.01, 0.01, 0.04), palette, coverage);
+     material.roughnessNode = mix(1, 0.35, coverage);
+ 
+-    const width = heightMap.width;
++    const width = heightMap.width!;
+     const dx = vec2(1 / width, 0);
+     const dy = dx.yx;
+-    const slope = d => sample(p.sub(d)).r.sub(sample(p.add(d)).r);
++    const slope = (d: THREE.Node<'vec2'>) => sample(p.sub(d)).r.sub(sample(p.add(d)).r);
+     const normal = vec3(vec2(slope(dx), slope(dy)).mul(scale.mul(width / 2)), 1).normalize();
+ 
+     material.normalNode = normalMap(normal.mul(0.5).add(0.5));
+@@ -122,7 +122,7 @@ const offset = parallaxUV(coords, vec2(heightMap.r.oneMinus().mul(scale))).xy;
+ const displacement = createMaterial(coords);
+ displacement.displacementMap = heightMap.value;
+ 
+-function createOcclusionMaterials(binaryRefine) {
++function createOcclusionMaterials(binaryRefine: boolean) {
+     const hit = parallaxOcclusionMapping(heightMap, coords, scale, { layers, binaryRefine }).toVar();
+ 
+     // Move the depth test along the view ray to the hit inside the wall.
+@@ -147,7 +147,7 @@ const materials = {
+ const interpolated = createOcclusionMaterials(false);
+ const refined = createOcclusionMaterials(true);
+ 
+-let grid;
++let grid: THREE.PlaneGeometry | undefined;
+ 
+ const plane = new THREE.PlaneGeometry(size, size);
+ const wall = new THREE.Mesh(plane);
+@@ -173,20 +173,24 @@ function updateHeight() {
+ updateHeight();
+ 
+ function updateMaterial() {
+-    wall.material = materials[settings.method] || (settings.binaryRefine ? refined : interpolated)[settings.method];
++    wall.material =
++        (materials as Record<string, THREE.MeshStandardNodeMaterial>)[settings.method] ||
++        ((settings.binaryRefine ? refined : interpolated) as Record<string, THREE.MeshStandardNodeMaterial>)[
++            settings.method
++        ];
+ 
+     if (wall.material === displacement && grid === undefined) {
+         grid = new THREE.PlaneGeometry(size, size, 512, 512);
+     }
+ 
+-    wall.geometry = wall.material === displacement ? grid : plane;
++    wall.geometry = wall.material === displacement ? grid! : plane;
+ }
+ 
+ const settings = { method: 'Parallax occlusion + depth', binaryRefine: true, animate: true };
+ 
+ updateMaterial();
+ 
+-const gui = renderer.inspector.createParameters('Surface');
++const gui = (renderer.inspector as Inspector).createParameters('Surface');
+ gui.add(settings, 'method', [
+     'Bump mapping',
+     'Parallax UV',
 diff --git a/examples-testing/examples/webgpu_parallax_uv.ts b/examples-testing/examples/webgpu_parallax_uv.ts
 index b6282d89f..43fa27447 100644
 --- a/examples-testing/examples/webgpu_parallax_uv.ts
