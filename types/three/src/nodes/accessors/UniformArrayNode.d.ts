@@ -4,7 +4,7 @@ import ArrayElementNode from "../utils/ArrayElementNode.js";
 import BufferNode from "./BufferNode.js";
 
 interface UniformArrayNodeInterface<TNodeType> {
-    array: unknown[] | null;
+    array: unknown[];
     elementType: string | null;
 
     readonly isArrayBufferNode: true;
