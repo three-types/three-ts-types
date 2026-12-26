@@ -48,13 +48,15 @@ import { VolumetricParticlesMaterial } from "../materials/VolumetricParticlesMat
  * @augments Object3D
  * @three_import import { VolumetricParticles } from 'three/addons/objects/VolumetricParticles.js';
  */
-export class VolumetricParticles extends Object3D {
+export class VolumetricParticles<TMaterial extends VolumetricParticlesMaterial = VolumetricParticlesMaterial>
+    extends Object3D
+{
     /**
      * Constructs new volumetric particles.
      *
      * @param {VolumetricParticlesMaterial} material - The motion and the look of the particles, which can be shared by several instances.
      */
-    constructor(material: VolumetricParticlesMaterial);
+    constructor(material: TMaterial);
     /**
      * This flag can be used for type testing.
      *
@@ -68,7 +70,7 @@ export class VolumetricParticles extends Object3D {
      *
      * @type {VolumetricParticlesMaterial}
      */
-    material: VolumetricParticlesMaterial;
+    material: TMaterial;
     /**
      * The maximum number of particles alive at the same time. It must be set before the particles are used
      * for the first time.

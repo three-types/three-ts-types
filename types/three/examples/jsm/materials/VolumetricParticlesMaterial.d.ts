@@ -3,18 +3,18 @@ import { Color, ColorRepresentation, Light, Node, NodeMaterial, NodeMaterialPara
 /**
  * The variables of a particle that is born, see {@link VolumetricParticlesMaterial#emitNode}.
  */
-export interface VolumetricParticleEmitInputs {
+export type VolumetricParticleEmitInputs = {
     position: Node<"vec3">;
     velocity: Node<"vec3">;
     life: Node<"float">;
     data: Node<"vec4">;
     random: () => Node<"float">;
-}
+};
 
 /**
  * The variables of a living particle, see {@link VolumetricParticlesMaterial#updateNode}.
  */
-export interface VolumetricParticleUpdateInputs {
+export type VolumetricParticleUpdateInputs = {
     position: Node<"vec3">;
     velocity: Node<"vec3">;
     data: Node<"vec4">;
@@ -22,28 +22,28 @@ export interface VolumetricParticleUpdateInputs {
     life: Node<"float">;
     delta: Node<"float">;
     origin: Node<"vec3">;
-}
+};
 
 /**
  * The nodes of a particle.
  */
-export interface VolumetricParticleInputs {
+export type VolumetricParticleInputs = {
     position: Node<"vec3">;
     velocity: Node<"vec3">;
     age: Node<"float">;
     life: Node<"float">;
     data: Node<"vec4">;
     seed: Node<"float">;
-}
+};
 
 /**
  * The inputs of the volume that is made of all particles.
  */
-export interface VolumetricParticlesVolumeInputs {
+export type VolumetricParticlesVolumeInputs = {
     position: Node<"vec3">;
     density: Node<"float">;
     value: Node<"float">;
-}
+};
 
 export type VolumetricParticleNode = ((inputs: VolumetricParticleInputs) => Node) | Node;
 
