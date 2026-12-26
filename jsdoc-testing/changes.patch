@@ -2344,6 +2344,437 @@ index a28f46af3..f9b66a7ef 100644
  }
  import { Loader } from 'three';
  import { DataTexture } from 'three';
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricFireMaterial.d.ts b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricFireMaterial.d.ts
+index a100b1e07..d90a8f3a4 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricFireMaterial.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricFireMaterial.d.ts
+@@ -1,3 +1,11 @@
++import { VolumetricParticlesMaterial, VolumetricParticlesMaterialParameters } from './VolumetricParticlesMaterial.js';
++
++export interface VolumetricFireMaterialParameters extends VolumetricParticlesMaterialParameters {
++    intensity?: number | undefined;
++    temperatureMin?: number | undefined;
++    temperatureMax?: number | undefined;
++}
++
+ /**
+  * Fire, which emits the light of a black body and is not lit. The `value` of the particles is their
+  * heat in the range `[0, 1]`.
+@@ -6,6 +14,12 @@
+  * @three_import import { VolumetricFireMaterial } from 'three/addons/materials/VolumetricFireMaterial.js';
+  */
+ export class VolumetricFireMaterial extends VolumetricParticlesMaterial {
++    /**
++     * Constructs a new volumetric fire material.
++     *
++     * @param {Object} [parameters] - The configuration parameter.
++     */
++    constructor(parameters?: VolumetricFireMaterialParameters);
+     /**
+      * This flag can be used for type testing.
+      *
+@@ -35,18 +49,4 @@ export class VolumetricFireMaterial extends VolumetricParticlesMaterial {
+      * @default 1880
+      */
+     temperatureMax: number;
+-    setupPoint(inputs: any): {
+-        density: any;
+-        value: any;
+-        height: any;
+-        lump: any;
+-    };
+-    setupShape(inputs: any): {
+-        shape: any;
+-        value: any;
+-        ridge: null;
+-        getRelief: null;
+-    };
+-    setupEmission(inputs: any): any;
+ }
+-import { VolumetricParticlesMaterial } from './VolumetricParticlesMaterial.js';
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricParticlesMaterial.d.ts b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricParticlesMaterial.d.ts
+index 1f447cd3c..680cb9ffa 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricParticlesMaterial.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricParticlesMaterial.d.ts
+@@ -1,3 +1,71 @@
++import { Color, ColorRepresentation, Light, Node, NodeMaterial, NodeMaterialParameters } from 'three/webgpu';
++
++/**
++ * The variables of a particle that is born, see {@link VolumetricParticlesMaterial#emitNode}.
++ */
++export interface VolumetricParticleEmitInputs {
++    position: Node<'vec3'>;
++    velocity: Node<'vec3'>;
++    life: Node<'float'>;
++    data: Node<'vec4'>;
++    random: () => Node<'float'>;
++}
++
++/**
++ * The variables of a living particle, see {@link VolumetricParticlesMaterial#updateNode}.
++ */
++export interface VolumetricParticleUpdateInputs {
++    position: Node<'vec3'>;
++    velocity: Node<'vec3'>;
++    data: Node<'vec4'>;
++    age: Node<'float'>;
++    life: Node<'float'>;
++    delta: Node<'float'>;
++    origin: Node<'vec3'>;
++}
++
++/**
++ * The nodes of a particle.
++ */
++export interface VolumetricParticleInputs {
++    position: Node<'vec3'>;
++    velocity: Node<'vec3'>;
++    age: Node<'float'>;
++    life: Node<'float'>;
++    data: Node<'vec4'>;
++    seed: Node<'float'>;
++}
++
++/**
++ * The inputs of the volume that is made of all particles.
++ */
++export interface VolumetricParticlesVolumeInputs {
++    position: Node<'vec3'>;
++    density: Node<'float'>;
++    value: Node<'float'>;
++}
++
++export type VolumetricParticleNode = ((inputs: VolumetricParticleInputs) => Node) | Node;
++
++export type VolumetricParticlesVolumeNode = ((inputs: VolumetricParticlesVolumeInputs) => Node) | Node;
++
++export interface VolumetricParticlesMaterialParameters extends NodeMaterialParameters {
++    color?: ColorRepresentation | undefined;
++    density?: number | undefined;
++    detail?: number | undefined;
++    detailScale?: number | undefined;
++    shadowIntensity?: number | undefined;
++    anisotropy?: number | undefined;
++    stretch?: number | undefined;
++    emitNode?: ((inputs: VolumetricParticleEmitInputs) => unknown) | null | undefined;
++    updateNode?: ((inputs: VolumetricParticleUpdateInputs) => unknown) | null | undefined;
++    radiusNode?: VolumetricParticleNode | null | undefined;
++    densityNode?: VolumetricParticleNode | null | undefined;
++    valueNode?: VolumetricParticleNode | null | undefined;
++    emissiveNode?: VolumetricParticlesVolumeNode | null | undefined;
++    shapeNode?: VolumetricParticlesVolumeNode | null | undefined;
++}
++
+ /**
+  * The motion and the look of {@link VolumetricParticles}.
+  *
+@@ -34,7 +102,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      *
+      * @param {Object} [parameters] - The configuration parameter.
+      */
+-    constructor(parameters?: Object);
++    constructor(parameters?: VolumetricParticlesMaterialParameters);
+     /**
+      * This flag can be used for type testing.
+      *
+@@ -78,6 +146,13 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @default 1
+      */
+     shadowIntensity: number;
++    /**
++     * The scattering direction, from backward (`-1`) to forward (`1`).
++     *
++     * @type {number}
++     * @default 0.8
++     */
++    anisotropy: number;
+     /**
+      * How much a particle is stretched along its motion, relative to its speed. `needsUpdate` must be
+      * set to `true` if it changes from or to `0`.
+@@ -94,7 +169,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @type {?FunctionNode}
+      * @default null
+      */
+-    emitNode: FunctionNode | null;
++    emitNode: ((inputs: VolumetricParticleEmitInputs) => unknown) | null;
+     /**
+      * Updates a living particle. The function is called with the variables `position` and `velocity` (both in world space) and
+      * `data`, as well as the read-only values `age` (normalized), `life`, `delta` (both in seconds) and `origin`, the world
+@@ -103,21 +178,21 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @type {?FunctionNode}
+      * @default null
+      */
+-    updateNode: FunctionNode | null;
++    updateNode: ((inputs: VolumetricParticleUpdateInputs) => unknown) | null;
+     /**
+      * The world space radius of a particle.
+      *
+      * @type {?(FunctionNode<float>|Node<float>)}
+      * @default null
+      */
+-    radiusNode: (FunctionNode<any> | Node<any>) | null;
++    radiusNode: VolumetricParticleNode | null;
+     /**
+      * The density of a particle per world unit, which is multiplied by `density`.
+      *
+      * @type {?(FunctionNode<float>|Node<float>)}
+      * @default null
+      */
+-    densityNode: (FunctionNode<any> | Node<any>) | null;
++    densityNode: VolumetricParticleNode | null;
+     /**
+      * A value of a particle in the range `[0, 1]` that can be used for the look of the volume, like the heat of a
+      * flame. By default, it is the age.
+@@ -125,61 +200,61 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @type {?(FunctionNode<float>|Node<float>)}
+      * @default null
+      */
+-    valueNode: (FunctionNode<any> | Node<any>) | null;
++    valueNode: VolumetricParticleNode | null;
+     /**
+      * The light emitted by the volume.
+      *
+      * @type {?(FunctionNode<vec3>|Node<vec3>)}
+      * @default null
+      */
+-    emissiveNode: (FunctionNode<any> | Node<any>) | null;
++    emissiveNode: VolumetricParticlesVolumeNode | null;
+     /**
+      * Shapes the volume, the density is multiplied by the result.
+      *
+      * @type {?(FunctionNode<float>|Node<float>)}
+      * @default null
+      */
+-    shapeNode: (FunctionNode<any> | Node<any>) | null;
++    shapeNode: VolumetricParticlesVolumeNode | null;
+     /**
+      * Setups the birth of a particle by assigning its variables.
+      *
+      * @param {Object} particle - The variables of the particle and `random()`.
+      */
+-    setupEmit(particle: Object): void;
++    setupEmit(particle: VolumetricParticleEmitInputs): void;
+     /**
+      * Setups the motion of a living particle by assigning its variables.
+      *
+      * @param {Object} particle - The variables of the particle, the time step and the origin.
+      */
+-    setupUpdate(particle: Object): void;
++    setupUpdate(particle: VolumetricParticleUpdateInputs): void;
+     /**
+      * Setups the position where a particle is rendered.
+      *
+      * @param {Object} particle - The nodes of the particle.
+      * @return {Node<vec3>} The position in world space.
+      */
+-    setupParticlePosition(particle: Object): Node<any>;
++    setupParticlePosition(particle: VolumetricParticleInputs): Node<'vec3'>;
+     /**
+      * Setups the radius of a particle.
+      *
+      * @param {Object} particle - The nodes of the particle.
+      * @return {Node<float>} The radius.
+      */
+-    setupRadius(particle: Object): Node<any>;
++    setupRadius(particle: VolumetricParticleInputs): Node<'float'>;
+     /**
+      * Setups the density of a particle.
+      *
+      * @param {Object} particle - The nodes of the particle.
+      * @return {Node<float>} The density.
+      */
+-    setupDensity(particle: Object): Node<any>;
++    setupDensity(particle: VolumetricParticleInputs): Node<'float'>;
+     /**
+      * Setups the value of a particle.
+      *
+      * @param {Object} particle - The nodes of the particle.
+      * @return {Node<float>} The value.
+      */
+-    setupValue(particle: Object): Node<any>;
++    setupValue(particle: VolumetricParticleInputs): Node<'float'>;
+     /**
+      * Setups the density inside of a particle. It is called in the fragment stage of the points that are added
+      * up in the slices.
+@@ -194,16 +269,16 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * for the value of the particle, as well as the height and the noise that define the depth of the pixel.
+      */
+     setupPoint(inputs: {
+-        corner: Node<vec2>;
+-        radius: Node<any>;
+-        age: Node<any>;
+-        seed: Node<any>;
+-        stretch: Node<any>;
++        corner: Node<'vec2'>;
++        radius: Node<'float'>;
++        age: Node<'float'>;
++        seed: Node<'vec3'>;
++        stretch: Node<'float'>;
+     }): {
+-        density: Node<any>;
+-        value: Node<any> | null;
+-        height: Node<any>;
+-        lump: Node<any>;
++        density: Node<'float'>;
++        value: Node<'float'> | null;
++        height: Node<'float'>;
++        lump: Node<'float'>;
+     };
+     /**
+      * Setups the position where the detail of the volume is sampled, by default the position in world space. It can be
+@@ -212,7 +287,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @param {Object} inputs - The position, density and value of the volume.
+      * @return {Node<vec3>} The position.
+      */
+-    setupDetailPosition(inputs: Object): Node<any>;
++    setupDetailPosition(inputs: VolumetricParticlesVolumeInputs): Node<'vec3'>;
+     /**
+      * Setups the shape of the volume that is made of all particles.
+      *
+@@ -223,15 +298,11 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @return {{shape: Node<float>, value: Node<float>, ridge: ?Node<float>, getRelief: ?Function}} The factor for the density, the
+      * value for the color and the emission, the optical depth of small details and a function that returns an offset for the normal.
+      */
+-    setupShape(inputs: {
+-        position: Node<any>;
+-        density: Node<any>;
+-        value: Node<any>;
+-    }): {
+-        shape: Node<any>;
+-        value: Node<any>;
+-        ridge: Node<any> | null;
+-        getRelief: Function | null;
++    setupShape(inputs: VolumetricParticlesVolumeInputs): {
++        shape: Node<'float'>;
++        value: Node<'float'>;
++        ridge: Node<'float'> | null;
++        getRelief: (() => Node<'vec3'>) | null;
+     };
+     /**
+      * Setups the albedo.
+@@ -239,14 +310,14 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @param {Object} inputs - The position, density and value of the volume.
+      * @return {Node<vec3>} The albedo.
+      */
+-    setupColor(inputs: Object): Node<any>;
++    setupColor(inputs: VolumetricParticlesVolumeInputs): Node<'vec3'>;
+     /**
+      * Setups the emitted light.
+      *
+      * @param {Object} inputs - The position, density and value of the volume.
+      * @return {?Node<vec3>} The emitted light.
+      */
+-    setupEmission(inputs: Object): Node<any> | null;
++    setupEmission(inputs: VolumetricParticlesVolumeInputs): Node<'vec3'> | null;
+     /**
+      * Setups the light of the scene that is scattered towards the camera. It is called for every light.
+      *
+@@ -262,29 +333,15 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
+      * @param {?Light} inputs.light - The light, or `null` if the node represents several lights.
+      * @return {Node<vec3>} The scattered light.
+      */
+-    setupDirectLight({ position, rayDirection, normal, density, ridge, lightDepth, lightDirection, lightColor, light }: {
+-        position: Node<any>;
+-        rayDirection: Node<any>;
+-        normal: Node<any>;
+-        density: Node<any>;
+-        ridge: Node<any>;
+-        lightDepth: Node<any>;
+-        lightDirection: Node<any>;
+-        lightColor: Node<any>;
++    setupDirectLight(inputs: {
++        position: Node<'vec3'>;
++        rayDirection: Node<'vec3'>;
++        normal: Node<'vec3'>;
++        density: Node<'float'>;
++        ridge: Node<'float'>;
++        lightDepth: Node<'float'>;
++        lightDirection: Node<'vec3'>;
++        lightColor: Node<'vec3'>;
+         light: Light | null;
+-    }): Node<any>;
+-    /**
+-     * Deforms the outline of a particle, so it never looks like a ball, and samples the noise on the surface of a
+-     * sphere that belongs to it.
+-     *
+-     * @private
+-     * @param {Object} inputs - The inputs of the point.
+-     * @param {number} frequency - The frequency of the noise.
+-     * @param {number} rise - How much the noise moves along the particle over its life.
+-     * @param {Node<float>|number} roughness - The weight of the finer noise.
+-     * @return {Object} The falloff towards the outline, the height of the sphere and the noise.
+-     */
+-    private _setupPointNoise;
++    }): Node<'vec3'>;
+ }
+-import { NodeMaterial } from 'three/webgpu';
+-import { Color } from 'three/webgpu';
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricSmokeMaterial.d.ts b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricSmokeMaterial.d.ts
+index 83261b6a9..3b0bd23b4 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricSmokeMaterial.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/materials/VolumetricSmokeMaterial.d.ts
+@@ -1,3 +1,15 @@
++import { VolumetricParticlesMaterial, VolumetricParticlesMaterialParameters } from './VolumetricParticlesMaterial.js';
++
++export interface VolumetricSmokeMaterialParameters extends VolumetricParticlesMaterialParameters {
++    detailSpeed?: number | undefined;
++    roughness?: number | undefined;
++    contrast?: number | undefined;
++    erosion?: number | undefined;
++    softness?: number | undefined;
++    folds?: number | undefined;
++    relief?: number | undefined;
++}
++
+ /**
+  * Smoke, whose billows are carved out of the smooth volume of the particles. The `value` of the particles
+  * softens it, by default this is their age.
+@@ -6,6 +18,12 @@
+  * @three_import import { VolumetricSmokeMaterial } from 'three/addons/materials/VolumetricSmokeMaterial.js';
+  */
+ export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
++    /**
++     * Constructs a new volumetric smoke material.
++     *
++     * @param {Object} [parameters] - The configuration parameter.
++     */
++    constructor(parameters?: VolumetricSmokeMaterialParameters);
+     /**
+      * This flag can be used for type testing.
+      *
+@@ -21,6 +39,13 @@ export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
+      * @default 1
+      */
+     detailSpeed: number;
++    /**
++     * The weight of the finest detail relative to the larger features.
++     *
++     * @type {number}
++     * @default 1
++     */
++    roughness: number;
+     /**
+      * The contrast between the dense and the hollow parts.
+      *
+@@ -56,18 +81,4 @@ export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
+      * @default 1
+      */
+     relief: number;
+-    _detailOffset: import("three/webgpu").Node;
+-    setupPoint(inputs: any): {
+-        density: any;
+-        value: null;
+-        height: any;
+-        lump: any;
+-    };
+-    setupShape(inputs: any): {
+-        shape: any;
+-        value: any;
+-        ridge: any;
+-        getRelief: () => any;
+-    };
+ }
+-import { VolumetricParticlesMaterial } from './VolumetricParticlesMaterial.js';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/misc/LoadingScreen.d.ts b/jsdoc-testing/jsdoc/examples/jsm/misc/LoadingScreen.d.ts
 index cfeccad92..dee60d1cf 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/misc/LoadingScreen.d.ts
@@ -2710,6 +3141,74 @@ index c413470a4..db6b3cdf2 100644
 -    clone(recursive: any): any;
  }
 -import { Mesh } from 'three/webgpu';
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/objects/VolumetricParticles.d.ts b/jsdoc-testing/jsdoc/examples/jsm/objects/VolumetricParticles.d.ts
+index af523ea59..8246d4644 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/objects/VolumetricParticles.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/objects/VolumetricParticles.d.ts
+@@ -1,3 +1,6 @@
++import { BufferGeometry, Object3D, Sphere } from 'three/webgpu';
++import { VolumetricParticlesMaterial } from '../materials/VolumetricParticlesMaterial.js';
++
+ /**
+  * GPU particles that are rendered as a continuous volume, like smoke and fire.
+  *
+@@ -60,7 +63,6 @@ export class VolumetricParticles extends Object3D {
+      * @default true
+      */
+     readonly isVolumetricParticles: boolean;
+-    type: string;
+     /**
+      * The motion and the look of the particles.
+      *
+@@ -98,12 +100,6 @@ export class VolumetricParticles extends Object3D {
+      * @type {Sphere}
+      */
+     bounds: Sphere;
+-    _geometry: BufferGeometry | null;
+-    _pending: number;
+-    _time: number;
+-    _usedCount: number;
+-    _replacedCount: number;
+-    _frameId: number;
+     /**
+      * The geometry with the state of the particles, which is updated on the GPU. Like in a geometry for {@link Points}, every
+      * particle is a vertex:
+@@ -115,7 +111,7 @@ export class VolumetricParticles extends Object3D {
+      * @type {BufferGeometry}
+      * @readonly
+      */
+-    readonly get geometry(): BufferGeometry;
++    get geometry(): BufferGeometry;
+     /**
+      * Emits the given number of particles at once, in addition to {@link VolumetricParticles#emitRate}.
+      * They are born in the next step of the simulation.
+@@ -130,7 +126,7 @@ export class VolumetricParticles extends Object3D {
+      * @param {boolean} [recursive=true] - Whether the children are cloned as well.
+      * @return {VolumetricParticles} The new particles.
+      */
+-    clone(recursive?: boolean): VolumetricParticles;
++    clone(recursive?: boolean): this;
+     /**
+      * Copies the transformation, the bounds and the settings of the given instance, but not its material.
+      *
+@@ -138,8 +134,13 @@ export class VolumetricParticles extends Object3D {
+      * @param {boolean} [recursive=true] - Whether the children are cloned as well.
+      * @return {VolumetricParticles} A reference to this instance.
+      */
+-    copy(source: VolumetricParticles, recursive?: boolean): VolumetricParticles;
++    copy(source: VolumetricParticles, recursive?: boolean): this;
++    /**
++     * Frees the GPU-related resources allocated by this instance. Call this
++     * method whenever this instance is no longer used in your app. The material is not disposed, as it
++     * can be shared.
++     *
++     * @fires VolumetricParticles#dispose
++     */
++    dispose(): void;
+ }
+-import { Object3D } from 'three/webgpu';
+-import { Sphere } from 'three/webgpu';
+-import { BufferGeometry } from 'three/webgpu';
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts b/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
 index 4fa3d5b28..66374d653 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/pipelines/MeshletDrawingPipeline.d.ts
@@ -4736,6 +5235,165 @@ index 276b95643..2562ed1a6 100644
 +    normalNode: Node<"vec3">,
 +    options?: SSRNodeOptions,
 +): SSRNode;
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/VolumetricParticlesPassNode.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/VolumetricParticlesPassNode.d.ts
+index a7b2a8345..1ff6893ec 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/VolumetricParticlesPassNode.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/VolumetricParticlesPassNode.d.ts
+@@ -1,5 +1,5 @@
+-export default VolumetricParticlesPassNode;
+-export function volumetricParticlesPass(scene: Scene, camera: Camera): VolumetricParticlesPassNode;
++import { Camera, Node, PassNode, Renderer, Scene, TextureNode } from 'three/webgpu';
++
+ /**
+  * A render pass for all {@link VolumetricParticles} of a scene, like smoke and fire. They are only visible in this pass.
+  *
+@@ -74,33 +74,6 @@ declare class VolumetricParticlesPassNode extends PassNode {
+      * @default true
+      */
+     autoUpdate: boolean;
+-    _frameId: number;
+-    _isCompiling: boolean;
+-    _turns: number;
+-    _rendererState: {};
+-    _particles: Map<any, any>;
+-    _volumes: any[];
+-    _lights: any[];
+-    _sliceTarget: RenderTarget;
+-    _occlusionTarget: RenderTarget;
+-    _lightTarget: RenderTarget;
+-    _sliceScene: Scene;
+-    _occlusionScene: Scene;
+-    _lightScene: Scene;
+-    _quads: Group;
+-    _sliceTexture: import("three/webgpu").TextureNode;
+-    _occlusionTexture: import("three/webgpu").TextureNode;
+-    _lightTexture: import("three/webgpu").TextureNode;
+-    _lightGrid: import("three/webgpu").UniformNode;
+-    _quadGeometry: PlaneGeometry;
+-    _sliceGeometry: BufferGeometry;
+-    _lightGeometry: BufferGeometry;
+-    _castsShadow: boolean;
+-    _shadowCount: import("three/webgpu").UniformNode;
+-    _shadowMatrices: import("three/webgpu").UniformNode;
+-    _shadowTiles: import("three/webgpu").UniformNode;
+-    _renderVolume: (object: any, currentScene: any, ...parameters: any[]) => void;
+-    _renderer: any;
+     /**
+      * Returns the amount of light in the range `[0, 1]` that reaches a point through the volumes. It can be used to cast
+      * their shadow onto the scene, the light should be the brightest `SpotLight` or `DirectionalLight` of the volumes:
+@@ -112,7 +85,7 @@ declare class VolumetricParticlesPassNode extends PassNode {
+      * @param {?Node<vec3>} [position=null] - The position in world space. By default, it is the position that is lit.
+      * @return {Node<float>} The transmittance.
+      */
+-    getTransmittance(position?: Node<any> | null): Node<any>;
++    getTransmittance(position?: Node<'vec3'> | null): Node<'float'>;
+     /**
+      * Simulates all visible particles. This is only required if {@link VolumetricParticlesPassNode#autoUpdate} is `false`,
+      * or to develop the particles in several steps before they are seen for the first time.
+@@ -121,99 +94,8 @@ declare class VolumetricParticlesPassNode extends PassNode {
+      * @param {number} delta - The time step in seconds.
+      */
+     simulate(renderer: Renderer, delta: number): void;
+-    /**
+-     * Precompiles the pass, including the simulation.
+-     *
+-     * @async
+-     * @param {Renderer} renderer - The renderer.
+-     * @param {Renderer~CompileOptions} [options] - The compile options.
+-     * @return {Promise} A Promise that resolves when the compile has been finished.
+-     */
+-    compileAsync(renderer: Renderer, options: any): Promise<any>;
+-    /**
+-     * Renders the volumes once per frame.
+-     *
+-     * @param {NodeFrame} frame - The current node frame.
+-     */
+-    updateBefore(frame: NodeFrame): void;
+-    /**
+-     * Updates the simulation and the shadows. This happens before the scene is rendered if it is shadowed by the volumes.
+-     *
+-     * @private
+-     * @param {NodeFrame} frame - The current node frame.
+-     */
+-    private _update;
+-    /**
+-     * Finds the particles and the lights of the scene and updates the volumes.
+-     *
+-     * @private
+-     */
+-    private _updateVolumes;
+-    /**
+-     * Collects the particles and the lights. Particles that are a child of other ones belong to the same volume. They are
+-     * also collected if they are not visible, so the shaders of the volume do not change.
+-     *
+-     * @private
+-     * @param {Object3D} object - The object to start from.
+-     * @param {boolean} visible - Whether the parent is visible.
+-     * @param {?Particles} root - The particles the object is a child of.
+-     */
+-    private _project;
+-    /**
+-     * Returns the simulation of an object.
+-     *
+-     * @private
+-     * @param {VolumetricParticles} object - The object.
+-     * @return {Particles} The simulation.
+-     */
+-    private _getParticles;
+-    /**
+-     * Simulates the particles in a single compute pass. The ones that are not seen are paused.
+-     *
+-     * @private
+-     * @param {Renderer} renderer - The renderer.
+-     * @param {number} delta - The time step in seconds.
+-     * @param {number} [frameId] - The current frame. Several passes can render the same particles, but simulate them only once.
+-     */
+-    private _simulate;
+-    /**
+-     * Renders the points into the planes seen from the main light of every volume. The shadows inside of the volumes are
+-     * soft and change slowly, so they are reused in every other frame.
+-     *
+-     * @private
+-     * @param {Renderer} renderer - The renderer.
+-     */
+-    private _renderLight;
+-    /**
+-     * Renders the points into the slices seen from the camera, and the density between them and the lights.
+-     *
+-     * @private
+-     * @param {Renderer} renderer - The renderer.
+-     */
+-    private _renderSlices;
+-    /**
+-     * Arranges the slices of the volumes in the atlas.
+-     *
+-     * @private
+-     * @param {Array<Volume>} volumes - The volumes on the screen.
+-     * @param {number} scale - The scale of the resolution.
+-     * @return {boolean} Whether the volumes fit into the atlas.
+-     */
+-    private _updateAtlas;
+-    /**
+-     * Returns the optical depth between the main light of a volume and a point.
+-     *
+-     * @private
+-     * @param {Node<vec3>} position - The position in world space.
+-     * @param {Node<mat4>} lightMatrix - The view projection matrix of the light.
+-     * @param {Node<vec4>} lightTile - The tile of the volume and the range of the planes.
+-     * @return {Node<float>} The optical depth.
+-     */
+-    private _getLightDepth;
+ }
+-import { Scene } from 'three/webgpu';
+-import { PassNode } from 'three/webgpu';
+-import { RenderTarget } from 'three/webgpu';
+-import { Group } from 'three/webgpu';
+-import { PlaneGeometry } from 'three/webgpu';
+-import { BufferGeometry } from 'three/webgpu';
++
++export default VolumetricParticlesPassNode;
++
++export function volumetricParticlesPass(scene: Scene, camera: Camera): VolumetricParticlesPassNode;
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/lensDirt.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/display/lensDirt.d.ts
 index a697e603d..b4d90ca4e 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/tsl/display/lensDirt.d.ts
@@ -5052,6 +5710,22 @@ index a6101efb7..5bbb73bfc 100644
   */
 -export const curlNoise: () => void;
 +export const curlNoise: (p: Node<'vec3'> | Vector3) => Node<'vec3'>;
+diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/math/tileableNoise.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/math/tileableNoise.d.ts
+index 9b39c101e..34a2be1b1 100644
+--- a/jsdoc-testing/jsdoc/examples/jsm/tsl/math/tileableNoise.d.ts
++++ b/jsdoc-testing/jsdoc/examples/jsm/tsl/math/tileableNoise.d.ts
+@@ -1,3 +1,5 @@
++import { Node, Vector3 } from 'three/webgpu';
++
+ /**
+  * Samples a precomputed 3D noise that repeats with a period of `1`. RGB holds three independent fields of gradient noise and
+  * A holds billowy noise, all of them with several octaves.
+@@ -7,4 +9,4 @@
+  * @param {Node<vec3>} uvw - The coordinates.
+  * @return {Node<vec4>} The noise.
+  */
+-export function tileableNoise(uvw: Node<vec3>): Node<vec4>;
++export function tileableNoise(uvw: Node<'vec3'> | Vector3): Node<'vec4'>;
 diff --git a/jsdoc-testing/jsdoc/examples/jsm/tsl/math/voronoiNoise.d.ts b/jsdoc-testing/jsdoc/examples/jsm/tsl/math/voronoiNoise.d.ts
 index 02872393c..6a4def3c3 100644
 --- a/jsdoc-testing/jsdoc/examples/jsm/tsl/math/voronoiNoise.d.ts
