@@ -10,12 +10,14 @@ export type AtomicMethod =
     | typeof AtomicFunctionNode.ATOMIC_AND
     | typeof AtomicFunctionNode.ATOMIC_OR
     | typeof AtomicFunctionNode.ATOMIC_XOR
-    | typeof AtomicFunctionNode.ATOMIC_EXCHANGE;
+    | typeof AtomicFunctionNode.ATOMIC_EXCHANGE
+    | typeof AtomicFunctionNode.ATOMIC_COMPARE_EXCHANGE_WEAK;
 
 interface AtomicFunctionNodeInterface {
     method: AtomicMethod;
     pointerNode: Node;
     valueNode: Node | null;
+    compareNode: Node | null;
     parents: boolean;
 }
 
@@ -24,6 +26,7 @@ declare const AtomicFunctionNode: {
         method: AtomicMethod,
         pointerNode: Node,
         valueNode: Node | null,
+        compareNode?: Node | null,
     ): AtomicFunctionNode<TNodeType>;
 
     readonly ATOMIC_LOAD: "atomicLoad";
@@ -36,6 +39,7 @@ declare const AtomicFunctionNode: {
     readonly ATOMIC_OR: "atomicOr";
     readonly ATOMIC_XOR: "atomicXor";
     readonly ATOMIC_EXCHANGE: "atomicExchange";
+    readonly ATOMIC_COMPARE_EXCHANGE_WEAK: "atomicCompareExchangeWeak";
 };
 
 export type AtomicFunctionNode<TNodeType> = Node<TNodeType> & AtomicFunctionNodeInterface;
@@ -46,6 +50,7 @@ export const atomicFunc: <TNodeType>(
     method: AtomicMethod,
     pointerNode: Node<TNodeType>,
     valueNode: Node | null,
+    compareNode?: Node | null,
 ) => AtomicFunctionNode<TNodeType>;
 
 export const atomicLoad: <TNodeType>(
@@ -94,5 +99,11 @@ export const atomicXor: <TNodeType>(
 
 export const atomicExchange: <TNodeType>(
     pointerNode: Node<TNodeType>,
+    valueNode: Node | number,
+) => AtomicFunctionNode<TNodeType>;
+
+export const atomicCompareExchangeWeak: <TNodeType>(
+    pointerNode: Node<TNodeType>,
+    compareNode: Node | number,
     valueNode: Node | number,
 ) => AtomicFunctionNode<TNodeType>;
