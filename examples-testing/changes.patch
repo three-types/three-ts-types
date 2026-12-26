@@ -25874,6 +25874,617 @@ index 0c7248fbf..ec61534bd 100644
              mesh.material.dispose();
          }
  
+diff --git a/examples-testing/examples/webgpu_test_particles_volumetric.ts b/examples-testing/examples/webgpu_test_particles_volumetric.ts
+index a17c71ada..1b67d263f 100644
+--- a/examples-testing/examples/webgpu_test_particles_volumetric.ts
++++ b/examples-testing/examples/webgpu_test_particles_volumetric.ts
+@@ -31,13 +31,27 @@ import {
+     vec4,
+ } from 'three/tsl';
+ 
+-import { volumetricParticlesPass } from 'three/addons/tsl/display/VolumetricParticlesPassNode.js';
++import VolumetricParticlesPassNode, {
++    volumetricParticlesPass,
++} from 'three/addons/tsl/display/VolumetricParticlesPassNode.js';
+ import { curlNoise } from 'three/addons/tsl/math/curlNoise.js';
+ 
+ import { VolumetricParticles } from 'three/addons/objects/VolumetricParticles.js';
+-import { VolumetricFireMaterial } from 'three/addons/materials/VolumetricFireMaterial.js';
+-import { VolumetricParticlesMaterial } from 'three/addons/materials/VolumetricParticlesMaterial.js';
+-import { VolumetricSmokeMaterial } from 'three/addons/materials/VolumetricSmokeMaterial.js';
++import {
++    VolumetricFireMaterial,
++    VolumetricFireMaterialParameters,
++} from 'three/addons/materials/VolumetricFireMaterial.js';
++import {
++    VolumetricParticlesMaterial,
++    VolumetricParticleEmitInputs,
++    VolumetricParticleInputs,
++    VolumetricParticleUpdateInputs,
++    VolumetricParticlesVolumeInputs,
++} from 'three/addons/materials/VolumetricParticlesMaterial.js';
++import {
++    VolumetricSmokeMaterial,
++    VolumetricSmokeMaterialParameters,
++} from 'three/addons/materials/VolumetricSmokeMaterial.js';
+ 
+ import { UltraHDRLoader } from 'three/addons/loaders/UltraHDRLoader.js';
+ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+@@ -58,7 +72,15 @@ class ToonSmokeMaterial extends VolumetricSmokeMaterial {
+         return 'ToonSmokeMaterial';
+     }
+ 
+-    setupDirectLight({ normal, lightDirection, lightColor }) {
++    setupDirectLight({
++        normal,
++        lightDirection,
++        lightColor,
++    }: {
++        normal: THREE.Node<'vec3'>;
++        lightDirection: THREE.Node<'vec3'>;
++        lightColor: THREE.Node<'vec3'>;
++    }) {
+         const light = dot(normal, lightDirection);
+ 
+         return smoothstep(0, 0.08, light)
+@@ -71,7 +93,15 @@ class ToonSmokeMaterial extends VolumetricSmokeMaterial {
+ 
+ // every variation returns its particles
+ 
+-const variations = {
++interface Variation {
++    info: string;
++    create(): VolumetricParticles;
++    onFrame?(particles: VolumetricParticles, elapsed: number, time: number): void;
++    period?: number;
++    onPeriod?(particles: VolumetricParticles): void;
++}
++
++const variations: Record<string, Variation> = {
+     // materials
+ 
+     Smoke: { info: 'default', create: () => createSmoke() },
+@@ -104,7 +134,9 @@ const variations = {
+         info: 'child, one volume',
+         create: () => {
+             const smoke = createSmoke({ color: 0x8a8580 });
+-            smoke.material.densityNode = Fn(({ age }) => smoothstep(0.12, 0.35, age).mul(smoothstep(1, 0.4, age)));
++            smoke.material.densityNode = Fn(({ age }: VolumetricParticleInputs) =>
++                smoothstep(0.12, 0.35, age).mul(smoothstep(1, 0.4, age)),
++            );
+             smoke.add(createFire());
+ 
+             return smoke;
+@@ -115,7 +147,7 @@ const variations = {
+         info: 'emissiveNode',
+         create: () => {
+             const fire = createFire({ detail: 0.4 });
+-            fire.material.emissiveNode = Fn(({ value }) =>
++            fire.material.emissiveNode = Fn(({ value }: VolumetricParticlesVolumeInputs) =>
+                 mix(color(0x1030ff), color(0x70e0ff), value.pow(3)).mul(value.pow(2)).mul(14),
+             );
+ 
+@@ -128,10 +160,12 @@ const variations = {
+         create: () => {
+             const material = new VolumetricParticlesMaterial({ density: 0.35, lights: false, stretch: 0.4 });
+             material.emitNode = emitFromSphere(0.7, 0.2, 1.6, 1.4);
+-            material.radiusNode = Fn(({ age }) => sin(age.mul(Math.PI)).mul(0.16).add(0.03));
+-            material.emissiveNode = Fn(({ value }) => mix(color(0x00ffcc), color(0x7020ff), value).mul(1.5));
++            material.radiusNode = Fn(({ age }: VolumetricParticleInputs) => sin(age.mul(Math.PI)).mul(0.16).add(0.03));
++            material.emissiveNode = Fn(({ value }: VolumetricParticlesVolumeInputs) =>
++                mix(color(0x00ffcc), color(0x7020ff), value).mul(1.5),
++            );
+ 
+-            material.updateNode = Fn(({ position, velocity, delta, origin }) => {
++            material.updateNode = Fn(({ position, velocity, delta, origin }: VolumetricParticleUpdateInputs) => {
+                 const toCenter = origin
+                     .add(vec3(0, 1.4, 0))
+                     .sub(position)
+@@ -156,16 +190,18 @@ const variations = {
+         info: 'emitRate = 0, emit( count )',
+         create: () => {
+             const smoke = createSmoke({ density: 7, detailScale: 0.8, shadowIntensity: 0.3 });
+-            smoke.material.colorNode = Fn(({ value }) =>
++            smoke.material.colorNode = Fn(({ value }: VolumetricParticlesVolumeInputs) =>
+                 mix(color(0x384252), color(0x92a4c4), smoothstep(0.12, 1, value)),
+-            ); // soot that gets thinner
++            ) as unknown as THREE.Node<'vec3'>; // soot that gets thinner
+             smoke.material.emitNode = emitFromBlast(4.6, 3.6, 0.28);
+             smoke.material.updateNode = roll(1);
+-            smoke.material.valueNode = Fn(({ age, data }) => max(age, data.x));
+-            smoke.material.radiusNode = Fn(({ age, seed, data }) =>
++            smoke.material.valueNode = Fn(({ age, data }: VolumetricParticleInputs) => max(age, data.x));
++            smoke.material.radiusNode = Fn(({ age, seed, data }: VolumetricParticleInputs) =>
+                 mix(0.15, 0.6, sqrt(age)).mul(seed.mul(0.7).add(0.65)).mul(data.x.mul(-0.7).add(1)),
+             );
+-            smoke.material.densityNode = Fn(({ age }) => smoothstep(0.01, 0.15, age).mul(age.oneMinus().pow(1.5)));
++            smoke.material.densityNode = Fn(({ age }: VolumetricParticleInputs) =>
++                smoothstep(0.01, 0.15, age).mul(age.oneMinus().pow(1.5)),
++            );
+             smoke.bounds.set(new THREE.Vector3(0, 2.3, 0), 3.6);
+             smoke.emitRate = 0;
+ 
+@@ -174,7 +210,9 @@ const variations = {
+             const fire = createFire({ intensity: 20, temperatureMin: 950, temperatureMax: 2300, detail: 0.65 });
+             fire.material.emitNode = emitFromBlast(5, 1.3);
+             fire.material.updateNode = roll(1.3);
+-            fire.material.radiusNode = Fn(({ age, seed }) => mix(0.18, 0.42, sqrt(age)).mul(seed.mul(0.7).add(0.65)));
++            fire.material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++                mix(0.18, 0.42, sqrt(age)).mul(seed.mul(0.7).add(0.65)),
++            );
+             fire.emitRate = 0;
+ 
+             // sparks, they are a part of the same volume and look like the fire
+@@ -182,11 +220,13 @@ const variations = {
+             const sparks = createFire();
+             sparks.material.stretch = 1;
+             sparks.material.emitNode = emitFromBlast(10, 1.8);
+-            sparks.material.radiusNode = Fn(({ age, seed }) => mix(0.026, 0.01, age).mul(seed.mul(0.8).add(0.6)));
++            sparks.material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++                mix(0.026, 0.01, age).mul(seed.mul(0.8).add(0.6)),
++            );
+             sparks.material.densityNode = float(5);
+-            sparks.material.valueNode = Fn(({ age }) => age.mul(0.5).oneMinus());
++            sparks.material.valueNode = Fn(({ age }: VolumetricParticleInputs) => age.mul(0.5).oneMinus());
+             sparks.material.updateNode = Fn(
+-                ({ velocity, delta }) =>
++                ({ velocity, delta }: VolumetricParticleUpdateInputs) =>
+                     velocity.assign(velocity.mul(delta.mul(-1.6).add(1)).sub(vec3(0, delta.mul(5), 0))),
+                 'void',
+             );
+@@ -201,12 +241,12 @@ const variations = {
+ 
+             return smoke;
+         },
+-        onFrame: (smoke, elapsed, time) => {
++        onFrame: (smoke: VolumetricParticles<VolumetricSmokeMaterial>, elapsed, time) => {
+             const { flash } = smoke.userData;
+ 
+             smoke.getWorldPosition(flash.position);
+             flash.position.y += 1.2 + Math.min(time, 1) * 0.4;
+-            flash.intensity = smoke.parent.visible ? 190 * Math.exp(-6 * time) + 45 * Math.exp(-2 * time) : 0;
++            flash.intensity = smoke.parent!.visible ? 190 * Math.exp(-6 * time) + 45 * Math.exp(-2 * time) : 0;
+ 
+             // the billows blur while the smoke spreads
+ 
+@@ -220,7 +260,7 @@ const variations = {
+         },
+         period: 5,
+         onPeriod: smoke => {
+-            const [fire, sparks] = smoke.children;
++            const [fire, sparks] = smoke.children as VolumetricParticles[];
+ 
+             smoke.emit(1100);
+             fire.emit(500);
+@@ -234,11 +274,11 @@ const variations = {
+         info: 'colorNode',
+         create: () => {
+             const smoke = createSmoke({ density: 3 });
+-            smoke.material.colorNode = Fn(({ position, value }) =>
++            smoke.material.colorNode = Fn(({ position, value }: VolumetricParticlesVolumeInputs) =>
+                 cos(vec3(0, 2.1, 4.2).add(value.mul(7)).sub(position.y))
+                     .mul(0.45)
+                     .add(0.55),
+-            );
++            ) as unknown as THREE.Node<'vec3'>;
+ 
+             return smoke;
+         },
+@@ -248,7 +288,7 @@ const variations = {
+         info: 'shapeNode',
+         create: () => {
+             const smoke = createSmoke({ color: 0x9a7bff, density: 4, detail: 0.4 });
+-            smoke.material.shapeNode = Fn(({ position }) =>
++            smoke.material.shapeNode = Fn(({ position }: VolumetricParticlesVolumeInputs) =>
+                 smoothstep(-0.2, 0.5, sin(position.y.mul(11).sub(time.mul(4)))),
+             );
+ 
+@@ -261,21 +301,25 @@ const variations = {
+         create: () => {
+             const smoke = createSmoke({ color: 0xb8a68c, density: 4, stretch: 0.35 });
+             smoke.emitRate = 700;
+-            smoke.material.radiusNode = Fn(({ age, seed }) => mix(0.07, 0.17, age).mul(seed.mul(0.6).add(0.7)));
++            smoke.material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++                mix(0.07, 0.17, age).mul(seed.mul(0.6).add(0.7)),
++            );
+ 
+             // the axis of the funnel sways, this only moves the particles where they are rendered
+ 
+             const origin = uniform(new THREE.Vector3()).onRenderUpdate((frame, self) =>
+                 smoke.getWorldPosition(self.value),
+             );
+-            const getSway = height =>
++            const getSway = (height: THREE.Node<'float'>) =>
+                 vec3(sin(height.mul(1.7).sub(time.mul(1.5))), 0, cos(height.mul(1.3).sub(time.mul(1.1))))
+                     .mul(height)
+                     .mul(0.07);
+ 
+-            smoke.material.positionNode = Fn(({ position }) => position.add(getSway(position.y.sub(origin.y))));
++            smoke.material.positionNode = Fn(({ position }: VolumetricParticleInputs) =>
++                position.add(getSway(position.y.sub(origin.y))),
++            ) as unknown as THREE.Node<'vec3'>;
+ 
+-            smoke.material.emitNode = Fn(({ position, velocity, life, data, random }) => {
++            smoke.material.emitNode = Fn(({ position, velocity, life, data, random }: VolumetricParticleEmitInputs) => {
+                 // two arms that turn along with the particles, so the rotation can be seen
+ 
+                 const arm = random().greaterThan(0.5).select(Math.PI, 0);
+@@ -288,7 +332,7 @@ const variations = {
+                 data.x.assign(random().mul(0.45).add(0.65)); // the part of the radius where it stays
+             });
+ 
+-            smoke.material.updateNode = Fn(({ position, velocity, data, origin }) => {
++            smoke.material.updateNode = Fn(({ position, velocity, data, origin }: VolumetricParticleUpdateInputs) => {
+                 // the funnel gets wider with the height
+ 
+                 const height = position.y.sub(origin.y).toVar();
+@@ -322,7 +366,7 @@ const variations = {
+ 
+             // the detail rises by itself, it also has to turn like the particles do on their way up
+ 
+-            smoke.material.setupDetailPosition = Fn(({ position }) => {
++            smoke.material.setupDetailPosition = Fn(({ position }: VolumetricParticlesVolumeInputs) => {
+                 const offset = position.sub(origin).toVar();
+                 offset.subAssign(getSway(offset.y));
+ 
+@@ -347,9 +391,9 @@ const variations = {
+             fog.bounds.set(new THREE.Vector3(0, 0.2, 0), 2.2);
+             fog.emitRate = 320;
+             fog.material.emitNode = emitFromDisc(0.3, 0.4, 3.2);
+-            fog.material.radiusNode = Fn(({ age }) => mix(0.14, 0.38, age));
++            fog.material.radiusNode = Fn(({ age }: VolumetricParticleInputs) => mix(0.14, 0.38, age));
+ 
+-            fog.material.updateNode = Fn(({ position, velocity, delta, origin }) => {
++            fog.material.updateNode = Fn(({ position, velocity, delta, origin }: VolumetricParticleUpdateInputs) => {
+                 // it flows over the edge of the pedestal
+ 
+                 const axis = position
+@@ -394,7 +438,7 @@ const variations = {
+             mist.bounds.set(new THREE.Vector3(0, 0, 0), 2.5);
+             mist.emitRate = 150;
+ 
+-            mist.material.emitNode = Fn(({ position, velocity, life, random }) => {
++            mist.material.emitNode = Fn(({ position, velocity, life, random }: VolumetricParticleEmitInputs) => {
+                 const angle = random()
+                     .mul(Math.PI * 2)
+                     .toVar();
+@@ -407,7 +451,7 @@ const variations = {
+                 life.assign(random().mul(4).add(5));
+             });
+ 
+-            mist.material.updateNode = Fn(({ position, velocity, delta }) => {
++            mist.material.updateNode = Fn(({ position, velocity, delta }: VolumetricParticleUpdateInputs) => {
+                 const air = curlNoise(position.mul(0.7).add(time.mul(0.06))).mul(vec3(0.22, 0.03, 0.22));
+                 const settle = float(0.18).sub(position.y).mul(0.4);
+ 
+@@ -419,8 +463,12 @@ const variations = {
+                 );
+             });
+ 
+-            mist.material.radiusNode = Fn(({ age, seed }) => mix(0.36, 0.56, age).mul(seed.mul(0.5).add(0.75)));
+-            mist.material.densityNode = Fn(({ age }) => smoothstep(0, 0.35, age).mul(smoothstep(1, 0.55, age)));
++            mist.material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++                mix(0.36, 0.56, age).mul(seed.mul(0.5).add(0.75)),
++            );
++            mist.material.densityNode = Fn(({ age }: VolumetricParticleInputs) =>
++                smoothstep(0, 0.35, age).mul(smoothstep(1, 0.55, age)),
++            );
+ 
+             return mist;
+         },
+@@ -434,7 +482,7 @@ const variations = {
+             smoke.emitRate = 500;
+             smoke.material.emitNode = emitFromSphere(0.05, 0.2, 1.6);
+             smoke.material.updateNode = drift(0.25, 0.4);
+-            smoke.material.radiusNode = Fn(({ age }) => mix(0.06, 0.24, age));
++            smoke.material.radiusNode = Fn(({ age }: VolumetricParticleInputs) => mix(0.06, 0.24, age));
+ 
+             return smoke;
+         },
+@@ -448,10 +496,24 @@ const variations = {
+     },
+ };
+ 
+-let camera, scene, renderer, renderPipeline, labelRenderer, controls, timer;
+-let sun, pointLight, smokePass;
++let camera: THREE.PerspectiveCamera,
++    scene: THREE.Scene,
++    renderer: THREE.WebGPURenderer,
++    renderPipeline: THREE.RenderPipeline,
++    labelRenderer: CSS2DRenderer,
++    controls: OrbitControls,
++    timer: THREE.Timer;
++let sun: THREE.DirectionalLight, pointLight: THREE.PointLight, smokePass: VolumetricParticlesPassNode;
++
++interface Item {
++    name: string;
++    group: THREE.Group;
++    particles: VolumetricParticles;
++    variation: Variation;
++    time: number;
++}
+ 
+-const items = []; // { name, group, particles, variation, defaults, time }
++const items: Item[] = []; // { name, group, particles, variation, defaults, time }
+ const center = new THREE.Vector3();
+ 
+ const params = {
+@@ -462,7 +524,19 @@ const params = {
+ 
+ // values of the selected particles
+ 
+-const values = {
++type Values = {
++    emitRate: number;
++    lights: boolean;
++    color: number;
++    density: number;
++    detail: number;
++    detailScale: number;
++    shadowIntensity: number;
++    anisotropy: number;
++    stretch: number;
++};
++
++const values: Values = {
+     emitRate: 250,
+     lights: true,
+     color: 0xffffff,
+@@ -540,7 +614,7 @@ async function init() {
+     smokePass.depthNode = scenePass.getTextureNode('depth');
+     smokePass.setResolutionScale(0.25);
+ 
+-    sun.colorNode = smokePass.getTransmittance(); // the volumes shadow the floor
++    (sun as THREE.DirectionalLight & { colorNode: THREE.Node }).colorNode = smokePass.getTransmittance(); // the volumes shadow the floor
+ 
+     renderPipeline = new THREE.RenderPipeline(renderer);
+     renderPipeline.outputNode = vec4(scenePass.rgb.mul(smokePass.a.oneMinus()).add(smokePass.rgb), 1);
+@@ -570,7 +644,10 @@ async function init() {
+ 
+ // particles
+ 
+-function createParticles(material, { emitRate = 250, maxCount = 4000 } = {}) {
++function createParticles<TMaterial extends VolumetricParticlesMaterial>(
++    material: TMaterial,
++    { emitRate = 250, maxCount = 4000 } = {},
++) {
+     const particles = new VolumetricParticles(material);
+     particles.maxCount = maxCount;
+     particles.emitRate = emitRate;
+@@ -579,30 +656,36 @@ function createParticles(material, { emitRate = 250, maxCount = 4000 } = {}) {
+     return particles;
+ }
+ 
+-function createSmoke(parameters, Material = VolumetricSmokeMaterial) {
++function createSmoke(parameters?: VolumetricSmokeMaterialParameters, Material = VolumetricSmokeMaterial) {
+     const material = new Material({ density: 2, ...parameters });
+     material.emitNode = emitFromDisc(0.22, 1, 2.4);
+     material.updateNode = drift(0.95, 0.5);
+-    material.radiusNode = Fn(({ age, seed }) => mix(0.1, 0.42, age).mul(seed.mul(0.5).add(0.75)));
+-    material.densityNode = Fn(({ age }) => smoothstep(0, 0.12, age).mul(smoothstep(1, 0.4, age)));
++    material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++        mix(0.1, 0.42, age).mul(seed.mul(0.5).add(0.75)),
++    );
++    material.densityNode = Fn(({ age }: VolumetricParticleInputs) =>
++        smoothstep(0, 0.12, age).mul(smoothstep(1, 0.4, age)),
++    );
+ 
+     return createParticles(material);
+ }
+ 
+-function createFire(parameters) {
++function createFire(parameters?: VolumetricFireMaterialParameters) {
+     const material = new VolumetricFireMaterial({ intensity: 14, ...parameters });
+     material.emitNode = emitFromDisc(0.26, 0.5, 0.8);
+-    material.radiusNode = Fn(({ age, seed }) => mix(0.16, 0.07, age).mul(seed.mul(0.5).add(0.75)));
+-    material.densityNode = Fn(({ age }) =>
++    material.radiusNode = Fn(({ age, seed }: VolumetricParticleInputs) =>
++        mix(0.16, 0.07, age).mul(seed.mul(0.5).add(0.75)),
++    );
++    material.densityNode = Fn(({ age }: VolumetricParticleInputs) =>
+         smoothstep(0, 0.14, age)
+             .mul(smoothstep(1, 0.55, age))
+             .mul(0.07),
+     );
+-    material.valueNode = Fn(({ age }) => age.pow(1.5).mul(0.8).oneMinus());
++    material.valueNode = Fn(({ age }: VolumetricParticleInputs) => age.pow(1.5).mul(0.8).oneMinus());
+ 
+     // the flames are pulled together
+ 
+-    material.updateNode = Fn(({ position, velocity, delta, origin }) => {
++    material.updateNode = Fn(({ position, velocity, delta, origin }: VolumetricParticleUpdateInputs) => {
+         const axis = position.sub(origin).mul(vec3(1, 0, 1));
+         const air = curlNoise(position.mul(1.8).sub(vec3(0, time.mul(2), 0))).mul(0.35);
+ 
+@@ -621,8 +704,8 @@ function createFire(parameters) {
+ 
+ // motion, the birth is in the local space of the object
+ 
+-function emitFromDisc(radius, speed, duration) {
+-    return Fn(({ position, velocity, life, random }) => {
++function emitFromDisc(radius: number, speed: number, duration: number) {
++    return Fn(({ position, velocity, life, random }: VolumetricParticleEmitInputs) => {
+         const angle = random()
+             .mul(Math.PI * 2)
+             .toVar();
+@@ -634,8 +717,8 @@ function emitFromDisc(radius, speed, duration) {
+     });
+ }
+ 
+-function emitFromSphere(radius, speed, duration, height = 0) {
+-    return Fn(({ position, velocity, life, random }) => {
++function emitFromSphere(radius: number, speed: number, duration: number, height = 0) {
++    return Fn(({ position, velocity, life, random }: VolumetricParticleEmitInputs) => {
+         const angle = random()
+             .mul(Math.PI * 2)
+             .toVar();
+@@ -651,8 +734,8 @@ function emitFromSphere(radius, speed, duration, height = 0) {
+ 
+ // an uneven blast, some directions are faster than others
+ 
+-function emitFromBlast(speed, duration, dust = 0) {
+-    return Fn(({ position, velocity, life, data, random }) => {
++function emitFromBlast(speed: number, duration: number, dust = 0) {
++    return Fn(({ position, velocity, life, data, random }: VolumetricParticleEmitInputs) => {
+         const angle = random()
+             .mul(Math.PI * 2)
+             .toVar();
+@@ -690,8 +773,8 @@ function emitFromBlast(speed, duration, dust = 0) {
+ 
+ // the hot air climbs and rolls down at the outside, which pulls up a stem like the one of a mushroom
+ 
+-function roll(heat) {
+-    return Fn(({ position, velocity, age, life, delta, origin }) => {
++function roll(heat: number) {
++    return Fn(({ position, velocity, age, life, delta, origin }: VolumetricParticleUpdateInputs) => {
+         const climb = exp(age.mul(life).mul(-0.65)).toVar(); // it gets slower
+         const offset = position
+             .sub(origin)
+@@ -730,8 +813,8 @@ function roll(heat) {
+     });
+ }
+ 
+-function drift(rise, turbulence, drag = 2) {
+-    return Fn(({ position, velocity, delta }) => {
++function drift(rise: number, turbulence: number, drag = 2) {
++    return Fn(({ position, velocity, delta }: VolumetricParticleUpdateInputs) => {
+         const air = curlNoise(position.mul(1.1).sub(vec3(0, time.mul(0.6), 0))).mul(turbulence);
+ 
+         velocity.addAssign(
+@@ -753,7 +836,7 @@ function createFloor() {
+ 
+     // anti-aliased lines, they get fainter instead of thinner than a pixel
+ 
+-    const getLines = (coord, width) => {
++    const getLines = (coord: THREE.Node<'vec2'>, width: number) => {
+         const pixel = fwidth(coord).toVar();
+         const lineWidth = max(pixel, width).toVar();
+         const distance = fract(coord).sub(0.5).abs().oneMinus().sub(0.5); // to the closest line
+@@ -833,15 +916,20 @@ function getSelectedItems() {
+ 
+ // a volume can have a child, like the fire in the smoke
+ 
+-function getSources(items) {
+-    return items.flatMap(({ particles }) =>
+-        [particles, ...particles.children.filter(child => child.isVolumetricParticles)].map(particles => ({
++function getSources(items: Item[]) {
++    return (items as unknown as { flatMap<U>(callback: (item: Item) => U[]): U[] }).flatMap(({ particles }) =>
++        [
++            particles,
++            ...(particles.children.filter(
++                child => (child as VolumetricParticles).isVolumetricParticles,
++            ) as VolumetricParticles[]),
++        ].map(particles => ({
+             particles,
+         })),
+     );
+ }
+ 
+-function getValues({ emitRate, material }) {
++function getValues({ emitRate, material }: VolumetricParticles): Values {
+     const { lights, color, density, detail, detailScale, shadowIntensity, anisotropy, stretch } = material;
+ 
+     return {
+@@ -857,23 +945,23 @@ function getValues({ emitRate, material }) {
+     };
+ }
+ 
+-function setValue(particles, property, value) {
++function setValue<K extends keyof Values>(particles: VolumetricParticles, property: K, value: Values[K]) {
+     const { material } = particles;
+ 
+     if (property === 'emitRate') {
+-        particles.emitRate = value;
++        particles.emitRate = value as number;
+     } else if (property === 'color') {
+-        material.color.set(value);
++        material.color.set(value as number);
+     } else {
+         // these ones are part of the shader
+ 
+         if (
+             (property === 'lights' && material.lights !== value) ||
+-            (property === 'stretch' && material.stretch > 0 !== value > 0)
++            (property === 'stretch' && material.stretch > 0 !== (value as number) > 0)
+         )
+             material.needsUpdate = true;
+ 
+-        material[property] = value;
++        (material as unknown as Values)[property] = value;
+     }
+ }
+ 
+@@ -898,7 +986,7 @@ function updateView() {
+ // gui
+ 
+ function createGUI() {
+-    const gui = renderer.inspector.createParameters('Settings');
++    const gui = (renderer.inspector as Inspector).createParameters('Settings');
+ 
+     const viewFolder = gui.addFolder('View');
+ 
+@@ -912,7 +1000,7 @@ function createGUI() {
+     const passFolder = gui.addFolder('Pass');
+     passFolder
+         .add({ resolution: smokePass.getResolutionScale() }, 'resolution', 0.1, 1, 0.05)
+-        .onChange(value => smokePass.setResolutionScale(value));
++        .onChange((value: number) => smokePass.setResolutionScale(value));
+     passFolder.add(smokePass, 'slices', 8, 64, 1);
+     passFolder.add(smokePass, 'autoUpdate').name('simulate');
+ 
+@@ -925,15 +1013,17 @@ function createGUI() {
+     // the values are applied to the selected particles
+ 
+     const folder = gui.addFolder('Selected Particles');
+-    const controllers = {};
++    const controllers: Partial<Record<keyof Values, { setValue(value: unknown): unknown; getValue(): unknown }>> = {};
+ 
+-    const shown = {}; // to ignore the events of the controllers that were only updated
++    const shown: Partial<Record<keyof Values, unknown>> = {}; // to ignore the events of the controllers that were only updated
+ 
+-    const add = (property, ...parameters) => {
++    const add = (property: keyof Values, ...parameters: number[]) => {
+         const controller =
+-            property === 'color' ? folder.addColor(values, property) : folder.add(values, property, ...parameters);
++            property === 'color'
++                ? folder.addColor(values, property)
++                : folder.add(values, property as 'density', ...(parameters as [number, number, number]));
+ 
+-        controller.onChange(value => {
++        controller.onChange((value: Values[keyof Values]) => {
+             if (value === shown[property]) return;
+ 
+             shown[property] = value;
+@@ -958,8 +1048,9 @@ function createGUI() {
+         const current = getValues(getSelectedItems()[0].particles);
+ 
+         for (const property in controllers) {
+-            controllers[property].setValue(current[property]);
+-            shown[property] = controllers[property].getValue();
++            const key = property as keyof Values;
++            controllers[key]!.setValue(current[key]);
++            shown[key] = controllers[key]!.getValue();
+         }
+     }
+ 
+@@ -972,7 +1063,7 @@ function createGUI() {
+             for (const { particles } of getSources(getSelectedItems())) {
+                 const { defaults } = particles.userData;
+ 
+-                for (const property in defaults) setValue(particles, property, defaults[property]);
++                for (const property in defaults) setValue(particles, property as keyof Values, defaults[property]);
+             }
+ 
+             updateControllers();
+@@ -1011,7 +1102,7 @@ function animate() {
+ 
+             if (item.time > variation.period) {
+                 item.time = 0;
+-                variation.onPeriod(particles);
++                variation.onPeriod!(particles);
+             }
+         }
+     }
 diff --git a/examples-testing/examples/webgpu_texturegather.ts b/examples-testing/examples/webgpu_texturegather.ts
 index 0b6ae1046..d07daf4f0 100644
 --- a/examples-testing/examples/webgpu_texturegather.ts
