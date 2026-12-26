@@ -9,6 +9,9 @@ declare class Value<
     K extends keyof T = keyof T,
     TEventMap extends ValueEventMap = ValueEventMap,
 > extends EventDispatcher<TEventMap> {
+    setValue(val: unknown): this;
+    getValue(): unknown;
+    dispatchChange(): void;
     onChange(callback: (value: T[K]) => void): this;
     debounce(time: number): this;
     show(): this;
