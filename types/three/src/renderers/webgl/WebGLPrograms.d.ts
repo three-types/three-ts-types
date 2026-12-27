@@ -71,6 +71,7 @@ export interface WebGLProgramParameters {
 
     dispersion: boolean;
     retroreflection: boolean;
+    retroreflectivityMap: boolean;
 
     iridescence: boolean;
     iridescenceMap: boolean;
@@ -117,6 +118,7 @@ export interface WebGLProgramParameters {
     clearcoatNormalMapUv: string | false;
     clearcoatRoughnessMapUv: string | false;
     diffuseRoughnessMapUv: string | false;
+    retroreflectivityMapUv: string | false;
 
     iridescenceMapUv: string | false;
     iridescenceThicknessMapUv: string | false;
