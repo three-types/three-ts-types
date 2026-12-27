@@ -275,10 +275,10 @@ export class Audio<TNode extends AudioNode = GainNode> extends Object3D {
      *
      * Can only be used with compatible audio sources that allow playback control.
      *
-     * @param {number} [value] - The playback rate to set.
+     * @param {number} value - The playback rate to set.
      * @return {Audio|undefined} A reference to this instance.
      */
-    setPlaybackRate(value?: number): this | undefined;
+    setPlaybackRate(value: number): this | undefined;
     /**
      * Returns the current playback rate.
 

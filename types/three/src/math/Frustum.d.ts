@@ -35,12 +35,12 @@ export class Frustum {
     /**
      * Sets the frustum planes by copying the given planes.
      *
-     * @param {Plane} [p0] - The first plane that encloses the frustum.
-     * @param {Plane} [p1] - The second plane that encloses the frustum.
-     * @param {Plane} [p2] - The third plane that encloses the frustum.
-     * @param {Plane} [p3] - The fourth plane that encloses the frustum.
-     * @param {Plane} [p4] - The fifth plane that encloses the frustum.
-     * @param {Plane} [p5] - The sixth plane that encloses the frustum.
+     * @param {Plane} p0 - The first plane that encloses the frustum.
+     * @param {Plane} p1 - The second plane that encloses the frustum.
+     * @param {Plane} p2 - The third plane that encloses the frustum.
+     * @param {Plane} p3 - The fourth plane that encloses the frustum.
+     * @param {Plane} p4 - The fifth plane that encloses the frustum.
+     * @param {Plane} p5 - The sixth plane that encloses the frustum.
      * @return {Frustum} A reference to this frustum.
      */
     set(p0: Plane, p1: Plane, p2: Plane, p3: Plane, p4: Plane, p5: Plane): Frustum;
