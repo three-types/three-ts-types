@@ -145,6 +145,17 @@ export interface MeshPhysicalMaterialProperties extends MeshStandardMaterialProp
      */
     iridescenceThicknessMap: Texture | null;
     /**
+     * The red channel of this texture is multiplied against `retroreflectivity`,
+     * for per-pixel control over the strength of retroreflection.
+     *
+     * `retroreflectivityMap` represents non-color data. Any texture assigned must have
+     * `texture.colorSpace = NoColorSpace` (default).
+     *
+     * @type {?Texture}
+     * @default null
+     */
+    retroreflectivityMap: Texture | null;
+    /**
      * The sheen tint. It is multiplied by {@link MeshPhysicalMaterial#sheen}, so
      * it must be set to a non-black color for sheen to be visible.
      *

@@ -404,6 +404,9 @@ export interface MaterialJSON {
 
     dispersion?: number;
 
+    retroreflectivity?: number;
+    retroreflectivityMap?: string;
+
     iridescence?: number;
     iridescenceIOR?: number;
     iridescenceThicknessMinimum?: number;
