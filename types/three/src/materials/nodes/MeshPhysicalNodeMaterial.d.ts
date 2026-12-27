@@ -195,8 +195,8 @@ export interface MeshPhysicalNodeMaterialNodeProperties extends MeshStandardNode
     dispersionNode: Node | null;
     /**
      * The retroreflective strength of physical materials is by default inferred from the
-     * `retroreflectivity` property. This node property allows to overwrite the default
-     * and define the retroreflective strength with a node instead.
+     * `retroreflectivity` and `retroreflectivityMap` properties. This node property allows to overwrite the
+     * default and define the retroreflective strength with a node instead.
      *
      * If you don't want to overwrite the retroreflective strength but modify the existing
      * value instead, use {@link materialRetroreflectivity}.
