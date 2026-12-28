@@ -11,11 +11,11 @@ export default class PhysicalLightingModel extends LightingModel {
     retroreflection: boolean;
     diffuseRoughness: boolean;
 
-    clearcoatRadiance: Node | null;
-    clearcoatSpecularDirect: Node | null;
-    clearcoatSpecularIndirect: Node | null;
-    sheenSpecularDirect: Node | null;
-    sheenSpecularIndirect: Node | null;
+    clearcoatRadiance: Node<"vec3"> | null;
+    clearcoatSpecularDirect: Node<"vec3"> | null;
+    clearcoatSpecularIndirect: Node<"vec3"> | null;
+    sheenSpecularDirect: Node<"vec3"> | null;
+    sheenSpecularIndirect: Node<"vec3"> | null;
     iridescenceFresnel: Node | null;
     iridescenceF0Dielectric: Node | null;
     iridescenceF0Metallic: Node | null;
