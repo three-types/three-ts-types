@@ -12,7 +12,8 @@ import Node from "./Node.js";
 
 export interface NodeBuilderContext extends Partial<LightingContext> {
     material?: Material | null;
-    [key: string]: unknown;
+    // `any` rather than `unknown` so that the context can be cast to, or assigned from, custom context interfaces.
+    [key: string]: any;
 }
 
 export default abstract class NodeBuilder {

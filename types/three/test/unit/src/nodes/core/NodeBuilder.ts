@@ -9,6 +9,10 @@ import {
     PhysicalLightingModel,
 } from "three/webgpu";
 
+interface CustomContext {
+    customValue: number;
+}
+
 function useNodeBuilderContext(builder: NodeBuilder) {
     const context: NodeBuilderContext = builder.context;
 
@@ -42,6 +46,14 @@ function useNodeBuilderContext(builder: NodeBuilder) {
     return { material, custom };
 }
 
+function useCustomContext(builder: NodeBuilder, customContext: CustomContext) {
+    // Interfaces have no implicit index signature, so these fail if the index signature is `unknown`.
+    builder.context = customContext;
+    const { customValue } = builder.context as CustomContext;
+
+    return customValue;
+}
+
 function useLightingContext(lighting: LightingContext) {
     lighting.irradiance.addAssign(vec3(1));
     lighting.radiance.addAssign(vec3(1));
@@ -49,4 +61,4 @@ function useLightingContext(lighting: LightingContext) {
     lighting.reflectedLight.directDiffuse.addAssign(vec3(1));
 }
 
-export { useLightingContext, useNodeBuilderContext };
+export { useCustomContext, useLightingContext, useNodeBuilderContext };
