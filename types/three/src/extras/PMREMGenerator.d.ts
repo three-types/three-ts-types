@@ -1,3 +1,15 @@
+import { Vector3 } from "../math/Vector3.js";
+import { WebGLCubeRenderTarget } from "../renderers/WebGLCubeRenderTarget.js";
+import { WebGLRenderer } from "../renderers/WebGLRenderer.js";
+import { Scene } from "../scenes/Scene.js";
+import { CubeTexture } from "../textures/CubeTexture.js";
+import { Texture } from "../textures/Texture.js";
+
+export interface PMREMGeneratorOptions {
+    size?: number | undefined;
+    position?: Vector3 | undefined;
+}
+
 /**
  * Generates a Prefiltered, Mipmapped Radiance Environment Map (PMREM) for
  * image-based lighting. The result is a cube render target whose mip levels
@@ -26,13 +38,6 @@ export class PMREMGenerator {
      * @param {WebGLRenderer} renderer - The renderer.
      */
     constructor(renderer: WebGLRenderer);
-    _renderer: WebGLRenderer;
-    _cubeSize: number;
-    _sourceTarget: any;
-    _cubeMapGenerator: CubeMapGenerator;
-    _blurMaterial: import("../Three.Core.js").ShaderMaterial | null;
-    _ggxMaterial: import("../Three.Core.js").ShaderMaterial | null;
-    _integrationMaterial: import("../Three.Core.js").ShaderMaterial | null;
     /**
      * Generates a PMREM from a scene, optionally applying a Gaussian blur before
      * GGX filtering.
@@ -46,10 +51,13 @@ export class PMREMGenerator {
      * @param {Vector3} [options.position=origin] - The position of the internal cube camera that renders the scene.
      * @return {WebGLCubeRenderTarget} The resulting PMREM.
      */
-    fromScene(scene: Scene, sigma?: number, near?: number, far?: number, options?: {
-        size?: number | undefined;
-        position?: Vector3 | undefined;
-    }): WebGLCubeRenderTarget;
+    fromScene(
+        scene: Scene,
+        sigma?: number,
+        near?: number,
+        far?: number,
+        options?: PMREMGeneratorOptions,
+    ): WebGLCubeRenderTarget;
     /**
      * Generates a PMREM from an LDR or HDR equirectangular texture. The cube face
      * size is one quarter of the image width, rounded down to a power of two and
@@ -68,7 +76,7 @@ export class PMREMGenerator {
      * @param {?WebGLCubeRenderTarget} [renderTarget=null] - A PMREM previously returned by this generator to reuse. Its size must match the PMREM being generated.
      * @return {WebGLCubeRenderTarget} The resulting PMREM.
      */
-    fromCubemap(cubemap: Texture, renderTarget?: WebGLCubeRenderTarget | null): WebGLCubeRenderTarget;
+    fromCubemap(cubemap: CubeTexture, renderTarget?: WebGLCubeRenderTarget | null): WebGLCubeRenderTarget;
     /**
      * Pre-compiles the cubemap shader. You can get faster start-up by invoking this method during
      * your texture's network fetch for increased concurrency.
@@ -84,29 +92,4 @@ export class PMREMGenerator {
      * belong to the caller and are not disposed.
      */
     dispose(): void;
-    _setSize(cubeSize: any): void;
-    _fromTexture(texture: any, renderTarget: any): any;
-    _allocateTarget(): import("../Three.js").WebGLCubeRenderTarget;
-    _getSourceTarget(depthBuffer?: boolean): import("../Three.js").WebGLCubeRenderTarget | null;
-    /**
-     * Prefilters the source cubemap into the mip levels of the PMREM. The sharp levels
-     * integrate the GGX lobe of their roughness with VNDF importance sampling, reading the
-     * mip level of the source that matches the solid angle of each sample. The rough
-     * levels weight every texel of a small source mip with the GGX lobe instead.
-     *
-     * @private
-     * @param {WebGLCubeRenderTarget} pmremTarget - The PMREM.
-     */
-    private _applyPMREM;
-    /**
-     * Applies the initial fromScene() blur in two passes using a golden-angle
-     * spiral kernel. Level 0 of the PMREM serves as the intermediate target.
-     *
-     * @private
-     * @param {WebGLCubeRenderTarget} pmremTarget - The PMREM.
-     * @param {number} sigma - The blur radius in radians.
-     */
-    private _blur;
 }
-import { Vector3 } from "../math/Vector3.js";
-import { CubeMapGenerator } from "./CubeMapGenerator.js";

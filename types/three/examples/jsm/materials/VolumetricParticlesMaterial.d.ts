@@ -1,3 +1,71 @@
+import { Color, ColorRepresentation, Light, Node, NodeMaterial, NodeMaterialParameters } from "three/webgpu";
+
+/**
+ * The variables of a particle that is born, see {@link VolumetricParticlesMaterial#emitNode}.
+ */
+export type VolumetricParticleEmitInputs = {
+    position: Node<"vec3">;
+    velocity: Node<"vec3">;
+    life: Node<"float">;
+    data: Node<"vec4">;
+    random: () => Node<"float">;
+};
+
+/**
+ * The variables of a living particle, see {@link VolumetricParticlesMaterial#updateNode}.
+ */
+export type VolumetricParticleUpdateInputs = {
+    position: Node<"vec3">;
+    velocity: Node<"vec3">;
+    data: Node<"vec4">;
+    age: Node<"float">;
+    life: Node<"float">;
+    delta: Node<"float">;
+    origin: Node<"vec3">;
+};
+
+/**
+ * The nodes of a particle.
+ */
+export type VolumetricParticleInputs = {
+    position: Node<"vec3">;
+    velocity: Node<"vec3">;
+    age: Node<"float">;
+    life: Node<"float">;
+    data: Node<"vec4">;
+    seed: Node<"float">;
+};
+
+/**
+ * The inputs of the volume that is made of all particles.
+ */
+export type VolumetricParticlesVolumeInputs = {
+    position: Node<"vec3">;
+    density: Node<"float">;
+    value: Node<"float">;
+};
+
+export type VolumetricParticleNode = ((inputs: VolumetricParticleInputs) => Node) | Node;
+
+export type VolumetricParticlesVolumeNode = ((inputs: VolumetricParticlesVolumeInputs) => Node) | Node;
+
+export interface VolumetricParticlesMaterialParameters extends NodeMaterialParameters {
+    color?: ColorRepresentation | undefined;
+    density?: number | undefined;
+    detail?: number | undefined;
+    detailScale?: number | undefined;
+    shadowIntensity?: number | undefined;
+    anisotropy?: number | undefined;
+    stretch?: number | undefined;
+    emitNode?: ((inputs: VolumetricParticleEmitInputs) => unknown) | null | undefined;
+    updateNode?: ((inputs: VolumetricParticleUpdateInputs) => unknown) | null | undefined;
+    radiusNode?: VolumetricParticleNode | null | undefined;
+    densityNode?: VolumetricParticleNode | null | undefined;
+    valueNode?: VolumetricParticleNode | null | undefined;
+    emissiveNode?: VolumetricParticlesVolumeNode | null | undefined;
+    shapeNode?: VolumetricParticlesVolumeNode | null | undefined;
+}
+
 /**
  * The motion and the look of {@link VolumetricParticles}.
  *
@@ -34,7 +102,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      *
      * @param {Object} [parameters] - The configuration parameter.
      */
-    constructor(parameters?: Object);
+    constructor(parameters?: VolumetricParticlesMaterialParameters);
     /**
      * This flag can be used for type testing.
      *
@@ -79,6 +147,13 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      */
     shadowIntensity: number;
     /**
+     * The scattering direction, from backward (`-1`) to forward (`1`).
+     *
+     * @type {number}
+     * @default 0.8
+     */
+    anisotropy: number;
+    /**
      * How much a particle is stretched along its motion, relative to its speed. `needsUpdate` must be
      * set to `true` if it changes from or to `0`.
      *
@@ -94,7 +169,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @type {?FunctionNode}
      * @default null
      */
-    emitNode: FunctionNode | null;
+    emitNode: ((inputs: VolumetricParticleEmitInputs) => unknown) | null;
     /**
      * Updates a living particle. The function is called with the variables `position` and `velocity` (both in world space) and
      * `data`, as well as the read-only values `age` (normalized), `life`, `delta` (both in seconds) and `origin`, the world
@@ -103,21 +178,21 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @type {?FunctionNode}
      * @default null
      */
-    updateNode: FunctionNode | null;
+    updateNode: ((inputs: VolumetricParticleUpdateInputs) => unknown) | null;
     /**
      * The world space radius of a particle.
      *
      * @type {?(FunctionNode<float>|Node<float>)}
      * @default null
      */
-    radiusNode: (FunctionNode<any> | Node<any>) | null;
+    radiusNode: VolumetricParticleNode | null;
     /**
      * The density of a particle per world unit, which is multiplied by `density`.
      *
      * @type {?(FunctionNode<float>|Node<float>)}
      * @default null
      */
-    densityNode: (FunctionNode<any> | Node<any>) | null;
+    densityNode: VolumetricParticleNode | null;
     /**
      * A value of a particle in the range `[0, 1]` that can be used for the look of the volume, like the heat of a
      * flame. By default, it is the age.
@@ -125,61 +200,61 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @type {?(FunctionNode<float>|Node<float>)}
      * @default null
      */
-    valueNode: (FunctionNode<any> | Node<any>) | null;
+    valueNode: VolumetricParticleNode | null;
     /**
      * The light emitted by the volume.
      *
      * @type {?(FunctionNode<vec3>|Node<vec3>)}
      * @default null
      */
-    emissiveNode: (FunctionNode<any> | Node<any>) | null;
+    emissiveNode: VolumetricParticlesVolumeNode | null;
     /**
      * Shapes the volume, the density is multiplied by the result.
      *
      * @type {?(FunctionNode<float>|Node<float>)}
      * @default null
      */
-    shapeNode: (FunctionNode<any> | Node<any>) | null;
+    shapeNode: VolumetricParticlesVolumeNode | null;
     /**
      * Setups the birth of a particle by assigning its variables.
      *
      * @param {Object} particle - The variables of the particle and `random()`.
      */
-    setupEmit(particle: Object): void;
+    setupEmit(particle: VolumetricParticleEmitInputs): void;
     /**
      * Setups the motion of a living particle by assigning its variables.
      *
      * @param {Object} particle - The variables of the particle, the time step and the origin.
      */
-    setupUpdate(particle: Object): void;
+    setupUpdate(particle: VolumetricParticleUpdateInputs): void;
     /**
      * Setups the position where a particle is rendered.
      *
      * @param {Object} particle - The nodes of the particle.
      * @return {Node<vec3>} The position in world space.
      */
-    setupParticlePosition(particle: Object): Node<any>;
+    setupParticlePosition(particle: VolumetricParticleInputs): Node<"vec3">;
     /**
      * Setups the radius of a particle.
      *
      * @param {Object} particle - The nodes of the particle.
      * @return {Node<float>} The radius.
      */
-    setupRadius(particle: Object): Node<any>;
+    setupRadius(particle: VolumetricParticleInputs): Node<"float">;
     /**
      * Setups the density of a particle.
      *
      * @param {Object} particle - The nodes of the particle.
      * @return {Node<float>} The density.
      */
-    setupDensity(particle: Object): Node<any>;
+    setupDensity(particle: VolumetricParticleInputs): Node<"float">;
     /**
      * Setups the value of a particle.
      *
      * @param {Object} particle - The nodes of the particle.
      * @return {Node<float>} The value.
      */
-    setupValue(particle: Object): Node<any>;
+    setupValue(particle: VolumetricParticleInputs): Node<"float">;
     /**
      * Setups the density inside of a particle. It is called in the fragment stage of the points that are added
      * up in the slices.
@@ -194,16 +269,16 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * for the value of the particle, as well as the height and the noise that define the depth of the pixel.
      */
     setupPoint(inputs: {
-        corner: Node<vec2>;
-        radius: Node<any>;
-        age: Node<any>;
-        seed: Node<any>;
-        stretch: Node<any>;
+        corner: Node<"vec2">;
+        radius: Node<"float">;
+        age: Node<"float">;
+        seed: Node<"vec3">;
+        stretch: Node<"float">;
     }): {
-        density: Node<any>;
-        value: Node<any> | null;
-        height: Node<any>;
-        lump: Node<any>;
+        density: Node<"float">;
+        value: Node<"float"> | null;
+        height: Node<"float">;
+        lump: Node<"float">;
     };
     /**
      * Setups the position where the detail of the volume is sampled, by default the position in world space. It can be
@@ -212,7 +287,7 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @param {Object} inputs - The position, density and value of the volume.
      * @return {Node<vec3>} The position.
      */
-    setupDetailPosition(inputs: Object): Node<any>;
+    setupDetailPosition(inputs: VolumetricParticlesVolumeInputs): Node<"vec3">;
     /**
      * Setups the shape of the volume that is made of all particles.
      *
@@ -223,15 +298,11 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @return {{shape: Node<float>, value: Node<float>, ridge: ?Node<float>, getRelief: ?Function}} The factor for the density, the
      * value for the color and the emission, the optical depth of small details and a function that returns an offset for the normal.
      */
-    setupShape(inputs: {
-        position: Node<any>;
-        density: Node<any>;
-        value: Node<any>;
-    }): {
-        shape: Node<any>;
-        value: Node<any>;
-        ridge: Node<any> | null;
-        getRelief: Function | null;
+    setupShape(inputs: VolumetricParticlesVolumeInputs): {
+        shape: Node<"float">;
+        value: Node<"float">;
+        ridge: Node<"float"> | null;
+        getRelief: (() => Node<"vec3">) | null;
     };
     /**
      * Setups the albedo.
@@ -239,14 +310,14 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @param {Object} inputs - The position, density and value of the volume.
      * @return {Node<vec3>} The albedo.
      */
-    setupColor(inputs: Object): Node<any>;
+    setupColor(inputs: VolumetricParticlesVolumeInputs): Node<"vec3">;
     /**
      * Setups the emitted light.
      *
      * @param {Object} inputs - The position, density and value of the volume.
      * @return {?Node<vec3>} The emitted light.
      */
-    setupEmission(inputs: Object): Node<any> | null;
+    setupEmission(inputs: VolumetricParticlesVolumeInputs): Node<"vec3"> | null;
     /**
      * Setups the light of the scene that is scattered towards the camera. It is called for every light.
      *
@@ -262,31 +333,15 @@ export class VolumetricParticlesMaterial extends NodeMaterial {
      * @param {?Light} inputs.light - The light, or `null` if the node represents several lights.
      * @return {Node<vec3>} The scattered light.
      */
-    setupDirectLight(
-        { position, rayDirection, normal, density, ridge, lightDepth, lightDirection, lightColor, light }: {
-            position: Node<any>;
-            rayDirection: Node<any>;
-            normal: Node<any>;
-            density: Node<any>;
-            ridge: Node<any>;
-            lightDepth: Node<any>;
-            lightDirection: Node<any>;
-            lightColor: Node<any>;
-            light: Light | null;
-        },
-    ): Node<any>;
-    /**
-     * Deforms the outline of a particle, so it never looks like a ball, and samples the noise on the surface of a
-     * sphere that belongs to it.
-     *
-     * @private
-     * @param {Object} inputs - The inputs of the point.
-     * @param {number} frequency - The frequency of the noise.
-     * @param {number} rise - How much the noise moves along the particle over its life.
-     * @param {Node<float>|number} roughness - The weight of the finer noise.
-     * @return {Object} The falloff towards the outline, the height of the sphere and the noise.
-     */
-    private _setupPointNoise;
+    setupDirectLight(inputs: {
+        position: Node<"vec3">;
+        rayDirection: Node<"vec3">;
+        normal: Node<"vec3">;
+        density: Node<"float">;
+        ridge: Node<"float">;
+        lightDepth: Node<"float">;
+        lightDirection: Node<"vec3">;
+        lightColor: Node<"vec3">;
+        light: Light | null;
+    }): Node<"vec3">;
 }
-import { NodeMaterial } from "three/webgpu";
-import { Color } from "three/webgpu";

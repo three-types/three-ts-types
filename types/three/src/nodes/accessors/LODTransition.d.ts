@@ -1,3 +1,6 @@
+import Node from "../core/Node.js";
+import UniformNode from "../core/UniformNode.js";
+
 /**
  * TSL object that represents the crossfade state of the level of the nearest {@link LOD} above the object: the
  * progress of the transition when the level fades in, the progress minus one when it fades out ( the current level )
@@ -6,7 +9,7 @@
  * @tsl
  * @type {UniformNode<float>}
  */
-export const lodTransitionState: UniformNode<float>;
+export const lodTransitionState: UniformNode<"float">;
 /**
  * TSL object that represents the opacity of the level of detail drawn by the current object, from `0` to `1`:
  * the levels of a {@link LOD} with {@link LOD#transition} crossfade over their hysteresis band. `1` for objects
@@ -19,7 +22,7 @@ export const lodTransitionState: UniformNode<float>;
  * @tsl
  * @type {Node<float>}
  */
-export const lodTransition: Node<float>;
+export const lodTransition: Node<"float">;
 /**
  * TSL function that returns whether the current fragment of a level of detail is drawn during the transition
  * between two levels, a screen-door mask without blending: the masks of the two levels are complementary,
@@ -35,4 +38,4 @@ export const lodTransition: Node<float>;
  * the same for the two levels.
  * @return {Node<bool>} Whether the fragment is drawn.
  */
-export const lodDither: () => void;
+export const lodDither: (noise?: Node<"float"> | null) => Node<"bool">;

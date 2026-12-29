@@ -1,3 +1,5 @@
+import { Node } from "three/webgpu";
+
 /**
  * Specular / microfacet BRDF helpers: VNDF sampling, GTR distribution, Smith geometry,
  * Fresnel, reflection importance sampling and parallax-corrected ray-length terms.
@@ -21,7 +23,7 @@ export const ENV_RAY_LENGTH_THRESHOLD: number;
  * Specular dominant factor for parallax-corrected ray length.
  * From REBLUR: A Hierarchical Recurrent Denoiser (NRD).
  */
-export const getSpecularDominantFactor: () => void;
+export const getSpecularDominantFactor: (NoV: Node<"float">, roughness: Node<"float">) => Node<"float">;
 /**
  * Importance-samples the GGX/VNDF specular lobe for one pixel and returns the reflected
  * view-space ray direction.
@@ -33,4 +35,9 @@ export const getSpecularDominantFactor: () => void;
  * @param {Node<vec4>} Xi - Per-pixel random numbers; only `.xy` are used.
  * @return {Node<vec3>} The reflected direction.
  */
-export const ggxReflectionSample: () => void;
+export const ggxReflectionSample: (
+    N: Node<"vec3">,
+    V: Node<"vec3">,
+    roughness: Node<"float">,
+    Xi: Node<"vec4">,
+) => Node<"vec3">;

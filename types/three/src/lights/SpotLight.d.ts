@@ -1,3 +1,21 @@
+import { JSONMeta, Object3D } from "../core/Object3D.js";
+import { ColorRepresentation } from "../math/Color.js";
+import { Texture } from "../textures/Texture.js";
+import { Light, LightJSON } from "./Light.js";
+import { SpotLightShadow, SpotLightShadowJSON } from "./SpotLightShadow.js";
+
+export interface SpotLightJSON extends LightJSON {
+    distance: number;
+    angle: number;
+    decay: number;
+    penumbra: number;
+
+    target: string;
+    map?: string | undefined;
+
+    shadow: SpotLightShadowJSON;
+}
+
 /**
  * This light gets emitted from a single point in one direction, along a cone
  * that increases in size the further from the light it gets.
@@ -16,8 +34,6 @@
  * spotLight.shadow.camera.near = 500;
  * spotLight.shadow.camera.far = 4000;
  * ```
- *
- * @augments Light
  */
 export class SpotLight extends Light {
     /**
@@ -31,7 +47,7 @@ export class SpotLight extends Light {
      * @param {number} [decay=2] - The exponent of the light's distance falloff.
      */
     constructor(
-        color?: number | Color | string,
+        color?: ColorRepresentation,
         intensity?: number,
         distance?: number,
         angle?: number,
@@ -41,8 +57,6 @@ export class SpotLight extends Light {
     /**
      * This flag can be used for type testing.
      *
-     * @type {boolean}
-     * @readonly
      * @default true
      */
     readonly isSpotLight: boolean;
@@ -55,21 +69,17 @@ export class SpotLight extends Light {
      *
      * It is also possible to set the target to be another 3D object
      * in the scene. The light will now track the target object.
-     *
-     * @type {Object3D}
      */
     target: Object3D;
     /**
      * Maximum range of the light. `0` means no limit.
      *
-     * @type {number}
      * @default 0
      */
     distance: number;
     /**
      * Maximum angle of light dispersion from its direction whose upper bound is `Math.PI/2`.
      *
-     * @type {number}
      * @default Math.PI/3
      */
     angle: number;
@@ -77,7 +87,6 @@ export class SpotLight extends Light {
      * Percent of the spotlight cone that is attenuated due to penumbra.
      * Value range is `[0,1]`.
      *
-     * @type {number}
      * @default 0
      */
     penumbra: number;
@@ -86,7 +95,6 @@ export class SpotLight extends Light {
      * default `2` gives physically correct inverse-square falloff and should not
      * be changed in context of physically-correct rendering.
      *
-     * @type {number}
      * @default 2
      */
     decay: number;
@@ -96,26 +104,19 @@ export class SpotLight extends Light {
      * frustum of the shadow camera (see {@link SpotLightShadow#focus}) and works
      * whether or not {@link Object3D#castShadow} is enabled.
      *
-     * @type {?Texture}
      * @default null
      */
     map: Texture | null;
     /**
      * This property holds the light's shadow configuration.
-     *
-     * @type {SpotLightShadow}
      */
     shadow: SpotLightShadow;
     set power(power: number);
     /**
      * The light's power. Power is the luminous power of the light measured in lumens (lm).
      *  Changing the power will also change the light's intensity.
-     *
-     * @type {number}
      */
     get power(): number;
-    copy(source: any, recursive: any): this;
+    copy(source: SpotLight, recursive?: boolean): this;
+    toJSON(meta?: JSONMeta): SpotLightJSON;
 }
-import { Object3D } from "../core/Object3D.js";
-import { Light } from "./Light.js";
-import { SpotLightShadow } from "./SpotLightShadow.js";

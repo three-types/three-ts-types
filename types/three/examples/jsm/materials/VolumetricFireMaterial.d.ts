@@ -1,3 +1,11 @@
+import { VolumetricParticlesMaterial, VolumetricParticlesMaterialParameters } from "./VolumetricParticlesMaterial.js";
+
+export interface VolumetricFireMaterialParameters extends VolumetricParticlesMaterialParameters {
+    intensity?: number | undefined;
+    temperatureMin?: number | undefined;
+    temperatureMax?: number | undefined;
+}
+
 /**
  * Fire, which emits the light of a black body and is not lit. The `value` of the particles is their
  * heat in the range `[0, 1]`.
@@ -6,6 +14,12 @@
  * @three_import import { VolumetricFireMaterial } from 'three/addons/materials/VolumetricFireMaterial.js';
  */
 export class VolumetricFireMaterial extends VolumetricParticlesMaterial {
+    /**
+     * Constructs a new volumetric fire material.
+     *
+     * @param {Object} [parameters] - The configuration parameter.
+     */
+    constructor(parameters?: VolumetricFireMaterialParameters);
     /**
      * This flag can be used for type testing.
      *
@@ -35,18 +49,4 @@ export class VolumetricFireMaterial extends VolumetricParticlesMaterial {
      * @default 1880
      */
     temperatureMax: number;
-    setupPoint(inputs: any): {
-        density: any;
-        value: any;
-        height: any;
-        lump: any;
-    };
-    setupShape(inputs: any): {
-        shape: any;
-        value: any;
-        ridge: null;
-        getRelief: null;
-    };
-    setupEmission(inputs: any): any;
 }
-import { VolumetricParticlesMaterial } from "./VolumetricParticlesMaterial.js";

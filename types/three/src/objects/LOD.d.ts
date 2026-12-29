@@ -1,3 +1,22 @@
+import { Camera } from "../cameras/Camera.js";
+import { JSONMeta, Object3D, Object3DEventMap, Object3DJSON, Object3DJSONObject } from "../core/Object3D.js";
+import { Intersection, Raycaster } from "../core/Raycaster.js";
+
+export interface LODJSONObject extends Object3DJSONObject {
+    autoUpdate?: boolean;
+    transition?: boolean;
+
+    levels: Array<{
+        object: string;
+        distance: number;
+        hysteresis: number;
+    }>;
+}
+
+export interface LODJSON extends Object3DJSON {
+    object: LODJSONObject;
+}
+
 /**
  * A component for providing a basic Level of Detail (LOD) mechanism.
  *
@@ -24,7 +43,7 @@
  *
  * @augments Object3D
  */
-export class LOD extends Object3D {
+export class LOD<TEventMap extends Object3DEventMap = Object3DEventMap> extends Object3D<TEventMap> {
     /**
      * This flag can be used for type testing.
      *
@@ -32,25 +51,18 @@ export class LOD extends Object3D {
      * @readonly
      * @default true
      */
-    readonly isLOD: boolean;
+    readonly isLOD: true;
     /**
-     * The current LOD index.
+     * This array holds the LOD levels.
      *
-     * @private
-     * @type {number}
-     * @default 0
+     * @name LOD#levels
+     * @type {Array<{object:Object3D,distance:number,hysteresis:number}>}
      */
-    private _currentLevel;
-    /**
-     * The progress of the crossfade from the current level to the next one,
-     * `0` when the current level is drawn alone.
-     *
-     * @private
-     * @type {number}
-     * @default 0
-     */
-    private _transitionProgress;
-    type: string;
+    readonly levels: Array<{
+        object: Object3D;
+        distance: number;
+        hysteresis: number;
+    }>;
     /**
      * Whether the LOD object is updated automatically by the renderer per frame
      * or not. If set to `false`, you have to call {@link LOD#update} in the
@@ -70,7 +82,7 @@ export class LOD extends Object3D {
      * @default false
      */
     transition: boolean;
-    copy(source: any): this;
+    copy(source: LOD): this;
     /**
      * Adds a mesh that will display at a certain distance and greater. Typically
      * the further away the distance, the lower the detail on the mesh.
@@ -81,7 +93,7 @@ export class LOD extends Object3D {
      * With {@link LOD#transition}, the band before the distance over which this level crossfades with the previous one.
      * @return {LOD} A reference to this instance.
      */
-    addLevel(object: Object3D, distance?: number, hysteresis?: number): LOD;
+    addLevel(object: Object3D, distance?: number, hysteresis?: number): this;
     /**
      * Removes the level whose distance value equals the given distance.
      * Returns `true` when the level has been removed. Otherwise `false`.
@@ -119,7 +131,7 @@ export class LOD extends Object3D {
      * @param {Raycaster} raycaster - The raycaster.
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
-    raycast(raycaster: Raycaster, intersects: Array<Object>): void;
+    raycast(raycaster: Raycaster, intersects: Intersection[]): void;
     /**
      * Updates the LOD by computing which LOD level should be visible according
      * to the current distance of the given camera.
@@ -127,6 +139,5 @@ export class LOD extends Object3D {
      * @param {Camera} camera - The camera the scene is rendered with.
      */
     update(camera: Camera): void;
-    toJSON(meta: any): Object;
+    toJSON(meta?: JSONMeta): LODJSON;
 }
-import { Object3D } from "../core/Object3D.js";

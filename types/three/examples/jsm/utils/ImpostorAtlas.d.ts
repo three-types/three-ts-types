@@ -1,3 +1,6 @@
+import { Material, Node, Object3D, Sphere, Texture, Vector2, Vector3, WebGPURenderer } from "three/webgpu";
+import { ImpostorBlendInputs } from "../tsl/utils/ImpostorUtils.js";
+
 /**
  * The views of an object baked into atlases, drawn by impostors: `azimuths` views around the y axis of the object for
  * each elevation, one column per azimuth and one row per elevation. Each atlas is one output of the bake, written in one
@@ -50,7 +53,7 @@ export class ImpostorAtlas {
      * @readonly
      * @default true
      */
-    readonly isImpostorAtlas: boolean;
+    readonly isImpostorAtlas: true;
     /**
      * The object baked into the views.
      *
@@ -88,7 +91,7 @@ export class ImpostorAtlas {
      * @type {Function}
      * @default impostorBlendLinear
      */
-    impostorBlendNode: Function;
+    impostorBlendNode: (inputs: ImpostorBlendInputs) => Node<"vec4">;
     /**
      * The width of a view in texels, the height follows the aspect of the object.
      *
@@ -108,9 +111,7 @@ export class ImpostorAtlas {
      *
      * @type {Object<string, Node<vec4>>}
      */
-    outputs: {
-        [x: string]: any;
-    };
+    outputs: Record<string, Node<"vec4">>;
     /**
      * Whether the views are baked again before the atlas is drawn next, by the {@link Impostor} meshes and the meshlet
      * drawing pipelines drawing it. Set it after a change of the object or of the options of the bake, reset by
@@ -133,9 +134,7 @@ export class ImpostorAtlas {
      * @type {?Object<string, Texture>}
      * @readonly
      */
-    readonly textures: {
-        [x: string]: Texture;
-    } | null;
+    readonly textures: Record<string, Texture> | null;
     /**
      * The center of the views in the space of the object. Updated by {@link ImpostorAtlas#bake}.
      *
@@ -193,36 +192,6 @@ export class ImpostorAtlas {
      * @default 0.5
      */
     alphaTest: number;
-    _atlases: RenderTarget[] | null;
-    _maps: {};
-    _card: {
-        positionNode: void;
-        forward: any;
-    } | null;
-    _frame: {
-        center: import("three/webgpu").UniformNode;
-        halfWidth: import("three/webgpu").UniformNode;
-        halfHeights: import("three/webgpu").UniformArrayNode;
-        anchors: import("three/webgpu").UniformArrayNode;
-        tileSize: import("three/webgpu").UniformNode;
-    } | null;
-    _material: any;
-    /**
-     * Returns the elevation of each row of views in radians, from the horizon to the highest one.
-     *
-     * @private
-     * @return {Array<number>} The elevations.
-     */
-    private _getElevations;
-    /**
-     * Returns the frame of the views as uniforms, updated by the bake: materials built before a bake follow it. The
-     * number of rows is fixed when the frame is created.
-     *
-     * @private
-     * @return {Object} The uniforms.
-     */
-    private _getFrame;
-    set material(value: Material);
     /**
      * The material of the impostor, a standard material showing the baked albedo and normals by default, alpha-tested
      * with alpha to coverage. Custom materials read the atlases with {@link ImpostorAtlas#sample}, before or after the
@@ -230,28 +199,7 @@ export class ImpostorAtlas {
      *
      * @type {Material}
      */
-    get material(): Material;
-    /**
-     * Returns the nodes of the card: its position in the space of the object, turned toward the camera ( or facing the
-     * light in orthographic projections like shadow maps ), and the direction to the camera. The card assigns the
-     * varyings read by {@link ImpostorAtlas#sample}. The meshlet drawing pipelines draw the card with the model matrices of
-     * each instance.
-     *
-     * @private
-     * @return {{positionNode: Node<vec3>, forward: Node<vec3>}} The nodes of the card.
-     */
-    private _getCardNodes;
-    /**
-     * Returns the anchor of each row of views: the height of the center above the anchor of the impostor seen at the
-     * elevation of the row, the anchor being the point of the y axis through the center at the origin of the object, like
-     * the foot of a tree. The views of the rows are drawn at the height they would have in the world, moved so the anchor
-     * stays where it is seen from the camera: stretching them to the height of an elevation between the rows would move
-     * the foot of a tree by the difference of the heights.
-     *
-     * @private
-     * @return {Array<number>} The anchors of the rows.
-     */
-    private _getRowAnchors;
+    material: Material;
     /**
      * Returns the value of an output of the bake for the current fragment of the impostor: the views nearest to the
      * camera, blended by {@link ImpostorAtlas#impostorBlendNode}. The `albedo` output returns the blended coverage in its
@@ -260,7 +208,7 @@ export class ImpostorAtlas {
      * @param {string} [name='albedo'] - The name of the output.
      * @return {Node<vec4>} The value.
      */
-    sample(name?: string): Node<any>;
+    sample(name?: string): Node<"vec4">;
     /**
      * Returns the two views of a row nearest to the azimuth of the camera, for the current fragment of the impostor:
      * the values of an output and the coverage of the views. They are blended by the blend functions, see
@@ -270,27 +218,12 @@ export class ImpostorAtlas {
      * @param {Node<float>} row - The row of views.
      * @return {{valueA: Node<vec4>, valueB: Node<vec4>, alphaA: Node<float>, alphaB: Node<float>}} The two views.
      */
-    sampleRow(name: string, row: Node<any>): {
-        valueA: Node<any>;
-        valueB: Node<any>;
-        alphaA: Node<any>;
-        alphaB: Node<any>;
+    sampleRow(name: string, row: Node<"float">): {
+        valueA: Node<"vec4">;
+        valueB: Node<"vec4">;
+        alphaA: Node<"float">;
+        alphaB: Node<"float">;
     };
-    /**
-     * Returns the texture node of an atlas, which follows the bakes.
-     *
-     * @private
-     * @param {string} name - The name of the output.
-     * @return {TextureNode} The texture node.
-     */
-    private _getMap;
-    /**
-     * Creates the default material of the impostor: a standard material with the baked albedo, coverage and normals.
-     *
-     * @private
-     * @return {MeshStandardNodeMaterial} The material.
-     */
-    private _createMaterial;
     /**
      * Bakes the views of the object and resets {@link ImpostorAtlas#needsUpdate}. It can be baked again, after a change
      * of the object or of the options: the atlases are replaced, the materials sampling them follow.
@@ -298,13 +231,9 @@ export class ImpostorAtlas {
      * @param {WebGPURenderer} renderer - The renderer.
      * @return {ImpostorAtlas} A reference to this atlas.
      */
-    bake(renderer: WebGPURenderer): ImpostorAtlas;
+    bake(renderer: WebGPURenderer): this;
     /**
      * Frees the GPU-related resources of the atlas: its textures and material.
      */
     dispose(): void;
 }
-import { Vector3 } from "three/webgpu";
-import { Vector2 } from "three/webgpu";
-import { Sphere } from "three/webgpu";
-import { RenderTarget } from "three/webgpu";

@@ -1,3 +1,6 @@
+import { BufferGeometry, Object3D, Sphere } from "three/webgpu";
+import { VolumetricParticlesMaterial } from "../materials/VolumetricParticlesMaterial.js";
+
 /**
  * GPU particles that are rendered as a continuous volume, like smoke and fire.
  *
@@ -45,13 +48,15 @@
  * @augments Object3D
  * @three_import import { VolumetricParticles } from 'three/addons/objects/VolumetricParticles.js';
  */
-export class VolumetricParticles extends Object3D {
+export class VolumetricParticles<TMaterial extends VolumetricParticlesMaterial = VolumetricParticlesMaterial>
+    extends Object3D
+{
     /**
      * Constructs new volumetric particles.
      *
      * @param {VolumetricParticlesMaterial} material - The motion and the look of the particles, which can be shared by several instances.
      */
-    constructor(material: VolumetricParticlesMaterial);
+    constructor(material: TMaterial);
     /**
      * This flag can be used for type testing.
      *
@@ -60,13 +65,12 @@ export class VolumetricParticles extends Object3D {
      * @default true
      */
     readonly isVolumetricParticles: boolean;
-    type: string;
     /**
      * The motion and the look of the particles.
      *
      * @type {VolumetricParticlesMaterial}
      */
-    material: VolumetricParticlesMaterial;
+    material: TMaterial;
     /**
      * The maximum number of particles alive at the same time. It must be set before the particles are used
      * for the first time.
@@ -98,12 +102,6 @@ export class VolumetricParticles extends Object3D {
      * @type {Sphere}
      */
     bounds: Sphere;
-    _geometry: BufferGeometry | null;
-    _pending: number;
-    _time: number;
-    _usedCount: number;
-    _replacedCount: number;
-    _frameId: number;
     /**
      * The geometry with the state of the particles, which is updated on the GPU. Like in a geometry for {@link Points}, every
      * particle is a vertex:
@@ -130,7 +128,7 @@ export class VolumetricParticles extends Object3D {
      * @param {boolean} [recursive=true] - Whether the children are cloned as well.
      * @return {VolumetricParticles} The new particles.
      */
-    clone(recursive?: boolean): VolumetricParticles;
+    clone(recursive?: boolean): this;
     /**
      * Copies the transformation, the bounds and the settings of the given instance, but not its material.
      *
@@ -138,8 +136,13 @@ export class VolumetricParticles extends Object3D {
      * @param {boolean} [recursive=true] - Whether the children are cloned as well.
      * @return {VolumetricParticles} A reference to this instance.
      */
-    copy(source: VolumetricParticles, recursive?: boolean): VolumetricParticles;
+    copy(source: VolumetricParticles, recursive?: boolean): this;
+    /**
+     * Frees the GPU-related resources allocated by this instance. Call this
+     * method whenever this instance is no longer used in your app. The material is not disposed, as it
+     * can be shared.
+     *
+     * @fires VolumetricParticles#dispose
+     */
+    dispose(): void;
 }
-import { Object3D } from "three/webgpu";
-import { Sphere } from "three/webgpu";
-import { BufferGeometry } from "three/webgpu";

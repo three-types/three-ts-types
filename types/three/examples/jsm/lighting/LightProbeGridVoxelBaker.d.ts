@@ -1,3 +1,37 @@
+import { Color, Data3DTexture, Object3D, Scene, WebGPURenderer } from "three/webgpu";
+import { LightProbeGrid } from "./LightProbeGrid.js";
+
+export interface LightProbeGridVoxelBakerOptions {
+    voxelSize?: number | undefined;
+    rays?: number | undefined;
+    bounces?: number | undefined;
+    layersPerFrame?: number | undefined;
+    seeds?: number[][] | null | undefined;
+}
+
+export interface LightProbeGridVoxelBakerVoxelizeSceneOptions {
+    minOpacity?: number | undefined;
+    exclude?: Set<Object3D> | null | undefined;
+}
+
+export interface LightProbeGridVoxelBakerBox {
+    x: number;
+    y: number;
+    z: number;
+    w: number;
+    h: number;
+    d: number;
+    color: Color;
+    emissive?: Color | null | undefined;
+}
+
+export interface LightProbeGridVoxelBakerStats {
+    voxels: number;
+    probes: number;
+    validProbes: number;
+    triangles: number;
+}
+
 /**
  * Voxel-traced L2 Spherical Harmonic baker that populates a {@link LightProbeGrid}.
  *
@@ -38,13 +72,7 @@ export class LightProbeGridVoxelBaker {
      * @param {number} [options.layersPerFrame=8] - Number of Y probe layers traced per `step()` call.
      * @param {?Array<Array<number>>} [options.seeds=null] - Optional world-space open-air seed points for flood-fill probe validity.
      */
-    constructor(grid: LightProbeGrid, options?: {
-        voxelSize?: number | undefined;
-        rays?: number | undefined;
-        bounces?: number | undefined;
-        layersPerFrame?: number | undefined;
-        seeds?: number[][] | null | undefined;
-    });
+    constructor(grid: LightProbeGrid, options?: LightProbeGridVoxelBakerOptions);
     /**
      * The probe grid that receives the bake.
      *
@@ -94,9 +122,7 @@ export class LightProbeGridVoxelBaker {
      * @type {?Array<Array<number>>}
      * @default null
      */
-    seeds: Array<Array<number>> | null;
-    _shAtlasW: number;
-    _shAtlasH: number;
+    seeds: number[][] | null;
     /**
      * The RGBA8 voxel data: `sqrt`-encoded linear albedo in RGB and
      * occupancy (0 or 255) in A. The voxels run along x, then y, then z, as
@@ -116,42 +142,6 @@ export class LightProbeGridVoxelBaker {
      * @readonly
      */
     readonly voxelTexture: Data3DTexture;
-    _emptyEmissiveTexture: Data3DTexture;
-    _emissive: Uint16Array<ArrayBuffer> | null;
-    _emissiveTexture: Data3DTexture | null;
-    _validRGBA: Uint8Array<ArrayBuffer>;
-    _validTexture: DataTexture;
-    _uniforms: {
-        vMin: import("three/webgpu").UniformNode;
-        vDims: import("three/webgpu").UniformNode;
-        pMin: import("three/webgpu").UniformNode;
-        pMax: import("three/webgpu").UniformNode;
-        pDims: import("three/webgpu").UniformNode;
-        pSpacing: import("three/webgpu").UniformNode;
-        layer: import("three/webgpu").UniformNode;
-        seed: import("three/webgpu").UniformNode;
-        bounce: import("three/webgpu").UniformNode;
-        hasEmissive: import("three/webgpu").UniformNode;
-        castShadows: import("three/webgpu").UniformNode;
-        toSun: import("three/webgpu").UniformNode;
-        sun: import("three/webgpu").UniformNode;
-        skyIntensity: import("three/webgpu").UniformNode;
-        packSlot: import("three/webgpu").UniformNode;
-        packSliceZ: import("three/webgpu").UniformNode;
-    };
-    _emissiveTexNode: any;
-    _skyTarget: CubeRenderTarget;
-    _skyCubeCamera: CubeCamera;
-    _skyScene: Scene;
-    _traceRT: RenderTarget;
-    _traceMaterial: NodeMaterial;
-    _shA: RenderTarget;
-    _shB: RenderTarget;
-    _projectMaterial: NodeMaterial;
-    _dilateTexNode: import("three/webgpu").TextureNode;
-    _dilateMaterial: NodeMaterial;
-    _packMaterial: NodeMaterial;
-    _quad: QuadMesh;
     /**
      * The bake state: `'idle'` before the first bake, `'baking'` while
      * {@link LightProbeGridVoxelBaker#step} has work left and `'done'` once
@@ -162,8 +152,6 @@ export class LightProbeGridVoxelBaker {
      * @default 'idle'
      */
     readonly state: "idle" | "baking" | "done";
-    _pass: number;
-    _layer: number;
     /**
      * Counts from the last voxelization: `voxels`, `probes`, `validProbes`
      * and `triangles`.
@@ -171,7 +159,7 @@ export class LightProbeGridVoxelBaker {
      * @type {Object}
      * @readonly
      */
-    readonly stats: Object;
+    readonly stats: LightProbeGridVoxelBakerStats;
     /**
      * How far the bake has got, from `0` to `1`: the share of the probe layers of
      * all its passes that are traced. `0` before the first bake and `1` once it is
@@ -185,7 +173,6 @@ export class LightProbeGridVoxelBaker {
      * Synchronizes probe and voxel grid bounds with the target `LightProbeGrid`.
      */
     updateBounds(): void;
-    _ensureEmissiveTexture(): void;
     /**
      * Voxelizes all visible meshes under `root` on the CPU via triangle rasterization,
      * sampling per-triangle material colors, emissive colors and maps into the 3D voxel textures.
@@ -198,16 +185,13 @@ export class LightProbeGridVoxelBaker {
      * @param {number} [options.minOpacity=0.2] - Materials/texels below this opacity are skipped.
      * @param {?Set<Object3D>} [options.exclude=null] - Meshes to skip.
      */
-    voxelizeScene(root: Object3D, options?: {
-        minOpacity?: number | undefined;
-        exclude?: Set<Object3D> | null | undefined;
-    }): void;
+    voxelizeScene(root: Object3D, options?: LightProbeGridVoxelBakerVoxelizeSceneOptions): void;
     /**
      * Fast-path CPU voxelizer for axis-aligned box arrays `{ x, y, z, w, h, d, color, emissive }`.
      *
      * @param {Array<Object>} boxes - Boxes with center `(x, y, z)`, extents `(w, h, d)`, linear `Color` `color`, and optional linear `Color` `emissive`.
      */
-    voxelizeBoxes(boxes: Array<Object>): void;
+    voxelizeBoxes(boxes: LightProbeGridVoxelBakerBox[]): void;
     /**
      * Updates which probes are in open air from the voxels and the seeds: those are
      * traced, the others are filled in from their neighbors. `voxelizeScene()` and
@@ -224,7 +208,6 @@ export class LightProbeGridVoxelBaker {
      * @param {Scene} scene - The scene containing the directional light and optional sky.
      */
     startBake(renderer: WebGPURenderer, scene: Scene): void;
-    _dilateAndPack(renderer: any): void;
     /**
      * Advances the incremental bake by up to `this.layersPerFrame` Y layers.
      *
@@ -236,11 +219,3 @@ export class LightProbeGridVoxelBaker {
      */
     dispose(): void;
 }
-import { Data3DTexture } from "three/webgpu";
-import { DataTexture } from "three/webgpu";
-import { CubeRenderTarget } from "three/webgpu";
-import { CubeCamera } from "three/webgpu";
-import { Scene } from "three/webgpu";
-import { RenderTarget } from "three/webgpu";
-import { NodeMaterial } from "three/webgpu";
-import { QuadMesh } from "three/webgpu";
