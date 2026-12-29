@@ -35172,10 +35172,10 @@ index bdf594cf7..976e99758 100644
  }
 -import { Texture } from './Texture.js';
 diff --git a/jsdoc-testing/jsdoc/src/textures/Texture.d.ts b/jsdoc-testing/jsdoc/src/textures/Texture.d.ts
-index 3bad23bea..749fa6949 100644
+index 3bad23bea..9cf044ca6 100644
 --- a/jsdoc-testing/jsdoc/src/textures/Texture.d.ts
 +++ b/jsdoc-testing/jsdoc/src/textures/Texture.d.ts
-@@ -1,3 +1,95 @@
+@@ -1,3 +1,97 @@
 +import {
 +    AnyMapping,
 +    AnyPixelFormat,
@@ -35190,7 +35190,7 @@ index 3bad23bea..749fa6949 100644
 +} from "../constants.js";
 +import { EventDispatcher } from "../core/EventDispatcher.js";
 +import { RenderTarget } from "../core/RenderTarget.js";
-+import { Matrix3 } from "../math/Matrix3.js";
++import { Matrix3, Matrix3Tuple } from "../math/Matrix3.js";
 +import { Vector2 } from "../math/Vector2.js";
 +import { CompressedTextureMipmap } from "./CompressedTexture.js";
 +import { CubeTexture } from "./CubeTexture.js";
@@ -35238,6 +35238,8 @@ index 3bad23bea..749fa6949 100644
 +    offset: [x: number, y: number];
 +    center: [x: number, y: number];
 +    rotation: number;
++    matrixAutoUpdate: boolean;
++    matrix: Matrix3Tuple;
 +
 +    wrap: [wrapS: number, wrapT: number];
 +
@@ -35271,7 +35273,7 @@ index 3bad23bea..749fa6949 100644
  /**
   * Base class for all textures.
   *
-@@ -8,7 +100,9 @@
+@@ -8,7 +102,9 @@
   *
   * @augments EventDispatcher
   */
@@ -35282,7 +35284,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Constructs a new texture.
       *
-@@ -23,7 +117,18 @@ export class Texture extends EventDispatcher {
+@@ -23,7 +119,18 @@ export class Texture extends EventDispatcher {
       * @param {number} [anisotropy=Texture.DEFAULT_ANISOTROPY] - The anisotropy value.
       * @param {string} [colorSpace=NoColorSpace] - The color space.
       */
@@ -35302,7 +35304,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * This flag can be used for type testing.
       *
-@@ -31,7 +136,14 @@ export class Texture extends EventDispatcher {
+@@ -31,7 +138,14 @@ export class Texture extends EventDispatcher {
       * @readonly
       * @default true
       */
@@ -35318,7 +35320,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * The UUID of the texture.
       *
-@@ -53,13 +165,13 @@ export class Texture extends EventDispatcher {
+@@ -53,13 +167,13 @@ export class Texture extends EventDispatcher {
       *
       * @type {TextureSource}
       */
@@ -35334,7 +35336,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * How the texture is applied to the object. The value `UVMapping`
       * is the default, where texture or uv coordinates are used to apply the map.
-@@ -67,7 +179,7 @@ export class Texture extends EventDispatcher {
+@@ -67,7 +181,7 @@ export class Texture extends EventDispatcher {
       * @type {(UVMapping|CubeReflectionMapping|CubeRefractionMapping|EquirectangularReflectionMapping|EquirectangularRefractionMapping)}
       * @default UVMapping
      */
@@ -35343,7 +35345,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Lets you select the uv attribute to map the texture to. `0` for `uv`,
       * `1` for `uv1`, `2` for `uv2` and `3` for `uv3`.
-@@ -83,7 +195,7 @@ export class Texture extends EventDispatcher {
+@@ -83,7 +197,7 @@ export class Texture extends EventDispatcher {
       * @type {(RepeatWrapping|ClampToEdgeWrapping|MirroredRepeatWrapping)}
       * @default ClampToEdgeWrapping
       */
@@ -35352,7 +35354,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * This defines how the texture is wrapped vertically and corresponds to
       * *V* in UV mapping.
-@@ -91,21 +203,21 @@ export class Texture extends EventDispatcher {
+@@ -91,21 +205,21 @@ export class Texture extends EventDispatcher {
       * @type {(RepeatWrapping|ClampToEdgeWrapping|MirroredRepeatWrapping)}
       * @default ClampToEdgeWrapping
       */
@@ -35377,7 +35379,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * The number of samples taken along the axis through the pixel that has the
       * highest density of texels. By default, this value is `1`. A higher value
-@@ -122,7 +234,7 @@ export class Texture extends EventDispatcher {
+@@ -122,7 +236,7 @@ export class Texture extends EventDispatcher {
       * @type {number}
       * @default RGBAFormat
       */
@@ -35386,7 +35388,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * The default internal format is derived from {@link Texture#format} and {@link Texture#type} and
       * defines how the texture data is going to be stored on the GPU.
-@@ -132,14 +244,14 @@ export class Texture extends EventDispatcher {
+@@ -132,14 +246,14 @@ export class Texture extends EventDispatcher {
       * @type {?string}
       * @default null
       */
@@ -35403,7 +35405,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * How much a single repetition of the texture is offset from the beginning,
       * in each direction U and V. Typical range is `0.0` to `1.0`.
-@@ -256,14 +368,14 @@ export class Texture extends EventDispatcher {
+@@ -256,14 +370,14 @@ export class Texture extends EventDispatcher {
       *
       * @type {Object}
       */
@@ -35420,7 +35422,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * This starts at `0` and counts how many times {@link Texture#needsUpdate} is set to `true`.
       *
-@@ -279,14 +391,14 @@ export class Texture extends EventDispatcher {
+@@ -279,14 +393,14 @@ export class Texture extends EventDispatcher {
       * @type {?Function}
       * @default null
       */
@@ -35437,7 +35439,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Indicates whether a texture belongs to a render target or not.
       *
-@@ -320,7 +432,7 @@ export class Texture extends EventDispatcher {
+@@ -320,7 +434,7 @@ export class Texture extends EventDispatcher {
       * @readonly
       * @default false
       */
@@ -35446,7 +35448,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Whether the texture should use one of the 16 bit integer formats which are normalized
       * to [0, 1] or [-1, 1] (depending on signed/unsigned) when sampled.
-@@ -333,24 +445,24 @@ export class Texture extends EventDispatcher {
+@@ -333,24 +447,24 @@ export class Texture extends EventDispatcher {
       * The width of the texture in pixels. Returns `0` for cube textures (whose
       * `image` is an array) and when no image is set.
       */
@@ -35476,7 +35478,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Updates the texture transformation matrix from the properties {@link Texture#offset},
       * {@link Texture#repeat}, {@link Texture#rotation}, and {@link Texture#center}.
-@@ -376,19 +488,19 @@ export class Texture extends EventDispatcher {
+@@ -376,19 +490,19 @@ export class Texture extends EventDispatcher {
       *
       * @return {Texture} A clone of this instance.
       */
@@ -35499,7 +35501,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Serializes the texture into JSON.
       *
-@@ -396,7 +508,7 @@ export class Texture extends EventDispatcher {
+@@ -396,7 +510,7 @@ export class Texture extends EventDispatcher {
       * @return {Object} A JSON object representing the serialized texture.
       * @see {@link ObjectLoader#parse}
       */
@@ -35508,7 +35510,7 @@ index 3bad23bea..749fa6949 100644
      /**
       * Frees the GPU-related resources allocated by this instance. Call this
       * method whenever this instance is no longer used in your app.
-@@ -435,14 +547,22 @@ export class Texture extends EventDispatcher {
+@@ -435,14 +549,22 @@ export class Texture extends EventDispatcher {
       * @param {boolean} value
       */
      set needsPMREMUpdate(value: boolean);
