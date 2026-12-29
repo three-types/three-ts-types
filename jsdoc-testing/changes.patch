@@ -31095,18 +31095,18 @@ index 74cc2bf4e..ce4c22173 100644
       * Starts timing the passes the renderer issues.
       */
 diff --git a/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts b/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
-index 235f3b261..ebde2420e 100644
+index 8654bba40..be3a92cd8 100644
 --- a/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
 +++ b/jsdoc-testing/jsdoc/src/renderers/common/Info.d.ts
 @@ -1,4 +1,11 @@
 -export default Info;
-+import { Object3D } from '../../core/Object3D.js';
-+import { Texture } from '../../textures/Texture.js';
-+import { BufferAttribute } from '../../core/BufferAttribute.js';
-+import ReadbackBuffer from './ReadbackBuffer.js';
-+import { Camera } from '../../cameras/Camera.js';
-+import { RenderTarget } from '../../core/RenderTarget.js';
-+import Node from '../../nodes/core/Node.js';
++import { Camera } from "../../cameras/Camera.js";
++import { BufferAttribute } from "../../core/BufferAttribute.js";
++import { Object3D } from "../../core/Object3D.js";
++import { RenderTarget } from "../../core/RenderTarget.js";
++import Node from "../../nodes/core/Node.js";
++import { Texture } from "../../textures/Texture.js";
++import ReadbackBuffer from "./ReadbackBuffer.js";
 +
  /**
   * This renderer module provides a series of statistical information
@@ -31168,21 +31168,23 @@ index 235f3b261..ebde2420e 100644
      /**
       * The tracked GPU resources. `creator` is the stack of the render and compute calls
       * the resource was created in, see {@link Info#beginRender} and {@link Info#beginCompute},
-@@ -94,22 +131,17 @@ declare class Info {
+@@ -94,22 +131,19 @@ declare class Info {
          type: string;
          name: string;
          size: number;
 -        creator: Array<Object> | null;
-+        creator: Array<
-+            | {
-+                scene: Object3D;
-+                camera: Camera;
-+                renderTarget: RenderTarget | null;
-+                activeCubeFace: number;
-+                activeMipmapLevel: number;
-+            }
-+            | { computeNode: Node | Array<Node> }
-+        > | null;
++        creator:
++            | Array<
++                | {
++                    scene: Object3D;
++                    camera: Camera;
++                    renderTarget: RenderTarget | null;
++                    activeCubeFace: number;
++                    activeMipmapLevel: number;
++                }
++                | { computeNode: Node | Array<Node> }
++            >
++            | null;
      }>;
 -    /**
 -     * Map for storing the data of tracked objects.
@@ -31201,7 +31203,7 @@ index 235f3b261..ebde2420e 100644
      /**
       * The render or compute call in progress, `null` outside of them.
       * The calls are the entries of the `creator` of {@link Info#resources}.
-@@ -117,7 +149,16 @@ declare class Info {
+@@ -117,7 +151,16 @@ declare class Info {
       * @type {?Object}
       * @readonly
       */
@@ -31219,12 +31221,31 @@ index 235f3b261..ebde2420e 100644
      /**
       * Called when a render call begins.
       *
-@@ -164,28 +205,20 @@ declare class Info {
-      * @param {Texture} texture
-      * @param {Object} options - The texture's size and level information.
+@@ -127,7 +170,13 @@ declare class Info {
+      * @param {number} activeCubeFace - The active cube face.
+      * @param {number} activeMipmapLevel - The active mipmap level.
       */
--    createTexture(texture: Texture, options: Object): void;
-+    createTexture(texture: Texture, options: { width: number; height: number; depth: number; levels: number }): void;
+-    beginRender(scene: Object3D, camera: Camera, renderTarget: RenderTarget | null, activeCubeFace: number, activeMipmapLevel: number): void;
++    beginRender(
++        scene: Object3D,
++        camera: Camera,
++        renderTarget: RenderTarget | null,
++        activeCubeFace: number,
++        activeMipmapLevel: number,
++    ): void;
+     /**
+      * Called when a render call ends.
+      */
+@@ -165,28 +214,24 @@ declare class Info {
+      * @param {Object} options - The texture's size and level information.
+      * @param {Object} [resource=texture] - The resource to track.
+      */
+-    createTexture(texture: Texture, options: Object, resource?: Object): void;
++    createTexture(
++        texture: Texture,
++        options: { width: number; height: number; depth: number; levels: number },
++        resource?: object,
++    ): void;
      /**
       * Updates the tracked memory of a texture when its allocation changes.
       *
@@ -31236,9 +31257,9 @@ index 235f3b261..ebde2420e 100644
      /**
       * Tracks texture memory explicitly, updating counts and byte tracking.
       *
-      * @param {Texture} texture
+      * @param {Object} resource - The tracked resource.
       */
-     destroyTexture(texture: Texture): void;
+-    destroyTexture(resource: Object): void;
 -    /**
 -     * Tracks attribute memory explicitly, updating counts and byte tracking.
 -     *
@@ -31247,10 +31268,11 @@ index 235f3b261..ebde2420e 100644
 -     * @private
 -     */
 -    private _createAttribute;
++    destroyTexture(resource: object): void;
      /**
       * Tracks a regular attribute memory explicitly.
       *
-@@ -228,61 +261,6 @@ declare class Info {
+@@ -229,61 +274,6 @@ declare class Info {
       * @param {ReadbackBuffer} readbackBuffer - The readback buffer to track.
       */
      destroyReadbackBuffer(readbackBuffer: ReadbackBuffer): void;
