@@ -12,7 +12,7 @@ import {
 } from "../constants.js";
 import { EventDispatcher } from "../core/EventDispatcher.js";
 import { RenderTarget } from "../core/RenderTarget.js";
-import { Matrix3 } from "../math/Matrix3.js";
+import { Matrix3, Matrix3Tuple } from "../math/Matrix3.js";
 import { Vector2 } from "../math/Vector2.js";
 import { CompressedTextureMipmap } from "./CompressedTexture.js";
 import { CubeTexture } from "./CubeTexture.js";
@@ -60,6 +60,8 @@ export interface TextureJSON {
     offset: [x: number, y: number];
     center: [x: number, y: number];
     rotation: number;
+    matrixAutoUpdate: boolean;
+    matrix: Matrix3Tuple;
 
     wrap: [wrapS: number, wrapT: number];
 
