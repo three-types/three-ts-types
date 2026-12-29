@@ -1,6 +1,3 @@
-import { Vector4 } from "../../math/Vector4.js";
-import Node from "../core/Node.js";
-
 /**
  * Adds a small amount of screen-space noise to the given color to remove
  * the appearance of banding. The noise is in the range of ±0.5/255 and should
@@ -13,6 +10,4 @@ import Node from "../core/Node.js";
  * @param {Node<vec4>} color - The input color.
  * @return {Node<vec4>} The dithered color.
  */
-export const dither: (color: Node<"vec4"> | Vector4) => Node<"vec4">;
-
-export {};
+export const dither: () => void;

@@ -1,15 +1,3 @@
-import { VolumetricParticlesMaterial, VolumetricParticlesMaterialParameters } from "./VolumetricParticlesMaterial.js";
-
-export interface VolumetricSmokeMaterialParameters extends VolumetricParticlesMaterialParameters {
-    detailSpeed?: number | undefined;
-    roughness?: number | undefined;
-    contrast?: number | undefined;
-    erosion?: number | undefined;
-    softness?: number | undefined;
-    folds?: number | undefined;
-    relief?: number | undefined;
-}
-
 /**
  * Smoke, whose billows are carved out of the smooth volume of the particles. The `value` of the particles
  * softens it, by default this is their age.
@@ -18,12 +6,6 @@ export interface VolumetricSmokeMaterialParameters extends VolumetricParticlesMa
  * @three_import import { VolumetricSmokeMaterial } from 'three/addons/materials/VolumetricSmokeMaterial.js';
  */
 export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
-    /**
-     * Constructs a new volumetric smoke material.
-     *
-     * @param {Object} [parameters] - The configuration parameter.
-     */
-    constructor(parameters?: VolumetricSmokeMaterialParameters);
     /**
      * This flag can be used for type testing.
      *
@@ -39,13 +21,6 @@ export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
      * @default 1
      */
     detailSpeed: number;
-    /**
-     * The weight of the finest detail relative to the larger features.
-     *
-     * @type {number}
-     * @default 1
-     */
-    roughness: number;
     /**
      * The contrast between the dense and the hollow parts.
      *
@@ -81,4 +56,18 @@ export class VolumetricSmokeMaterial extends VolumetricParticlesMaterial {
      * @default 1
      */
     relief: number;
+    _detailOffset: import("three/webgpu").Node;
+    setupPoint(inputs: any): {
+        density: any;
+        value: null;
+        height: any;
+        lump: any;
+    };
+    setupShape(inputs: any): {
+        shape: any;
+        value: any;
+        ridge: any;
+        getRelief: () => any;
+    };
 }
+import { VolumetricParticlesMaterial } from "./VolumetricParticlesMaterial.js";

@@ -212,8 +212,13 @@ declare class Info {
      *
      * @param {Texture} texture
      * @param {Object} options - The texture's size and level information.
+     * @param {Object} [resource=texture] - The resource to track.
      */
-    createTexture(texture: Texture, options: { width: number; height: number; depth: number; levels: number }): void;
+    createTexture(
+        texture: Texture,
+        options: { width: number; height: number; depth: number; levels: number },
+        resource?: object,
+    ): void;
     /**
      * Updates the tracked memory of a texture when its allocation changes.
      *
@@ -224,9 +229,9 @@ declare class Info {
     /**
      * Tracks texture memory explicitly, updating counts and byte tracking.
      *
-     * @param {Texture} texture
+     * @param {Object} resource - The tracked resource.
      */
-    destroyTexture(texture: Texture): void;
+    destroyTexture(resource: object): void;
     /**
      * Tracks a regular attribute memory explicitly.
      *

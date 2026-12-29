@@ -1,5 +1,3 @@
-import { Node, TextureNode } from "three/webgpu";
-
 /**
  * @module parallaxOcclusionMapping
  * @three_import import { parallaxOcclusionMapping } from 'three/addons/tsl/utils/parallaxOcclusionMapping.js';
@@ -21,12 +19,4 @@ import { Node, TextureNode } from "three/webgpu";
  * @param {boolean} [options.binaryRefine=true] - Whether to refine the hit with a binary search. Interpolating instead saves five samples but is less smooth on steep slopes.
  * @return {Node<vec3>} Displaced UV and normalized depth.
  */
-export const parallaxOcclusionMapping: (
-    heightMap: TextureNode,
-    uv: Node<"vec2">,
-    scale: Node<"float"> | Node<"vec2">,
-    options?: {
-        layers?: Node<"int"> | undefined;
-        binaryRefine?: boolean | undefined;
-    },
-) => Node<"vec3">;
+export const parallaxOcclusionMapping: () => void;

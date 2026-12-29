@@ -1,33 +1,3 @@
-import { LineBasicMaterial, LineBasicMaterialProperties } from "./LineBasicMaterial.js";
-import { MapColorPropertiesToColorRepresentations } from "./Material.js";
-
-export interface LineDashedMaterialProperties extends LineBasicMaterialProperties {
-    /**
-     * Scales the line distances before dashing. Values greater than `1`
-     * make dashes and gaps shorter.
-     *
-     * @default 1
-     */
-    scale: number;
-    /**
-     * The length of each dash.
-     *
-     * @default 3
-     */
-    dashSize: number;
-    /**
-     * The size of the gap.
-     *
-     * @default 1
-     */
-    gapSize: number;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface LineDashedMaterialParameters
-    extends Partial<MapColorPropertiesToColorRepresentations<LineDashedMaterialProperties>>
-{}
-
 /**
  * A material for rendering dashed line primitives.
  *
@@ -47,17 +17,40 @@ export interface LineDashedMaterialParameters
  * const line = new THREE.Line( geometry, material );
  * line.computeLineDistances();
  * ```
+ *
+ * @augments LineBasicMaterial
  */
 export class LineDashedMaterial extends LineBasicMaterial {
-    constructor(parameters?: LineDashedMaterialParameters);
     /**
      * This flag can be used for type testing.
      *
+     * @type {boolean}
+     * @readonly
      * @default true
      */
     readonly isLineDashedMaterial: boolean;
-    setValues(values?: LineDashedMaterialParameters): void;
+    /**
+     * Scales the line distances before dashing. Values greater than `1`
+     * make dashes and gaps shorter.
+     *
+     * @type {number}
+     * @default 1
+     */
+    scale: number;
+    /**
+     * The length of each dash.
+     *
+     * @type {number}
+     * @default 3
+     */
+    dashSize: number;
+    /**
+     * The size of the gap.
+     *
+     * @type {number}
+     * @default 1
+     */
+    gapSize: number;
+    copy(source: any): this;
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface LineDashedMaterial extends LineDashedMaterialProperties {}
+import { LineBasicMaterial } from "./LineBasicMaterial.js";
