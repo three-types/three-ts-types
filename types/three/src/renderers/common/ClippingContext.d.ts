@@ -86,6 +86,13 @@ declare class ClippingContext {
      */
     unionPlanes: Vector4[];
     /**
+     * The id of the clipping context's parent context.
+     *
+     * @type {?number}
+     * @readonly
+     */
+    readonly parentId: number | null;
+    /**
      * The version of the clipping context's parent context.
      *
      * @type {?number}
