@@ -38,6 +38,15 @@ declare class StackNode extends Node {
      * @return {boolean} Whether the stack is pure.
      */
     isPure(builder: NodeBuilder): boolean;
+
+    /**
+     * Whether the statements of this stack are dead code, regardless of its output, e.g. the body of a function
+     * that only assigns values which are never read. It depends on the reads that are analyzed so far.
+     *
+     * @param {NodeBuilder} builder - The current node builder.
+     * @return {boolean} Whether the statements of the stack are dead code.
+     */
+    hasDeadStatements(builder: NodeBuilder): boolean;
 }
 
 export default StackNode;
