@@ -7,7 +7,14 @@ import RenderPipeline from "../../renderers/common/RenderPipeline.js";
 import { Scene } from "../../scenes/Scene.js";
 import TextureNode from "../accessors/TextureNode.js";
 import ComputeNode from "../gpgpu/ComputeNode.js";
+import { LightingContext } from "../lighting/LightingContextNode.js";
 import Node from "./Node.js";
+
+export interface NodeBuilderContext extends Partial<LightingContext> {
+    material?: Material | null;
+    // `any` rather than `unknown` so that the context can be cast to, or assigned from, custom context interfaces.
+    [key: string]: any;
+}
 
 export default abstract class NodeBuilder {
     object: Object3D;
@@ -26,7 +33,7 @@ export default abstract class NodeBuilder {
     compute: ComputeNode | null;
 
     renderer: Renderer;
-    context: unknown;
+    context: NodeBuilderContext;
 
     /**
      * A reference to the render pipeline.

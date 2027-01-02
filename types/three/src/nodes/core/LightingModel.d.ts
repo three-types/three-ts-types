@@ -3,10 +3,10 @@ import Node from "./Node.js";
 import NodeBuilder from "./NodeBuilder.js";
 
 export interface LightingModelReflectedLight {
-    directDiffuse: Node;
-    directSpecular: Node;
-    indirectDiffuse: Node;
-    indirectSpecular: Node;
+    directDiffuse: Node<"vec3">;
+    directSpecular: Node<"vec3">;
+    indirectDiffuse: Node<"vec3">;
+    indirectSpecular: Node<"vec3">;
 }
 
 export interface LightingModelDirectInput extends DirectLightData {

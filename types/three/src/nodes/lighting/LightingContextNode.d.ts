@@ -5,13 +5,14 @@ import LightingNode from "./LightingNode.js";
 import LightsNode from "./LightsNode.js";
 
 export interface LightingContext {
-    radiance: Node;
-    irradiance: Node;
-    ambientOcclusion: Node;
+    radiance: Node<"vec3">;
+    irradiance: Node<"vec3">;
+    ambientOcclusion: Node<"float">;
     reflectedLight: LightingModelReflectedLight;
     materialLightings: LightingNode[];
-    backdrop: Node;
-    backdropAlpha: Node;
+    backdrop: Node | null;
+    backdropAlpha: Node | null;
+    lightingModel?: LightingModel | null;
 }
 
 export default class LightingContextNode extends ContextNode<unknown> {
