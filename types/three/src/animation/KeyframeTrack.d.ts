@@ -1,5 +1,6 @@
 import { InterpolationModes } from "../constants.js";
 import { TypedArray, TypedArrayConstructor } from "../core/BufferAttribute.js";
+import { Interpolant } from "../math/Interpolant.js";
 import { BezierInterpolant } from "../math/interpolants/BezierInterpolant.js";
 import { CubicInterpolant } from "../math/interpolants/CubicInterpolant.js";
 import { DiscreteInterpolant } from "../math/interpolants/DiscreteInterpolant.js";
@@ -113,6 +114,7 @@ export class KeyframeTrack {
      * @return {KeyframeTrack} A reference to this keyframe track.
      */
     setInterpolation(interpolation: InterpolationModes): KeyframeTrack;
+    createInterpolant: (result?: TypedArray | null) => Interpolant;
     /**
      * Returns the current interpolation type.
      *
