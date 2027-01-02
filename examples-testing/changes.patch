@@ -5684,10 +5684,10 @@ index 371ea070b..861bc9c51 100644
      }
  
 diff --git a/examples-testing/examples/webgl_instancing_scatter.ts b/examples-testing/examples/webgl_instancing_scatter.ts
-index fc3b9cc9f..d0904e8e4 100644
+index b6b42b5f6..9d4e6830b 100644
 --- a/examples-testing/examples/webgl_instancing_scatter.ts
 +++ b/examples-testing/examples/webgl_instancing_scatter.ts
-@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+@@ -5,7 +5,7 @@ import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
  import Stats from 'three/addons/libs/stats.module.js';
  import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
  
@@ -5696,23 +5696,19 @@ index fc3b9cc9f..d0904e8e4 100644
  
  const api = {
      count: 2000,
-@@ -15,11 +15,11 @@ const api = {
+@@ -15,9 +15,9 @@ const api = {
      backgroundColor: 0xe39469,
  };
  
 -let stemMesh, blossomMesh;
--let stemGeometry, blossomGeometry;
--let stemMaterial, blossomMaterial;
 +let stemMesh: THREE.InstancedMesh, blossomMesh: THREE.InstancedMesh;
-+let stemGeometry: THREE.BufferGeometry, blossomGeometry: THREE.BufferGeometry;
-+let stemMaterial: THREE.Material | THREE.Material[], blossomMaterial: THREE.Material | THREE.Material[];
  
 -let sampler;
 +let sampler: MeshSurfaceSampler;
  const count = api.count;
  const ages = new Float32Array(count);
  const scales = new Float32Array(count);
-@@ -35,21 +35,21 @@ const surfaceMaterial = new THREE.MeshLambertMaterial({ color: api.surfaceColor,
+@@ -33,20 +33,20 @@ const surfaceMaterial = new THREE.MeshLambertMaterial({ color: api.surfaceColor,
  const surface = new THREE.Mesh(surfaceGeometry, surfaceMaterial);
  
  // Source: https://gist.github.com/gre/1650294
@@ -5728,17 +5724,15 @@ index fc3b9cc9f..d0904e8e4 100644
      return Math.abs(easeOutCubic((t > 0.5 ? 1 - t : t) * 2));
  };
  
- const loader = new GLTFLoader();
+ init();
  
- loader.load('./models/gltf/Flower/Flower.glb', function (gltf) {
--    const _stemMesh = gltf.scene.getObjectByName('Stem');
--    const _blossomMesh = gltf.scene.getObjectByName('Blossom');
-+    const _stemMesh = gltf.scene.getObjectByName('Stem') as THREE.Mesh;
-+    const _blossomMesh = gltf.scene.getObjectByName('Blossom') as THREE.Mesh;
- 
-     stemGeometry = _stemMesh.geometry.clone();
-     blossomGeometry = _blossomMesh.geometry.clone();
-@@ -179,7 +179,7 @@ function resample() {
+ // Lofts [ z, inner radius, outer radius ] sections. The radius swings between both to form petals.
+-function createPetalGeometry(petals, sections) {
++function createPetalGeometry(petals: number, sections: [number, number, number][]) {
+     return new LoftGeometry(
+         sections.map(([z, inner, outer]) => {
+             return Array.from({ length: petals * 4 }, (_, i) => {
+@@ -190,7 +190,7 @@ function resample() {
      blossomMesh.instanceMatrix.needsUpdate = true;
  }
  
@@ -5747,7 +5741,7 @@ index fc3b9cc9f..d0904e8e4 100644
      sampler.sample(_position, _normal);
      _normal.add(_position);
  
-@@ -192,7 +192,7 @@ function resampleParticle(i) {
+@@ -203,7 +203,7 @@ function resampleParticle(i) {
      blossomMesh.setMatrixAt(i, dummy.matrix);
  }
  
@@ -8051,7 +8045,7 @@ index c8bce4bf9..a28a7f00b 100644
  
          loader.load(`textures/equirectangular/spruit_sunrise_${resolution}.hdr.jpg`, function (texture) {
 diff --git a/examples-testing/examples/webgl_loader_ttf.ts b/examples-testing/examples/webgl_loader_ttf.ts
-index b54b8c290..40a692ebd 100644
+index 716bb19d4..2e048596d 100644
 --- a/examples-testing/examples/webgl_loader_ttf.ts
 +++ b/examples-testing/examples/webgl_loader_ttf.ts
 @@ -4,9 +4,9 @@ import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
